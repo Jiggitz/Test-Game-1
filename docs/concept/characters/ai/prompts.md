@@ -29,7 +29,7 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 
 ## Expression checklist (ready to paste)
 
-The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 18 images.
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 19 images.
 
 ### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
 
@@ -48,6 +48,8 @@ The portraits already made are each character's **neutral** look. These are the 
 - [x] **Ottilie, Sad** (done: ottilie-sad-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, quiet sad guilty expression, eyes lowered, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [x] **Ottilie, Pleading** (Act V "Ottilie's Plea"; done: ottilie-pleading-transparent.png). Prompt: same base as above with "tearful pleading expression, eyes glistening with tears, hands clasped together at her chest".
 
 ### Pim (4): the companion who speaks most, including the hatch scenes
 

@@ -38,6 +38,20 @@ The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns
   Each villager has a small personal story told through their Favors.
 - **The Stillness.** No face, but it reacts to you: frost patterns shaped like gears, a grey that leans toward the tree, a sound like a clock stopping when it advances.
 
+## Key scene: Ottilie's Plea (Act V, about hour 48)
+
+The emotional peak of the main story, and the moment the theme (letting go of control) lands.
+
+1. The wedding seed is planted and the Regulator's great spring unwinds. Ottilie wakes, stiff and confused, beside it.
+2. The first snowflake in twenty years drifts down through a crack in the Heartwood ceiling. She sees it and panics. She lost Aldous to winter.
+3. **She pleads** (portrait: *pleading*, tearful, hands clasped): "Please. Wind it back. Just one more turn of the key. I can't lose anything else to the cold. Please, I'm begging you."
+4. Pim, who carries her memories, answers for both of you: he plays back her own journal line about Aldous loving the first snow. The player's only choice is how to say no: *"Let it fall"* or *"Come and see it with me."* Both lead to the same ending.
+5. She lets go of the key. Soft snow falls over the orchard, then spring. Main ending.
+
+**Why it works for the core rule:** the hardest challenge of the main story (the Regulator fighting back) is rewarded with the biggest emotional payoff, Ottilie restored and the valley's real seasons returned, plus the Second Spring postgame unlocking.
+
+**Gameplay hook:** the Plea scene is the one time the Pocket Watch stops. Its hands freeze while she speaks and start again when she lets go, the first natural tick in twenty years.
+
 ## Story structure (mapped to playtime)
 
 The main story ends around hour 50. The postgame has its own story and runs to about 250 hours.
@@ -48,7 +62,7 @@ The main story ends around hour 50. The postgame has its own story and runs to a
 | II: The Thaw | 6 to 18 | The valley starts to wake and more villagers return. Pages describe the "endless summer" years. First Heartseed: the orchard begins with the Copper Willow. Winter frost now rises up through the roots. |
 | III: Deep Roots | 18 to 30 | Glass Cherry planted. The Stillness fights back. Hesk tells the story of Aldous's winter. Pim recovers its last memory: it is the key. Reveal: the Regulator exists, and Ottilie went down to stop it. Pim opens the hatch. |
 | IV: Beneath | 30 to 45 | The Underworks opens. Follow Ottilie's trail through the Cellars, Gear Halls and Furnace Deep, repairing her machines and purifying Still Pools. Iron Oak planted. Her pages turn from guilt to hope. |
-| V: Heartwood | 45 to 50 | Reach the Regulator and find Ottilie stilled beside it. Plant the wedding seed at its heart. The Regulator winds down, Ottilie wakes, and the first real winter in twenty years falls: soft snow. Then spring. Main ending. |
+| V: Heartwood | 45 to 50 | Reach the Regulator and find Ottilie stilled beside it. Plant the wedding seed at its heart. The Regulator winds down, Ottilie wakes, and the first real winter in twenty years begins to fall. **Ottilie's Plea:** she begs the apprentice to restart the Regulator before the snow takes anything else. The apprentice refuses, gently. Soft snow, then spring. Main ending. |
 
 ### Postgame: Second Spring (50 to 250 hours)
 
