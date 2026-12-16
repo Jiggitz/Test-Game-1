@@ -1,12 +1,21 @@
 # Clockwork Orchard: design note
 
-Version 0.1, December 2026. A living document: change anything.
+Version 0.2, December 2026. A living document: change anything.
+
+Related documents:
+- [story.md](story.md): world, characters and the five-act story
+- [progression.md](progression.md): full gameplay layers and the 50 to 250 hour timeline
+- [art-direction.md](art-direction.md): how the game should look and sound
 
 ## The pitch
 
 You tend a mechanical tree made of brass, copper and glass. Every branch is a little production line, and the branches feed each other. The tree grows bigger and more elaborate as you play, cycles through seasons, and when growth slows you prune it back to a stump and choose permanent "grafts" that change how it regrows.
 
-The feel is calm and satisfying, like tending a bonsai that is also a factory.
+The feel is calm and satisfying, like tending a bonsai that is also a factory. Beauty is a top priority: the tree is the reward.
+
+You are the apprentice of Ottilie Vane, a vanished clockmaker who built the tree to save her valley from the Stillness, a grey frost that stops all growth. Keeping the tree alive slowly brings the valley back and uncovers where she went. See [story.md](story.md).
+
+Target length: about 50 hours to finish the story, up to 250 hours to complete everything.
 
 ## Name check (December 16, 2026)
 
@@ -46,6 +55,8 @@ One full year takes about 12 minutes at first (tunable).
 
 ## Pruning (the reset)
 
+In short: when growth slows, you choose to cut the tree back to a stump in exchange for permanent Grafts that make every future tree stronger. Full explanation in [progression.md](progression.md). Pruning is the second of four layers (Growing, Pruning, Planting new trees, the Underworks).
+
 Pruning cuts the tree to a stump and clears all resources and branches. You earn Grafts based on lifetime Fruit, then choose one of three offered Graft traits each prune, for example Copper Bark (+Gears), Early Spring (longer springs), Heavy Fruit (double fruit value), or Deep Roots (more offline earnings). Over time the tree regrows differently depending on your choices.
 
 ## Active play (light touch)
@@ -78,8 +89,13 @@ Out for now: extra branch types, achievements, final art, music, Steam.
 
 **Godot 4.** It is free, exports a Windows .exe directly, handles 2D animation and particle effects well (good for gears and petals), and has a gentle learning curve. A free tool such as Inno Setup wraps the .exe in a normal installer. Unity would also work but is heavier for a 2D idle game.
 
+## Decisions so far
+
+- Story: yes, with real depth (see story.md).
+- Length: 50 to 250 hours (see progression.md).
+- Graphics: as beautiful as we can make them (see art-direction.md).
+- Platform: Windows .exe with an installer. Steam only if it catches on.
+
 ## Open questions
 
-- Single screen or can you zoom and pan around the tree?
-- How long should a first prune take? (Suggest about 30 to 45 minutes.)
-- Any story or characters (a gardener, an inventor), or purely the tree?
+- Single screen, or zoom and pan around the tree and later the orchard? (Suggest: one tree fills the screen, and the orchard view zooms out once you plant more trees.)

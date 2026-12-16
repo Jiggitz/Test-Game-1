@@ -1,0 +1,43 @@
+# Clockwork Orchard: story
+
+Version 0.1, December 2026. Draft for Rob's edits.
+
+## Premise
+
+The valley of Hollowmere used to be the greenest place in the world. Then came **the Stillness**: a grey frost that does not melt, and that stops anything living from growing. Fields went silent, rivers slowed, birds left.
+
+**Ottilie Vane**, the valley's clockmaker, refused to accept it. If living things could not grow, she would build something that could. In her workshop under the hill she built a tree of brass and glass around a single living seed, the last one left in the valley, and wound it up.
+
+Then she disappeared.
+
+You are her apprentice. You arrive at the workshop to find the tree barely ticking, a cold furnace, and a note: *"Keep it growing. Whatever happens, keep it growing. I'll explain when I can."*
+
+## Characters
+
+- **You, the apprentice.** Never seen; the player.
+- **Pim.** A small clockwork sparrow Ottilie built. Curious, a little cheeky, the tutorial voice and companion. Pim remembers fragments of Ottilie's plans and gets more of its memory back as the tree grows.
+- **Ottilie Vane.** Absent, but present through **journal pages** hidden in the tree (found in fruit, behind pruned bark, inside new branches). Her pages are the main way the story unfolds.
+- **The valley folk.** As the tree's warmth spreads, people return to Hollowmere: Marrow the beekeeper, the Tinker twins, old Hesk the ferryman. Each brings requests (small quests) and unlocks a feature such as clockwork bees, trade, or new branch blueprints.
+- **The Stillness.** Not a villain with a face, but a presence. It creeps back each winter, greying the edges of the screen, and later it pushes back harder the more you grow. It seems almost aware.
+
+## The mystery (what keeps players reading)
+
+1. Where did Ottilie go?
+2. Why does the Stillness grow stronger as the orchard grows?
+3. What is the seed at the heart of the tree, really?
+
+Answers arrive slowly over the whole game. The core reveal (late Act III): the Stillness is not a blight but the valley's own grief made real after a disaster Ottilie caused years ago. She went beneath the roots to find its source. The seed is hers, from the first tree she ever planted as a child.
+
+## Story structure (mapped to playtime)
+
+| Act | Rough hours | What happens |
+|---|---|---|
+| I: Winding Up | 0 to 5 | Learn the tree with Pim. First prune. First journal pages. The first villager returns. |
+| II: The Thaw | 5 to 25 | The valley wakes. Villager quests. Pages hint the tree is a key to something. The first new tree is planted, and the "orchard" begins. |
+| III: Deep Roots | 25 to 80 | More trees, each a different species. The Stillness fights back. Discovering Ottilie went down beneath the roots. The core reveal. |
+| IV: Beneath | 80 to 150 | Grow roots down into the Underworks, a second layer below the orchard. Find Ottilie. |
+| V: Full Bloom | 150 to 250 | Heal the Stillness for good. Postgame challenges and the final ending. |
+
+## Tone
+
+Warm, a little melancholy, hopeful. Short writing, never walls of text: one journal page is a few sentences plus a sketch. Players who skip the story still enjoy the game, and players who read it get a real payoff.
