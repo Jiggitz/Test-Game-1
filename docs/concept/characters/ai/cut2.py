@@ -35,6 +35,15 @@ edge = dist < 5
 grey = (chroma < 12) & (d < 45) & (lab[...,0] > 110)
 fade = np.clip((d - 12) / 33, 0, 1)
 alpha = np.where(edge & grey, np.minimum(alpha, fade), alpha)
+if name == 'ottilie2':
+    light = (chroma < 10) & (lab[...,0] > bg[0] - 25)
+    for _ in range(3):
+        transp = (alpha < 0.5).astype(np.uint8)
+        dist = cv2.distanceTransform(1 - transp, cv2.DIST_L2, 3)
+        kill = (dist < 7) & light
+        alpha = np.where(kill, 0, alpha)
+    # soften the new edge
+    alpha = np.minimum(alpha, cv2.GaussianBlur(alpha, (0,0), 0.8) + 0.25)
 # choke 1px and tighten the ramp
 er = cv2.erode(alpha, np.ones((3,3),np.uint8))
 alpha = 0.5*alpha + 0.5*er
