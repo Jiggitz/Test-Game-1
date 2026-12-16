@@ -1,4 +1,4 @@
-# Clockwork Orchard: rewards, chests and boosts
+# Clockwork Orchard: rewards, Music Boxes and boosts
 
 Version 0.1, December 2026. Draft for Rob's edits.
 
@@ -15,7 +15,7 @@ Instead of a plain "next unlock" bar, Pim gives you **Ottilie's Pocket Watch** i
 
 Alternative name if you prefer: the **Growth Ring**, a tree ring that fills in around the trunk.
 
-## Music Boxes (reward chests)
+## Music Boxes (reward boxes)
 
 Rewards come in **wind-up music boxes**. You click to wind the key, the box plays a short tune, and the lid opens to reveal what's inside. Every tier has its own tune, so players learn to recognize a good one by ear.
 

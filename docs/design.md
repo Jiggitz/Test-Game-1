@@ -6,7 +6,7 @@ Related documents:
 - [story.md](story.md): world, characters and the five-act story
 - [progression.md](progression.md): full gameplay layers and the 50 to 250 hour timeline
 - [art-direction.md](art-direction.md): how the game should look and sound
-- [rewards.md](rewards.md): the Pocket Watch, music box chests, Time Dilations and other boosts
+- [rewards.md](rewards.md): the Pocket Watch, Music Boxes, Time Dilations and other boosts
 
 ## Core design rule
 
