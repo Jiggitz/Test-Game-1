@@ -32,7 +32,7 @@ The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns
 - **Aldous Vane.** Ottilie's late husband, seen only in pages and sketches. The emotional root of the story.
 - **The valley folk.** As the thaw spreads, people move back into Hollowmere:
   - **Marrow**, a gruff beekeeper who builds clockwork bees (fruit auto-collection).
-  - **The Tinker twins, Bell and Bram**, who argue constantly and trade blueprints for new branch types.
+  - **The Tinker twins, Bell and Bram**, fraternal twins (sister and brother) who share the family look: copper-red hair, freckles, green eyes, the same sharp nose and grin. They argue constantly and trade blueprints for new branch types.
   - **Old Hesk**, the ferryman, who remembers the valley before the Regulator and drops hints about Ottilie's past.
   - **Wren**, the town's young archivist, who collects journal pages and keeps the story log.
   Each villager has a small personal story told through their Favors.
