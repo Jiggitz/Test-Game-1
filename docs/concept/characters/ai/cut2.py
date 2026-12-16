@@ -35,13 +35,18 @@ edge = dist < 5
 grey = (chroma < 12) & (d < 45) & (lab[...,0] > 110)
 fade = np.clip((d - 12) / 33, 0, 1)
 alpha = np.where(edge & grey, np.minimum(alpha, fade), alpha)
-if name == 'ottilie2':
+if name.startswith('ottilie2'):
     light = (chroma < 10) & (lab[...,0] > bg[0] - 25)
     for _ in range(3):
         transp = (alpha < 0.5).astype(np.uint8)
         dist = cv2.distanceTransform(1 - transp, cv2.DIST_L2, 3)
         kill = (dist < 7) & light
         alpha = np.where(kill, 0, alpha)
+    locL = cv2.blur(lab[...,0], (9,9))
+    for _ in range(3):
+        transp = (alpha < 0.5).astype(np.uint8)
+        dist = cv2.distanceTransform(1 - transp, cv2.DIST_L2, 3)
+        alpha = np.where((dist < 14) & light & (locL < 125), 0, alpha)
     # soften the new edge
     alpha = np.minimum(alpha, cv2.GaussianBlur(alpha, (0,0), 0.8) + 0.25)
 # choke 1px and tighten the ramp

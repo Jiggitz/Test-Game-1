@@ -33,19 +33,19 @@ The portraits already made are each character's **neutral** look. These are the 
 
 ### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
 
-- [ ] **Ottilie, Happy**
+- [x] **Ottilie, Happy** (done: ottilie-happy-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, warm open laughing smile, eyes crinkled, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Ottilie, Worried**
+- [x] **Ottilie, Worried** (done: ottilie-worried-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, worried frown, brows drawn together, biting her lip, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Ottilie, Determined**
+- [x] **Ottilie, Determined** (done: ottilie-determined-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, determined steady gaze, firm set mouth, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Ottilie, Sad**
+- [x] **Ottilie, Sad** (done: ottilie-sad-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, quiet sad guilty expression, eyes lowered, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
