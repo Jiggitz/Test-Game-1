@@ -34,7 +34,7 @@ func _ready() -> void:
 		Game.report = {}
 	if Game.args.has("shot"):
 		_shoot()
-	elif Game.args.has("test"):
+	elif Game.args.has("test") and ResourceLoader.exists("res://tests/smoke.gd"):
 		add_child(load("res://tests/smoke.gd").new())
 
 

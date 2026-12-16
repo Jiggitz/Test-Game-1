@@ -1009,7 +1009,7 @@ func advance(dt: float) -> void:
 		var p := world.cam.unproject_position(at)
 		var px := _pixel_radius(at, world.tree.gear_radius(selected))
 		var x := p.x + px + 26.0
-		if x + card.size.x > root.size.x - 16.0 or (panel_open != "" and x + card.size.x > panel.position.x):
+		if (p.x < root.size.x * 0.49 and selected != "trunk") or x + card.size.x > root.size.x - 16.0 or (panel_open != "" and x + card.size.x > panel.position.x):
 			x = p.x - px - 26.0 - card.size.x
 		card.position = Vector2(clampf(x, 16.0, root.size.x - card.size.x - 16.0), clampf(p.y - card.size.y * 0.5, 130.0, maxf(130.0, root.size.y - card.size.y - 110.0)))
 		world.show_ring(selected)

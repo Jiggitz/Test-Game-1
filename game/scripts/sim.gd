@@ -607,7 +607,7 @@ func long_tick(seconds: float) -> Dictionary:
 	for y in YIELDS:
 		made[y] = s.total[y] - before[y]
 		net[y] = 0.0
-	return {"seconds": seconds, "made": made, "seasons": int(s.seasons_seen) - seasons, "frost": season() == "winter"}
+	return {"seconds": seconds, "made": made, "seasons": int(s.seasons_seen) - seasons, "frost": LIMBS.any(func(b: String) -> bool: return float(s.frost[b]) > 0.1)}
 
 
 # --- Chimes, the Thaw, Favors, pages ----------------------------------------
