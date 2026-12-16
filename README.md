@@ -1,0 +1,14 @@
+# Clockwork Orchard
+
+An idle game for Windows about tending a mechanical tree. Each branch is a small production line that feeds the next, seasons change what is worth doing, and pruning the tree back earns permanent grafts that change how it regrows.
+
+## Status
+
+Planning. The game design lives in [docs/design.md](docs/design.md).
+
+## Plan
+
+1. Pick the concept and write the design note (done).
+2. Choose the engine (likely Godot 4) and build a playable prototype with a Windows installer.
+3. Fill out content, balance it, and playtest with others.
+4. Release on Steam, only if it catches on.
