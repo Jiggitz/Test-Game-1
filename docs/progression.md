@@ -1,6 +1,6 @@
 # Clockwork Orchard: gameplay and progression
 
-Version 0.1, December 2026. Target: 50 hours to finish the story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
+Version 0.2, December 2026. Target: 50 hours to finish the story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
 
 ## How play time is counted
 
@@ -51,9 +51,23 @@ Each new tree is a different **species with its own rules**, so the game changes
 
 Neighboring trees in the orchard boost each other, so where you plant them matters.
 
-### Layer 4: The Underworks (Act IV onward, around 80 hours)
+### Layer 4: The Underworks (opens around hour 30, part of the main story)
 
-Roots break through into the caverns under the hill. A second screen opens below the orchard, where roots spread like a map through tunnels and machinery. Root growth uses resources from the orchard above and unlocks the late story, a final set of upgrades, and the path to Ottilie. This keeps the late game feeling like a new game rather than bigger numbers.
+**What it is:** a second play area under the orchard. Below the trees is a cross-section of caves and abandoned machinery: Ottilie's old workshops, pipes, furnaces and gear halls. Your roots grow down into it tile by tile, like spreading across a map.
+
+**How it plays:**
+- Growing a root into a new tile costs resources from the orchard above (mostly Fruit and Orchard Lore), so the two layers feed each other.
+- Tiles hold things to find: **Ore and Steam** (new resources that power late upgrades), **broken machines** to repair (each one becomes a permanent bonus up top, such as a steam pump that doubles Sap), **journal pages**, and **Still Pools**.
+- **Still Pools** are where the Stillness comes from. Purifying one is a short, active challenge and permanently weakens the winter frost on the surface.
+- The map gets deeper in strata: the Cellars, the Gear Halls, the Furnace Deep, and the Heartwood chamber at the bottom.
+
+**Why it matters:**
+- **Story:** it is where Ottilie went, and the main story's climax happens there.
+- **Power:** repaired machines and purified pools make the orchard far stronger, which is what makes the later tree species possible.
+- **Freshness:** at hour 30 players have done the tree loop a lot. A new screen and a new way to play (exploring a map rather than growing a tree) keeps them hooked into the second half.
+- **Calm, not twitchy:** it still works as an idle game. Roots grow on their own toward the tile you pick.
+
+**After the main story:** the **Deep Underworks** opens below the Heartwood, with harder strata, rarer machines and the last tree species' seeds. This is a big part of the postgame.
 
 ## Other systems
 
@@ -61,7 +75,7 @@ Roots break through into the caverns under the hill. A second screen opens below
 - **Villager requests:** small goals ("make 500 Oil this season") that give rewards and unlock features. Gives players a reason to try new things.
 - **Research (Blossoms):** a long upgrade tree for automation, such as auto-winding the mainspring, auto-catching fruit, or auto-pruning at a target.
 - **Automation is earned:** early on you do things by hand; by the mid game you have unlocked automation for the repetitive parts, so you spend your time on the decisions.
-- **Blight Trials (postgame and optional mid game):** challenge runs with a handicap (no Refinery, permanent winter, double Stillness). Completing them gives unique rewards. This is where much of the 150 to 250 hour content lives.
+- **Blight Trials (postgame and optional mid game):** challenge runs with a handicap (no Refinery, permanent winter, double Stillness). Completing them gives unique rewards. This is a big part of the postgame (hours 50 to 250).
 - **Achievements and a journal collection** for completionists.
 
 ## Timeline at a glance
@@ -70,11 +84,12 @@ Roots break through into the caverns under the hill. A second screen opens below
 |---|---|---|
 | 0 to 1 | Learning the chain, first season cycle | First prune |
 | 1 to 5 | Prune loops, first grafts | First villager, Research |
-| 5 to 15 | Graft builds, first automation | First Heartseed |
-| 15 to 25 | Second tree (Copper Willow) | Orchard Lore, villager quests |
-| 25 to 80 | Trees three to six, Stillness grows | Story reveal, Blight Trials |
-| 80 to 150 | Underworks | Late story, final trees |
-| 150 to 250 | Ottilie's Seed, Blight Trials, completion | Final ending, achievements |
+| 5 to 12 | Graft builds, first automation | First Heartseed |
+| 12 to 20 | Second tree (Copper Willow) | Orchard Lore, villager quests |
+| 20 to 30 | Trees three and four, Stillness grows | Story reveal |
+| 30 to 45 | The Underworks | Machines, Still Pools, Ore and Steam |
+| 45 to 50 | The Heartwood | Main story ending |
+| 50 to 250 | Postgame: remaining species, Deep Underworks, rebuilding Hollowmere, Blight Trials | True ending, achievements |
 
 ## What the prototype (step 2) proves
 

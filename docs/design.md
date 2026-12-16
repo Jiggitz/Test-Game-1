@@ -1,6 +1,6 @@
 # Clockwork Orchard: design note
 
-Version 0.2, December 2026. A living document: change anything.
+Version 0.3, December 2026. A living document: change anything.
 
 Related documents:
 - [story.md](story.md): world, characters and the five-act story
@@ -55,7 +55,7 @@ One full year takes about 12 minutes at first (tunable).
 
 ## Pruning (the reset)
 
-In short: when growth slows, you choose to cut the tree back to a stump in exchange for permanent Grafts that make every future tree stronger. Full explanation in [progression.md](progression.md). Pruning is the second of four layers (Growing, Pruning, Planting new trees, the Underworks).
+In short: when growth slows, you choose to cut the tree back to a stump in exchange for permanent Grafts that make every future tree stronger. Full explanation in [progression.md](progression.md). Pruning is the second of four layers (Growing, Pruning, Planting new trees, the Underworks). The Underworks opens around hour 30 as part of the main story, which ends around hour 50; a postgame carries on to about 250 hours.
 
 Pruning cuts the tree to a stump and clears all resources and branches. You earn Grafts based on lifetime Fruit, then choose one of three offered Graft traits each prune, for example Copper Bark (+Gears), Early Spring (longer springs), Heavy Fruit (double fruit value), or Deep Roots (more offline earnings). Over time the tree regrows differently depending on your choices.
 

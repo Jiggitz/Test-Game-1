@@ -1,6 +1,6 @@
 # Clockwork Orchard: story
 
-Version 0.1, December 2026. Draft for Rob's edits.
+Version 0.2, December 2026. Draft for Rob's edits.
 
 ## Premise
 
@@ -26,17 +26,28 @@ You are her apprentice. You arrive at the workshop to find the tree barely ticki
 2. Why does the Stillness grow stronger as the orchard grows?
 3. What is the seed at the heart of the tree, really?
 
-Answers arrive slowly over the whole game. The core reveal (late Act III): the Stillness is not a blight but the valley's own grief made real after a disaster Ottilie caused years ago. She went beneath the roots to find its source. The seed is hers, from the first tree she ever planted as a child.
+Answers arrive slowly through the main story. The core reveal (end of Act III, around hour 30): the Stillness is not a blight but the valley's own grief made real after a disaster Ottilie caused years ago. She went beneath the roots to find its source. The seed is hers, from the first tree she ever planted as a child.
 
 ## Story structure (mapped to playtime)
 
+The main story ends around hour 50. Everything after that is a postgame with its own story, so long-time players always have something new to uncover.
+
 | Act | Rough hours | What happens |
 |---|---|---|
-| I: Winding Up | 0 to 5 | Learn the tree with Pim. First prune. First journal pages. The first villager returns. |
-| II: The Thaw | 5 to 25 | The valley wakes. Villager quests. Pages hint the tree is a key to something. The first new tree is planted, and the "orchard" begins. |
-| III: Deep Roots | 25 to 80 | More trees, each a different species. The Stillness fights back. Discovering Ottilie went down beneath the roots. The core reveal. |
-| IV: Beneath | 80 to 150 | Grow roots down into the Underworks, a second layer below the orchard. Find Ottilie. |
-| V: Full Bloom | 150 to 250 | Heal the Stillness for good. Postgame challenges and the final ending. |
+| I: Winding Up | 0 to 5 | Learn the tree with Pim. First prune. First journal pages. The first villager returns. Pim hears ticking under the workshop floor, and there is a locked hatch stamped with Ottilie's mark. |
+| II: The Thaw | 5 to 20 | The valley wakes. Villager quests. Pages hint the tree is a key to something. The first new tree is planted and the orchard begins. In winter the frost now seems to rise from below, through the roots. |
+| III: Deep Roots | 20 to 30 | More tree species. The Stillness fights back. The core reveal: Ottilie went down through the hatch, into the Underworks, to find the Stillness's source. |
+| IV: Beneath | 30 to 45 | The roots break through and the Underworks opens. Follow Ottilie's trail through her old machines, purifying Still Pools as you go. |
+| V: Heartwood | 45 to 50 | Reach the deepest chamber, find Ottilie, and plant her seed at the source. The Stillness breaks. Main ending: spring returns to the valley. |
+| Postgame: Second Spring | 50 to 250 | Ottilie is back, now a character who sends you commissions. Remaining tree species, the Deep Underworks, rebuilding Hollowmere, and the Blight Trials. A final "true ending" for players who restore everything. |
+
+## Seeding the Underworks early
+
+The Underworks should feel like a promise kept, not a surprise feature:
+- The locked hatch is visible from hour one, and Pim keeps glancing at it.
+- Ticking and faint light come from below at night, a little stronger each act.
+- Winter frost creeps up through the roots, not down from the sky.
+- Journal pages mention "the Works" and sketches of machines nobody has seen.
 
 ## Tone
 
