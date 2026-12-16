@@ -1,6 +1,6 @@
 # Clockwork Orchard: art direction
 
-Version 0.3, December 2026. **The game is fully 3D.** This replaces the 2D direction in version 0.1, after Rob's review of the first concept art: keep the steampunk theme, but go to real 3D with rich animation and a new layout.
+Version 0.4, December 2026. **No artist:** Rob prefers not to hire anyone, so every piece comes from code, licensed packs or tools we run ourselves. **The game is fully 3D.** This replaces the 2D direction in version 0.1, after Rob's review of the first concept art: keep the steampunk theme, but go to real 3D with rich animation and a new layout.
 
 Live 3D concept scene: https://claude.ai/artifact/Wu9kSXRKmY2k6rHc7oArUj (drag to orbit, switch seasons). Screenshots are in `docs/concept/3d/`.
 
@@ -26,15 +26,21 @@ The old full-height side panel is gone. The screen is the 3D world, with a light
 - **Bottom right:** brass medallions for the Workbench, the Movement, Pim's Satchel and Wren's Archive. Each opens a panel that slides over the scene and closes again.
 - **In the world:** click a branch's gear and a small card appears beside it, pinned in 3D, with its Ring, rate and Grow button. Pim's speech bubble floats above Pim. Information sits where it belongs instead of in a list.
 
-## Characters: high-quality 2D over the 3D world
+## Characters: 2D over the 3D world, with no artist
 
-Decided by Rob: the world is 3D, but **characters are high-quality 2D illustrations** layered over it, like a painted storybook cast.
-- **Ottilie, the villagers and Aldous** appear as illustrated portraits when they speak, with a few expressions each (for example neutral, happy, worried, determined), sliding in at the edge of the screen. Journal pages use illustrated sketches in the same style.
-- **Pim** has a small 3D body in the world (made in code, as in the concept) so it can hop around the tree, plus a matching 2D portrait set for dialogue.
-- **Style:** warm painted illustration, clean readable faces, brass and copper details on clothing, lit to match the golden-hour 3D scene so they don't look pasted on.
-- This saves 3D character modeling and rigging entirely, and puts that budget into fewer, better illustrations.
+Decided by Rob: the world is 3D, characters are 2D over it, and **no artist is hired**. Characters (Ottilie, the villagers, Aldous, and Pim's dialogue portrait) appear in a frame at the edge of the screen when they speak. Pim also keeps a small code-made 3D body in the world.
 
-## What gets made, and where it comes from
+Without an artist there are three honest options for the 2D characters:
+
+| Option | How it looks | Trade-offs |
+|---|---|---|
+| **A. Brass cameo silhouettes (recommended)** | Victorian-style silhouette portraits in oval brass frames, like cameo brooches or cut-paper shadow portraits. Made in code as vector art, with glowing eyes or details for Pim. Expressions come from pose, props and a colored glow. | Fits the clockwork theme perfectly, fully consistent across the cast, no disclosure, and we own it outright. Not detailed painted faces; the charm comes from style, not detail. |
+| **B. AI-generated portraits** | Detailed painted portraits, the most "high quality" look without an artist. | Steam requires an AI disclosure that is shown on the store page for any player-facing AI art, and some players avoid those games. Keeping one character consistent across expressions takes careful work. Ownership of purely AI-made images is uncertain in some countries. |
+| **C. Licensed portrait packs** | Painted fantasy or steampunk portraits bought from marketplaces. | Real art at low cost, but a pack won't match our exact characters or style, other games may use the same faces, and extra expressions usually don't exist. |
+
+We can also mix them, for example cameos for the main cast with a licensed pack for minor villagers.
+
+## What gets made, and where it comes from## What gets made, and where it comes from
 
 Being honest about the work: 3D is much more art and animation than 2D, so we mix four sources, choosing the cheapest one that still looks great for each piece.
 
@@ -42,21 +48,21 @@ Being honest about the work: 3D is much more art and animation than 2D, so we mi
 |---|---|---|
 | **Procedural (made in code)** | Anything mechanical or repeating. Free, endlessly varied, and it can grow during play. | The tree's branches and growth, every gear, glass leaves, fruit, the glasshouse frame, roots in the Underworks, particles, seasonal changes. The concept scene is built entirely this way. |
 | **Asset packs** (Godot Asset Library, itch.io, Fab, Sketchfab CC0 and similar) | Props and environment pieces, sold or free with a game-use licence. | Valley terrain pieces, cottages, rocks, furniture for the workshop, skyboxes, some textures. Check each licence. |
-| **Commissioned 2D illustration** (freelance illustrator) | The characters, which need to be high quality and consistent. | Portraits and expressions for Ottilie, Pim, the villagers and Aldous; journal page sketches; store page key art. Get quotes once the prototype is fun. |
-| **Commissioned 3D art** (freelance 3D artist) | The few non-character hero pieces that need to be unique. | The Regulator, the Music Boxes, the Heartwood chamber. Optional; procedural may be enough. |
-| **AI 3D tools** (text or image to 3D) | Fast rough drafts. | Concept and blockout only. Steam requires disclosure of AI-generated content and some players avoid it, so final art should be made or commissioned by people. |
+| **Code-made 2D** | Vector art, frames, icons, silhouettes. | Character cameos (option A), journal page sketches as line drawings, all interface art and icons. |
+| **Blender (by us)** | A few one-off 3D pieces too complex for pure code. | The Regulator, Music Boxes, the Heartwood chamber, built from simple shapes and procedural materials. |
+| **AI tools** | Fast drafts, and option B for portraits. | If anything AI-made ends up in the shipped game, Steam's disclosure form must say so and the statement appears on the store page. Tools used only during development (like coding help) don't need disclosure. |
 
 ### Animation
 
 - **Procedural animation** for most motion: gear rotation, swaying, falling fruit, growth, frost spreading, the camera. This is how the concept animates, and it costs no animator time.
-- **Keyframed animation** for set pieces (the hatch opening, a Music Box lid, the Regulator winding down). Made in Blender by the commissioned artist, or simple ones by us.
+- **Keyframed animation** for set pieces (the hatch opening, a Music Box lid, the Regulator winding down). Made by us, in code or simple Blender animations.
 - No 3D character animation is needed at all, since characters are 2D portraits. Portraits get light motion (sliding in, a gentle breathing sway, expression swaps).
 
 ## What this changes for the engine and scope
 
 - **Engine: still Godot 4.** Its Forward+ renderer has everything this look needs: PBR metals, glow (bloom), volumetric fog, real-time global illumination and soft shadows. It is free and exports a Windows .exe. Unity 6 would also work, with a bigger asset store. Unreal 5 has the highest fidelity but is heavy for an idle game that runs for hours and much harder to learn, so it isn't recommended.
 - **Performance matters more than usual.** Idle games stay open for hours, often in the background. The game needs a frame-rate cap, a "quiet mode" that drops to a few frames per second when the window isn't focused or is minimized, and graphics settings (low to ultra) so it runs on modest PCs.
-- **Scope grows.** Expect the art side to take noticeably longer than the 2D plan. To control it: build the systems with procedural art first (which already looks good, as the concept shows), buy environment packs, and commission only the hero pieces.
+- **Scope grows.** Expect the art side to take noticeably longer than the 2D plan. To control it: build almost everything procedurally (which already looks good, as the concept shows), buy environment packs, and keep characters 2D.
 - **Prototype plan:** the Act I prototype uses the procedural tree and glasshouse from the concept, ported to Godot, with placeholder props. Hero art comes after the first hour is proven fun.
 
 ## Palette
@@ -74,5 +80,5 @@ Music box and soft strings that change with the seasons, layered ticking that gr
 
 - Concept: the live 3D scene (done, for review).
 - Prototype: Act I in Godot with procedural art, real lighting, seasons and the new layout.
-- Vertical slice: one tree and the glasshouse at final quality, with Pim's and Ottilie's portraits commissioned, for screenshots and the store page.
+- Vertical slice: one tree and the glasshouse at final quality, with Pim's and Ottilie's portraits in the chosen character style, for screenshots and the store page.
 - Full game: each species and the Underworks in 3D.
