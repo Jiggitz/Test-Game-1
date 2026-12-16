@@ -1,0 +1,704 @@
+class_name Sim
+extends RefCounted
+## All Act I rules, with no rendering. The game, the Long Tick and the pacing
+## test in tests/bot.gd all run through this one class.
+
+signal event(kind: String, data: Dictionary)
+
+const YIELDS: Array[String] = ["gears", "sap", "oil", "blossoms", "fruit"]
+const LIMBS: Array[String] = ["sap_tap", "refinery", "bloom"]
+
+var bal: Dictionary
+var s: Dictionary
+var fx: Dictionary = {}        ## stat -> multiplier, rebuilt by recalc()
+var net: Dictionary = {}       ## smoothed net change per tick, for the ribbon
+var out_rate: Dictionary = {}  ## branch -> what it really makes per tick
+var starved: Dictionary = {}   ## branch -> yield it is waiting for, or ""
+var away := false              ## true during the Long Tick
+var rng := RandomNumberGenerator.new()
+
+var _drop_t := 0.0
+var _auto_t := 0.0
+
+
+func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
+	bal = balance
+	rng.randomize()
+	s = fresh_state()
+	if not saved.is_empty():
+		_merge(s, saved)
+	for y in YIELDS:
+		net[y] = 0.0
+	for b: String in bal.branch_order:
+		out_rate[b] = 0.0
+		starved[b] = ""
+	recalc()
+
+
+func fresh_state() -> Dictionary:
+	var st := {
+		"v": 1, "time": 0.0, "yield": {}, "made": {}, "total": {}, "rings": {},
+		"fittings": [], "schematics": [], "traits": [], "offer": [],
+		"grafts": 0, "prunes": 0, "season": 0, "season_t": 0.0, "seasons_seen": 0,
+		"frost": {}, "ward": 0, "boosts": [], "items": {}, "boxes": {"tin": 0, "copper": 0},
+		"craft": 0.0, "level": 1, "jewels": 0, "skills": {}, "chime": 0, "endless": 0,
+		"tends": 0, "oilings": 0, "boxes_got": 0, "golden_miss": 0, "frost_max": 0.0,
+		"hatch_clicks": 0, "lessons": [], "pages": [], "warmth": 0.0, "thaw": 0,
+		"season_oil": 0.0, "favors": [], "saved_at": 0.0,
+	}
+	for y in YIELDS:
+		st["yield"][y] = 0.0
+		st.made[y] = 0.0
+		st.total[y] = 0.0
+	for b: String in bal.branch_order:
+		st.rings[b] = int(bal.branches[b].start)
+		st.frost[b] = 0.0
+	return st
+
+
+func _merge(into: Dictionary, from: Dictionary) -> void:
+	for k in from:
+		if into.has(k) and into[k] is Dictionary and from[k] is Dictionary:
+			for kk in from[k]:
+				into[k][kk] = from[k][kk]
+		elif into.has(k) and typeof(into[k]) == TYPE_INT:
+			into[k] = int(from[k])
+		elif into.has(k):
+			into[k] = from[k]
+
+
+# --- Stats -----------------------------------------------------------------
+
+func recalc() -> void:
+	fx = {}
+	for f: Dictionary in bal.fittings:
+		if f.id in s.fittings:
+			_apply(f.fx)
+	for f: Dictionary in bal.schematics:
+		if f.id in s.schematics:
+			_apply(f.fx)
+	for f: Dictionary in bal.traits:
+		if f.id in s.traits:
+			_apply(f.fx)
+	for k: Dictionary in bal.skills:
+		var r := int(s.skills.get(k.id, 0))
+		if r > 0:
+			_apply({k.stat: 1.0 + float(k.per) * r})
+
+
+func _apply(d: Dictionary) -> void:
+	for k in d:
+		fx[k] = float(fx.get(k, 1.0)) * float(d[k])
+
+
+func stat(k: String) -> float:
+	var v := float(fx.get(k, 1.0))
+	for b: Dictionary in s.boosts:
+		if b.stat == k:
+			v *= float(b.mul)
+	return v
+
+
+func has_fx(k: String) -> bool:
+	return fx.has(k)
+
+
+func season() -> String:
+	return bal.seasons[int(s.season)]
+
+
+func season_len(name := "") -> float:
+	if name == "":
+		name = season()
+	return float(bal.season_seconds) * stat("len_" + name)
+
+
+func _season_fx(k: String) -> float:
+	return float(bal.season_effects[season()].get(k, 1.0))
+
+
+func frozen(b: String) -> bool:
+	return float(s.frost.get(b, 0.0)) >= 1.0
+
+
+## What a branch would make per tick if it never ran short.
+func potential(b: String) -> float:
+	var d: Dictionary = bal.branches[b]
+	var r := int(s.rings[b])
+	if r <= 0 or frozen(b):
+		return 0.0
+	var v := float(d.base) * r * pow(float(bal.ring_bonus_mul), r / int(bal.ring_bonus_every))
+	v *= stat(d.makes) * stat("torque") * stat("oiled")
+	v *= _season_fx(d.makes)
+	if b != "trunk":
+		v *= _season_fx("branch_out")
+	if season() == "winter":
+		v *= minf(1.0, _season_fx("all_out") * stat("winter_out"))
+	v *= 1.0 - float(s.frost[b]) * float(bal.frost.slow_at_full)
+	return v
+
+
+func speed() -> float:
+	return minf(stat("speed"), float(bal.dilation_cap))
+
+
+func use_mul(b: String) -> float:
+	return stat("refinery_use") if b == "refinery" else 1.0
+
+
+# --- Ticking ---------------------------------------------------------------
+
+func tick(dt: float) -> void:
+	s.time += dt
+	_tick_season(dt)
+	_tick_boosts(dt)
+	var before := {}
+	for y in YIELDS:
+		before[y] = s["yield"][y]
+	var pdt := dt * speed()
+	for b: String in bal.branch_order:
+		_produce(b, pdt)
+	if season() == "autumn":
+		_ripen(pdt)
+	var k := 1.0 - exp(-dt * 2.0)
+	for y in YIELDS:
+		net[y] = lerpf(net[y], (s["yield"][y] - before[y]) / maxf(dt, 0.0001), k)
+	_auto(dt)
+	if not away:
+		_tick_frost(dt)
+		_tick_drops(dt)
+	_check_progress()
+
+
+func _produce(b: String, dt: float) -> void:
+	var want := potential(b) * dt
+	starved[b] = ""
+	if want <= 0.0:
+		out_rate[b] = 0.0
+		return
+	var d: Dictionary = bal.branches[b]
+	# A branch never drains its feeder: part of the flow is always left to spend.
+	var share := 1.0
+	for u: String in d.uses:
+		var need := want * float(d.uses[u]) * use_mul(b)
+		var feed := _made_now(u) * dt * float(bal.feed_share[u])
+		if need > 0.0 and feed / need < share:
+			share = feed / need
+			starved[b] = u
+	for u: String in d.uses:
+		s["yield"][u] = maxf(0.0, s["yield"][u] - want * share * float(d.uses[u]) * use_mul(b))
+	gain(d.makes, want * share)
+	out_rate[b] = want * share / dt
+
+
+func _made_now(y: String) -> float:
+	for b: String in bal.branch_order:
+		if bal.branches[b].makes == y:
+			return out_rate[b]
+	return 0.0
+
+
+func ripen_rate() -> float:
+	return float(s["yield"].blossoms) * float(bal.ripen_per_tick) * stat("fruit") if season() == "autumn" else 0.0
+
+
+func _ripen(dt: float) -> void:
+	var b: float = s["yield"].blossoms
+	var n := b * (1.0 - exp(-float(bal.ripen_per_tick) * dt))
+	s["yield"].blossoms = b - n
+	gain("fruit", n * stat("fruit"))
+
+
+func gain(y: String, n: float) -> void:
+	s["yield"][y] += n
+	s.made[y] += n
+	s.total[y] += n
+	if y == "oil":
+		s.season_oil += n
+	var w: Dictionary = bal.thaw.warmth_per
+	if w.has(y):
+		s.warmth += n * float(w[y]) * stat("warmth")
+
+
+func _tick_season(dt: float) -> void:
+	s.season_t += dt
+	if s.season_t >= season_len():
+		s.season_t -= season_len()
+		_next_season()
+
+
+func _next_season() -> void:
+	if season() == "winter" and int(s.ward) > 0:
+		s.ward = int(s.ward) - 1
+	s.season = (int(s.season) + 1) % 4
+	s.seasons_seen = int(s.seasons_seen) + 1
+	s.season_oil = 0.0
+	event.emit("season", {"season": season()})
+
+
+func _tick_boosts(dt: float) -> void:
+	for i in range(s.boosts.size() - 1, -1, -1):
+		s.boosts[i].left -= dt
+		if s.boosts[i].left <= 0.0:
+			s.boosts.remove_at(i)
+
+
+func _tick_frost(dt: float) -> void:
+	var w := season() == "winter"
+	for i in LIMBS.size():
+		var b := LIMBS[i]
+		if int(s.rings[b]) <= 0:
+			s.frost[b] = 0.0
+			continue
+		if w and int(s.ward) <= 0:
+			# Outer branches take turns: each starts a little later than the last.
+			if s.season_t > 8.0 + 14.0 * ((i + int(s.seasons_seen) / 4) % 3):
+				var was := frozen(b)
+				s.frost[b] = minf(1.0, s.frost[b] + dt * stat("frost") / float(bal.frost.seconds_to_freeze))
+				s.frost_max = maxf(s.frost_max, s.frost[b])
+				if frozen(b) and not was:
+					event.emit("frozen", {"branch": b})
+		elif not w:
+			s.frost[b] = maxf(0.0, s.frost[b] - dt / float(bal.frost.spring_melt_seconds))
+		if has_fx("auto_brush") and s.frost[b] > 0.6:
+			brush(b)
+
+
+func _tick_drops(dt: float) -> void:
+	if season() != "autumn" or ripen_rate() <= 0.05:
+		return
+	_drop_t += dt
+	if _drop_t < float(bal.falling_fruit.every):
+		return
+	_drop_t = rng.randf_range(-2.0, 2.0)
+	var golden := rng.randf() < float(bal.falling_fruit.golden_chance) or int(s.golden_miss) >= int(bal.falling_fruit.golden_guarantee)
+	s.golden_miss = 0 if golden else int(s.golden_miss) + 1
+	event.emit("drop", {"golden": golden})
+
+
+func _auto(dt: float) -> void:
+	if has_fx("auto_tend"):
+		gain("gears", tend_worth() * dt)
+
+
+# --- Player actions --------------------------------------------------------
+
+func tend_worth() -> float:
+	return (float(bal.tend.base) + float(bal.tend.ticks_worth) * potential("trunk")) * stat("tend")
+
+
+func tend() -> float:
+	var n := tend_worth()
+	s.tends = int(s.tends) + 1
+	gain("gears", n)
+	return n
+
+
+func can_pay(cost: Dictionary) -> bool:
+	for y: String in cost:
+		if s["yield"][y] < float(cost[y]):
+			return false
+	return true
+
+
+func pay(cost: Dictionary) -> void:
+	for y: String in cost:
+		s["yield"][y] -= float(cost[y])
+
+
+func ring_cost(b: String, n := 1) -> Dictionary:
+	var d: Dictionary = bal.branches[b]
+	var g := float(d.growth)
+	var sum := pow(g, int(s.rings[b])) * (pow(g, n) - 1.0) / (g - 1.0)
+	var c := {}
+	for y: String in d.cost:
+		c[y] = ceilf(float(d.cost[y]) * sum * stat("branch_cost"))
+	return c
+
+
+## How many Rings "Grow all" would add right now.
+func max_rings(b: String) -> int:
+	var n := 0
+	while n < 100 and can_pay(ring_cost(b, n + 1)):
+		n += 1
+	return n
+
+
+## A bud shows once the branch before it has grown.
+func bud_open(b: String) -> bool:
+	var i: int = bal.branch_order.find(b)
+	return i <= 0 or int(s.rings[b]) > 0 or int(s.rings[bal.branch_order[i - 1]]) > 0
+
+
+func grow(b: String, n := 1) -> bool:
+	var c := ring_cost(b, n)
+	if n <= 0 or not bud_open(b) or not can_pay(c):
+		return false
+	pay(c)
+	var was := int(s.rings[b])
+	s.rings[b] = was + n
+	var e := int(bal.ring_bonus_every)
+	event.emit("grow", {"branch": b, "first": was == 0, "bonus": (was + n) / e > was / e})
+	return true
+
+
+func fitting_cost(f: Dictionary) -> Dictionary:
+	var c := {}
+	for y: String in f.cost:
+		c[y] = ceilf(float(f.cost[y]) * _season_fx("fitting_cost"))
+	return c
+
+
+func next_fitting(b: String) -> Dictionary:
+	for f: Dictionary in bal.fittings:
+		if f.branch == b and not f.id in s.fittings:
+			return f
+	return {}
+
+
+func add_fitting(b: String) -> bool:
+	var f := next_fitting(b)
+	if f.is_empty() or int(s.rings[b]) < int(f.ring) or not can_pay(fitting_cost(f)):
+		return false
+	pay(fitting_cost(f))
+	s.fittings.append(f.id)
+	recalc()
+	event.emit("fitting", {"branch": b, "name": f.name})
+	return true
+
+
+func draw_schematic(id: String) -> bool:
+	for f: Dictionary in bal.schematics:
+		if f.id == id and not id in s.schematics and can_pay(f.cost):
+			pay(f.cost)
+			s.schematics.append(id)
+			recalc()
+			event.emit("schematic", {"name": f.name})
+			return true
+	return false
+
+
+func oiling_cost() -> float:
+	return ceilf(float(bal.oiling.cost_base) + float(bal.oiling.cost_ticks) * out_rate.refinery)
+
+
+func oiled_left() -> float:
+	for b: Dictionary in s.boosts:
+		if b.stat == "oiled":
+			return b.left
+	return 0.0
+
+
+func oil_gears() -> bool:
+	if oiled_left() > 0.0 or not can_pay({"oil": oiling_cost()}):
+		return false
+	pay({"oil": oiling_cost()})
+	s.oilings = int(s.oilings) + 1
+	s.boosts.append({"name": "Oiled gears", "stat": "oiled", "mul": float(bal.oiling.mul), "left": float(bal.oiling.seconds) * stat("oiling_len")})
+	event.emit("oiled", {})
+	return true
+
+
+func brush(b: String) -> bool:
+	if float(s.frost[b]) <= 0.02:
+		return false
+	s.frost[b] = 0.0
+	event.emit("brushed", {"branch": b})
+	return true
+
+
+func catch_fruit(golden: bool) -> float:
+	var n := maxf(1.0, ripen_rate() * float(bal.falling_fruit.ticks_worth))
+	gain("fruit", n)
+	if golden:
+		give_box("tin")
+	return n
+
+
+func click_hatch() -> void:
+	s.hatch_clicks = int(s.hatch_clicks) + 1
+
+
+# --- Pruning ---------------------------------------------------------------
+
+func grafts_pending() -> int:
+	return int(floorf(pow(s.made.fruit / float(bal.graft.fruit_per_graft), float(bal.graft.power))))
+
+
+func fruit_for_grafts(n: int) -> float:
+	return float(bal.graft.fruit_per_graft) * pow(n, 1.0 / float(bal.graft.power))
+
+
+func prune_min() -> int:
+	return int(bal.graft.min_first) if int(s.prunes) == 0 else int(bal.graft.min_later) + int(s.prunes)
+
+
+func can_prune() -> bool:
+	return grafts_pending() >= prune_min()
+
+
+func prune() -> bool:
+	if not can_prune():
+		return false
+	var g := grafts_pending()
+	s.grafts = int(s.grafts) + g
+	s.prunes = int(s.prunes) + 1
+	for y in YIELDS:
+		s["yield"][y] = 0.0
+		s.made[y] = 0.0
+		net[y] = 0.0
+	for b: String in bal.branch_order:
+		s.rings[b] = int(bal.branches[b].start)
+		s.frost[b] = 0.0
+		out_rate[b] = 0.0
+	s.fittings = []
+	_apply_start_rings()
+	s.offer = _roll_offer()
+	recalc()
+	add_craft(float(bal.keeper.prune_craft))
+	event.emit("pruned", {"grafts": g})
+	return true
+
+
+func _apply_start_rings() -> void:
+	if "banked_coals" in s.traits:
+		s.rings.trunk = maxi(int(s.rings.trunk), 6)
+
+
+func _roll_offer() -> Array:
+	var left: Array = []
+	for t: Dictionary in bal.traits:
+		if not t.id in s.traits:
+			left.append(t.id)
+	var pick: Array = []
+	while pick.size() < 3 and not left.is_empty():
+		pick.append(left.pop_at(rng.randi() % left.size()))
+	return pick
+
+
+func trait_by(id: String) -> Dictionary:
+	for t: Dictionary in bal.traits:
+		if t.id == id:
+			return t
+	return {}
+
+
+func take_trait(id: String) -> bool:
+	var t := trait_by(id)
+	if t.is_empty() or not id in s.offer or int(s.grafts) < int(t.cost):
+		return false
+	s.grafts = int(s.grafts) - int(t.cost)
+	s.traits.append(id)
+	s.offer.erase(id)
+	recalc()
+	_apply_start_rings()
+	event.emit("trait", {"name": t.name})
+	return true
+
+
+# --- Keeper Level, Music Boxes, Satchel -------------------------------------
+
+func craft_needed() -> float:
+	return floorf(float(bal.keeper.craft_base) * pow(float(bal.keeper.craft_growth), int(s.level) - 1))
+
+
+func rank() -> String:
+	return bal.ranks[mini(int(s.level) / 10, bal.ranks.size() - 1)]
+
+
+func add_craft(n: float) -> void:
+	s.craft += n
+	while s.craft >= craft_needed():
+		s.craft -= craft_needed()
+		s.level = int(s.level) + 1
+		s.jewels = int(s.jewels) + 1
+		event.emit("level", {"level": s.level})
+		if int(s.level) % 5 == 0:
+			give_box("tin" if int(s.level) < 10 else "copper")
+
+
+func set_jewel(id: String) -> bool:
+	for k: Dictionary in bal.skills:
+		if k.id == id and int(s.jewels) > 0 and int(s.skills.get(id, 0)) < int(k.ranks):
+			s.jewels = int(s.jewels) - 1
+			s.skills[id] = int(s.skills.get(id, 0)) + 1
+			recalc()
+			event.emit("jewel", {"name": k.name})
+			return true
+	return false
+
+
+func give_box(tier: String) -> void:
+	s.boxes[tier] = int(s.boxes.get(tier, 0)) + 1
+	s.boxes_got = int(s.boxes_got) + 1
+	event.emit("box", {"tier": tier})
+
+
+func give_item(id: String) -> void:
+	s.items[id] = int(s.items.get(id, 0)) + 1
+
+
+func wind_box(tier: String) -> Array:
+	if int(s.boxes.get(tier, 0)) <= 0:
+		return []
+	s.boxes[tier] = int(s.boxes[tier]) - 1
+	var d: Dictionary = bal.boxes[tier]
+	var gears := ceilf(maxf(50.0, potential("trunk") * float(d.gear_ticks)))
+	gain("gears", gears)
+	var found: Array = [{"gears": gears}]
+	var pool: Array = d.pool.duplicate()
+	for i in int(d.picks):
+		var id: String = pool.pop_at(rng.randi() % pool.size())
+		give_item(id)
+		found.append({"item": id})
+	return found
+
+
+func use_item(id: String) -> bool:
+	if int(s.items.get(id, 0)) <= 0:
+		return false
+	var d: Dictionary = bal.items[id]
+	if d.has("boost"):
+		var left := float(d.boost.seconds) * stat("boost_len")
+		var merged := false
+		for b: Dictionary in s.boosts:
+			if b.name == d.name:
+				b.left += left
+				merged = true
+		if not merged:
+			s.boosts.append({"name": d.name, "stat": d.boost.stat, "mul": float(d.boost.mul), "left": left})
+	elif id == "frost_ward":
+		if int(s.ward) > 0:
+			return false
+		s.ward = 1
+		for b in LIMBS:
+			s.frost[b] = 0.0
+	elif id == "season_key":
+		s.season_t = 0.0
+		_next_season()
+	elif d.has("hours"):
+		long_tick(float(d.hours) * 3600.0)
+	s.items[id] = int(s.items[id]) - 1
+	event.emit("used", {"name": d.name})
+	return true
+
+
+func hold_seconds() -> float:
+	return float(bal.mainspring_hold_hours) * 3600.0 * stat("hold")
+
+
+## Runs the tree without its keeper. Returns what it made.
+func long_tick(seconds: float) -> Dictionary:
+	seconds = minf(seconds, hold_seconds())
+	var before: Dictionary = s.total.duplicate()
+	var seasons := int(s.seasons_seen)
+	away = true
+	var left := seconds
+	var step := clampf(seconds / 4000.0, 0.5, 8.0)
+	while left > 0.0:
+		tick(minf(step, left))
+		left -= step
+	away = false
+	if season() == "winter" and int(s.ward) <= 0 and seconds > 60.0:
+		for b in LIMBS:
+			if int(s.rings[b]) > 0:
+				s.frost[b] = maxf(s.frost[b], 0.4)
+	var made := {}
+	for y in YIELDS:
+		made[y] = s.total[y] - before[y]
+		net[y] = 0.0
+	return {"seconds": seconds, "made": made, "seasons": int(s.seasons_seen) - seasons, "frost": season() == "winter"}
+
+
+# --- Chimes, the Thaw, Favors, pages ----------------------------------------
+
+func stat_of(k: String) -> float:
+	if k.contains(":"):
+		var p := k.split(":")
+		return float(s[p[0]].get(p[1], 0.0))
+	match k:
+		"always": return 1.0
+		"fittings": return s.fittings.size()
+		"schematics": return s.schematics.size()
+		"favors": return s.favors.size()
+		"prune_ready": return 1.0 if can_prune() else 0.0
+	return float(s.get(k, 0.0))
+
+
+func chime() -> Dictionary:
+	if int(s.chime) < bal.chimes.size():
+		return bal.chimes[int(s.chime)]
+	var e: Dictionary = bal.endless_chime
+	var t := float(e.start) * pow(float(e.mul), int(s.endless))
+	return {"text": e.text % fmt(t), "stat": e.stat, "target": t, "craft": e.craft, "box": e.box}
+
+
+func chime_progress() -> float:
+	var c := chime()
+	return clampf(stat_of(c.stat) / maxf(float(c.target), 0.0001), 0.0, 1.0)
+
+
+func thaw_radius() -> float:
+	var t: Dictionary = bal.thaw
+	var lo_w := 0.0
+	var lo_r := float(t.start_radius)
+	for i in t.rings.size():
+		if s.warmth < float(t.rings[i]):
+			return lerpf(lo_r, float(t.ring_radius[i]), clampf((s.warmth - lo_w) / (float(t.rings[i]) - lo_w), 0.0, 1.0))
+		lo_w = float(t.rings[i])
+		lo_r = float(t.ring_radius[i])
+	return lo_r
+
+
+func _check_progress() -> void:
+	while int(s.thaw) < bal.thaw.rings.size() and s.warmth >= float(bal.thaw.rings[int(s.thaw)]):
+		s.thaw = int(s.thaw) + 1
+		event.emit("thaw", {"ring": s.thaw})
+	for f: Dictionary in bal.favors:
+		if not f.id in s.favors and int(s.thaw) >= int(f.need_thaw) and stat_of(f.stat) >= float(f.target):
+			s.favors.append(f.id)
+			add_craft(float(bal.keeper.favor_craft))
+			give_box(f.box)
+			event.emit("favor", {"name": f.name})
+	var guard := 0
+	while chime_progress() >= 1.0 and guard < 4:
+		guard += 1
+		var c := chime()
+		if int(s.chime) < bal.chimes.size():
+			s.chime = int(s.chime) + 1
+		else:
+			s.endless = int(s.endless) + 1
+		event.emit("chime", {"text": c.text})
+		add_craft(float(c.craft))
+		if c.has("box"):
+			give_box(c.box)
+		if c.has("item"):
+			give_item(c.item)
+		if c.has("page"):
+			find_page(c.page)
+
+
+func find_page(id: String) -> void:
+	if id in s.pages:
+		return
+	s.pages.append(id)
+	add_craft(float(bal.keeper.page_craft))
+	event.emit("page", {"id": id})
+
+
+static func fmt(n: float) -> String:
+	if n < 10.0 and n != floorf(n):
+		return "%.1f" % n
+	if n < 1000.0:
+		return str(int(n))
+	var units := ["K", "M", "B", "T", "Qa", "Qi"]
+	var i := -1
+	while n >= 1000.0 and i < units.size() - 1:
+		n /= 1000.0
+		i += 1
+	return ("%.2f" if n < 10.0 else "%.1f" if n < 100.0 else "%.0f") % n + units[i]
+
+
+static func clock(sec: float) -> String:
+	var t := int(ceilf(sec))
+	return "%d:%02d" % [t / 60, t % 60] if t < 3600 else "%dh %02dm" % [t / 3600, (t / 60) % 60]
