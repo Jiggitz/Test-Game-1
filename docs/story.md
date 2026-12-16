@@ -1,6 +1,6 @@
 # Clockwork Orchard: story
 
-Version 0.3, December 2026. Draft for Rob's edits.
+Version 0.4, December 2026. Draft for Rob's edits.
 
 ## Premise
 
@@ -59,6 +59,21 @@ The main story ends around hour 50. The postgame has its own story and runs to a
 - **Rebuilding Hollowmere:** the town keeps filling back in, building by building.
 - **True ending:** once all four valleys are restored, plant the **Hollowmere Elm**, the first fully living, non-mechanical tree. It grows on its own and needs nothing from you. The game ends with the orchard ticking quietly beside a real tree.
 - **After the true ending:** **Perennial** mode, with endless scaling and the hardest Blight Trials for players who want to keep going.
+
+## Rising stakes
+
+The story escalates the same way the gameplay does: each act raises the stakes and ends on a hook that pulls players into the next.
+
+| Act | What's at stake | Ends on |
+|---|---|---|
+| I | Keeping one fragile tree alive | Ticking under the floor, and a hatch Pim won't look at |
+| II | The whole valley, as people return and depend on you | Pages hint that Ottilie knew more than she said |
+| III | The truth: Ottilie caused the Stillness | Pim, scared, opens the hatch anyway |
+| IV | Ottilie's life, and Pim's, in the dark below | The trail ends at a sealed door marked "Heartwood" |
+| V | Everything: the Regulator fights back hardest | Snow, then spring, then Ottilie's confession |
+| Postgame | Three more valleys still frozen | Each restored valley reveals the next; the true ending |
+
+Every act also ends with a big **set-piece moment** players will remember and screenshot: the first full Thaw ring, the first orchard view, the hatch opening, the first sight of the Regulator, the first real snow.
 
 ## Seeding the Underworks early
 

@@ -1,6 +1,6 @@
 # Clockwork Orchard: gameplay and progression
 
-Version 0.3, December 2026. Target: about 50 hours to finish the main story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
+Version 0.4, December 2026. Target: about 50 hours to finish the main story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
 
 ## How play time is counted
 
@@ -91,6 +91,49 @@ The valley around the hill starts grey and frozen. As you produce, total **Warmt
 - Strata in the main story: the Cellars, the Gear Halls, the Furnace Deep and the Heartwood. In the postgame the **Deep Underworks** tunnels toward each neighboring valley.
 
 **Why it matters:** it is where the story climaxes, it powers the late game, and at hour 30 it gives players a fresh way to play just as the tree loop becomes familiar.
+
+## Challenge and reward curve
+
+The goal: every hour should be a little harder than the last, and every hour should pay off a little bigger. Challenge comes from **decisions and pressure, not reflexes**, so it stays calm and idle-friendly.
+
+### How challenge grows
+
+1. **More to juggle.** Act I has three branches and one chain. Each act adds branch types, resources and cross-tree effects, so the "what's my slowest link" puzzle gets deeper.
+2. **The Stillness gets smarter.** Act I: frost touches the outer branches in winter. Act II: it also rises through the roots. Act III: it targets your most valuable branches first. Act IV: Still Pools re-freeze nearby tiles if left alone. Postgame: each valley's Stillness has its own behavior (tidal surges, night-only frost, crystal spread).
+3. **Each species bends the rules.** A new tree makes you relearn part of what you know (manage water, protect glass, plan for slow big steps), then combines with the trees before it.
+4. **One new thing at a time.** Every challenge is introduced alone with Pim's help, then combined with others later. Nothing gets harder in two ways at once.
+5. **Walls you can see coming.** Each act ends with a clear target (for example "thaw the third ring" or "reach the Furnace Deep"), so a slowdown always feels like a goal, never like being stuck.
+6. **Optional hard mode.** Blight Trials come in tiers (Bronze, Silver, Gold, Brass Heart) for players who want more challenge, with the best rewards at the top.
+
+### How rewards keep pace
+
+Rewards are stacked at every timescale, so there is always one about to land:
+
+| Every... | Reward |
+|---|---|
+| Few seconds | Numbers rise, gears spin, petals fall: constant small feedback |
+| Few minutes | A new upgrade or branch level that visibly changes the tree |
+| 30 to 60 minutes | A prune: new trait choice, faster regrowth, often a journal page |
+| Couple of hours | A villager request done, a building restored, a Thaw ring spreads |
+| 10 to 20 hours | A new tree species and a major story beat |
+| Each act | A big set-piece moment and a power spike |
+
+- **Power spikes after walls.** Each new layer gives a big boost that makes the old content fly past. Feeling powerful after a struggle is the strongest hook in idle games.
+- **Rare surprises, fairly.** Golden fruit, hidden pages and rare machine finds appear at random, but a guarantee kicks in if you haven't found one in a while.
+- **Visible next goals.** A "next unlock" bar is always on screen, along with locked items that show what's coming.
+- **Collections.** Pages, traits, cosmetics and achievements all have counters, which pull completionists toward 250 hours.
+- **Healthy hooks only.** The pull comes from curiosity and progress, not guilt: no punishments for being away and no missable events (see Pacing rules).
+
+### Per act
+
+| Act | New challenge | Main rewards | Hook into the next act |
+|---|---|---|---|
+| I (0 to 6) | Learn the chain; winter frost | First traits, Marrow, first Thaw ring | The locked hatch and ticking below |
+| II (6 to 18) | Frost through the roots; managing water (Copper Willow) | Orchard view, Lore, blueprints, automation | Pages about the "endless summer" |
+| III (18 to 30) | Frost targets best branches; fragile glass (Glass Cherry) | Blight Trials, big Thaw rings, the twins' best blueprints | The hatch opens |
+| IV (30 to 45) | Underworks map; re-freezing pools; Iron Oak's slow growth | Machines, Ore and Steam, huge power spikes | Ottilie's trail leads to the Heartwood |
+| V (45 to 50) | The Regulator fights back hardest | Main ending set-piece: first real snow, then spring | Ottilie's confession about three more Regulators |
+| Postgame chapters | New Stillness behavior per valley; combined species rules | New valleys, villagers, top-tier Trials, cosmetics | The next valley, then the true ending |
 
 ## Other systems
 
