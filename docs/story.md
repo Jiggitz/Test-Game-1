@@ -1,54 +1,74 @@
 # Clockwork Orchard: story
 
-Version 0.2, December 2026. Draft for Rob's edits.
+Version 0.3, December 2026. Draft for Rob's edits.
 
 ## Premise
 
-The valley of Hollowmere used to be the greenest place in the world. Then came **the Stillness**: a grey frost that does not melt, and that stops anything living from growing. Fields went silent, rivers slowed, birds left.
+The valley of Hollowmere used to be the greenest place in the world. Then came **the Stillness**: a grey frost that does not melt. Anything it touches stops: leaves don't fall, water doesn't run, seeds never sprout. It isn't really cold. It is time that has stopped.
 
-**Ottilie Vane**, the valley's clockmaker, refused to accept it. If living things could not grow, she would build something that could. In her workshop under the hill she built a tree of brass and glass around a single living seed, the last one left in the valley, and wound it up.
+**Ottilie Vane**, the valley's clockmaker, built a tree of brass and glass in the glasshouse beside her hilltop workshop, around a single living seed. Where the tree ticks, the Stillness pulls back. She wound it up, left her apprentice a note, and disappeared.
 
-Then she disappeared.
+You are that apprentice. You arrive to find the tree barely ticking, the furnace cold, and the note: *"Keep it growing. Whatever happens, keep it growing. I'll explain when I can."*
 
-You are her apprentice. You arrive at the workshop to find the tree barely ticking, a cold furnace, and a note: *"Keep it growing. Whatever happens, keep it growing. I'll explain when I can."*
+## The truth (revealed slowly)
+
+Twenty years ago a brutal winter took Ottilie's husband, Aldous. Grieving, she swore the valley would never have another winter. Under the hill she built **the Regulator**, a vast clock-engine that wound the valley's seasons like a spring and held them in an endless, perfect summer. For years Hollowmere had record harvests and nobody asked questions.
+
+But time can't be wound forever. The Regulator jammed. The seasons it had been holding back leaked out not as winter but as **Stillness**: time simply stopping. The Stillness is the Regulator's frozen gears, spreading.
+
+The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns time forward again, one tick at a time. That answers the game's three mysteries:
+
+1. **Where did Ottilie go?** Down through the hatch into the Underworks, to shut the Regulator off by hand. She got too close and was stilled, frozen mid-step beside it.
+2. **Why does the Stillness push back harder as the orchard grows?** Because the orchard is literally turning the Regulator's jammed gears. The more you grow, the more it resists, like a seized engine fighting the crank.
+3. **What is the seed at the heart of the tree?** A seed from the apple tree Ottilie and Aldous planted on their wedding day, the last thing that grew with its own natural rhythm before the Regulator. Only it can replace the Regulator at the heart of the valley.
+
+**The theme** is letting go of control. Seasons, winter included, are part of growing. This matches the gameplay: winter is the best time to spend and plan, and the Stillness, not winter, is the real enemy.
 
 ## Characters
 
 - **You, the apprentice.** Never seen; the player.
-- **Pim.** A small clockwork sparrow Ottilie built. Curious, a little cheeky, the tutorial voice and companion. Pim remembers fragments of Ottilie's plans and gets more of its memory back as the tree grows.
-- **Ottilie Vane.** Absent, but present through **journal pages** hidden in the tree (found in fruit, behind pruned bark, inside new branches). Her pages are the main way the story unfolds.
-- **The valley folk.** As the tree's warmth spreads, people return to Hollowmere: Marrow the beekeeper, the Tinker twins, old Hesk the ferryman. Each brings requests (small quests) and unlocks a feature such as clockwork bees, trade, or new branch blueprints.
-- **The Stillness.** Not a villain with a face, but a presence. It creeps back each winter, greying the edges of the screen, and later it pushes back harder the more you grow. It seems almost aware.
-
-## The mystery (what keeps players reading)
-
-1. Where did Ottilie go?
-2. Why does the Stillness grow stronger as the orchard grows?
-3. What is the seed at the heart of the tree, really?
-
-Answers arrive slowly through the main story. The core reveal (end of Act III, around hour 30): the Stillness is not a blight but the valley's own grief made real after a disaster Ottilie caused years ago. She went beneath the roots to find its source. The seed is hers, from the first tree she ever planted as a child.
+- **Pim.** A small clockwork sparrow, the tutorial voice and companion. Curious, cheeky and loyal. Ottilie built Pim to carry her memories in case she didn't come back, and they return to Pim as the tree grows. Pim's arc: chirpy helper, then realizing it holds the key to the hatch (Act III), then choosing to open it even though it knows what's below.
+- **Ottilie Vane.** Absent for the main story, present through **journal pages** hidden in fruit, behind pruned bark and in the Underworks. Brilliant, stubborn and guilty. Woken at the main ending, she becomes a real character in the postgame.
+- **Aldous Vane.** Ottilie's late husband, seen only in pages and sketches. The emotional root of the story.
+- **The valley folk.** As the thaw spreads, people move back into Hollowmere:
+  - **Marrow**, a gruff beekeeper who builds clockwork bees (fruit auto-collection).
+  - **The Tinker twins, Bell and Bram**, who argue constantly and trade blueprints for new branch types.
+  - **Old Hesk**, the ferryman, who remembers the valley before the Regulator and drops hints about Ottilie's past.
+  - **Wren**, the town's young archivist, who collects journal pages and keeps the story log.
+  Each villager has a small personal story told through their requests.
+- **The Stillness.** No face, but it reacts to you: frost patterns shaped like gears, a grey that leans toward the tree, a sound like a clock stopping when it advances.
 
 ## Story structure (mapped to playtime)
 
-The main story ends around hour 50. Everything after that is a postgame with its own story, so long-time players always have something new to uncover.
+The main story ends around hour 50. The postgame has its own story and runs to about 250 hours.
 
 | Act | Rough hours | What happens |
 |---|---|---|
-| I: Winding Up | 0 to 5 | Learn the tree with Pim. First prune. First journal pages. The first villager returns. Pim hears ticking under the workshop floor, and there is a locked hatch stamped with Ottilie's mark. |
-| II: The Thaw | 5 to 20 | The valley wakes. Villager quests. Pages hint the tree is a key to something. The first new tree is planted and the orchard begins. In winter the frost now seems to rise from below, through the roots. |
-| III: Deep Roots | 20 to 30 | More tree species. The Stillness fights back. The core reveal: Ottilie went down through the hatch, into the Underworks, to find the Stillness's source. |
-| IV: Beneath | 30 to 45 | The roots break through and the Underworks opens. Follow Ottilie's trail through her old machines, purifying Still Pools as you go. |
-| V: Heartwood | 45 to 50 | Reach the deepest chamber, find Ottilie, and plant her seed at the source. The Stillness breaks. Main ending: spring returns to the valley. |
-| Postgame: Second Spring | 50 to 250 | Ottilie is back, now a character who sends you commissions. Remaining tree species, the Deep Underworks, rebuilding Hollowmere, and the Blight Trials. A final "true ending" for players who restore everything. |
+| I: Winding Up | 0 to 6 | Learn the tree with Pim. First prune. First journal pages. Marrow returns. A locked hatch in the workshop floor bears Ottilie's mark; Pim avoids looking at it. |
+| II: The Thaw | 6 to 18 | The valley starts to wake and more villagers return. Pages describe the "endless summer" years. First Heartseed: the orchard begins with the Copper Willow. Winter frost now rises up through the roots. |
+| III: Deep Roots | 18 to 30 | Glass Cherry planted. The Stillness fights back. Hesk tells the story of Aldous's winter. Pim recovers its last memory: it is the key. Reveal: the Regulator exists, and Ottilie went down to stop it. Pim opens the hatch. |
+| IV: Beneath | 30 to 45 | The Underworks opens. Follow Ottilie's trail through the Cellars, Gear Halls and Furnace Deep, repairing her machines and purifying Still Pools. Iron Oak planted. Her pages turn from guilt to hope. |
+| V: Heartwood | 45 to 50 | Reach the Regulator and find Ottilie stilled beside it. Plant the wedding seed at its heart. The Regulator winds down, Ottilie wakes, and the first real winter in twenty years falls: soft snow. Then spring. Main ending. |
+
+### Postgame: Second Spring (50 to 250 hours)
+
+**The hook:** once awake, Ottilie admits the Regulator wasn't her only one. Proud of its early success, she built **three more for neighboring valleys** before it failed. Those valleys are still stilled.
+
+- **Three chapters, one per valley** (about 40 to 60 hours each): Saltmarsh (water and tides, Silver Birch), Emberfell (night and lanterns, Lantern Pine), and the Glass Peaks (roots and stone, Clockwork Banyan). Each has its own villagers, a branch of the Deep Underworks that tunnels to it, and its own Regulator to undo.
+- **Ottilie as a character:** she sends commissions (special goals), works alongside you and slowly forgives herself.
+- **Rebuilding Hollowmere:** the town keeps filling back in, building by building.
+- **True ending:** once all four valleys are restored, plant the **Hollowmere Elm**, the first fully living, non-mechanical tree. It grows on its own and needs nothing from you. The game ends with the orchard ticking quietly beside a real tree.
+- **After the true ending:** **Perennial** mode, with endless scaling and the hardest Blight Trials for players who want to keep going.
 
 ## Seeding the Underworks early
 
 The Underworks should feel like a promise kept, not a surprise feature:
-- The locked hatch is visible from hour one, and Pim keeps glancing at it.
+- The locked hatch is visible from hour one, and Pim keeps avoiding it.
 - Ticking and faint light come from below at night, a little stronger each act.
 - Winter frost creeps up through the roots, not down from the sky.
-- Journal pages mention "the Works" and sketches of machines nobody has seen.
+- Journal pages mention "the Works" and include sketches of machines nobody has seen.
+- Hesk's stories hint at "Ottilie's big machine" from years ago.
 
 ## Tone
 
-Warm, a little melancholy, hopeful. Short writing, never walls of text: one journal page is a few sentences plus a sketch. Players who skip the story still enjoy the game, and players who read it get a real payoff.
+Warm, a little melancholy, hopeful. Short writing, never walls of text: one journal page is a few sentences plus a sketch. Players who skip the story still enjoy the game, and players who read it get a real payoff. Wren's archive lets players reread everything.

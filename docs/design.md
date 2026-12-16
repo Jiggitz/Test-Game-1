@@ -1,6 +1,6 @@
 # Clockwork Orchard: design note
 
-Version 0.3, December 2026. A living document: change anything.
+Version 0.4, December 2026. A living document: change anything.
 
 Related documents:
 - [story.md](story.md): world, characters and the five-act story
@@ -13,7 +13,7 @@ You tend a mechanical tree made of brass, copper and glass. Every branch is a li
 
 The feel is calm and satisfying, like tending a bonsai that is also a factory. Beauty is a top priority: the tree is the reward.
 
-You are the apprentice of Ottilie Vane, a vanished clockmaker who built the tree to save her valley from the Stillness, a grey frost that stops all growth. Keeping the tree alive slowly brings the valley back and uncovers where she went. See [story.md](story.md).
+You are the apprentice of Ottilie Vane, a vanished clockmaker who built the tree to save her valley from the Stillness, a grey frost where time itself has stopped. Keeping the tree alive slowly thaws the valley and uncovers the truth: the Stillness is her own fault, and she went beneath the hill to fix it. See [story.md](story.md).
 
 Target length: about 50 hours to finish the story, up to 250 hours to complete everything.
 
@@ -25,51 +25,13 @@ Target length: about 50 hours to finish the story, up to 250 hours to complete e
 
 ## Core loop
 
-1. The trunk makes **Gears** on its own. Click the mainspring to wind it for a short speed burst.
-2. Spend Gears to grow **branches** and level them up.
-3. Branches turn one resource into the next, so the fun is spotting and fixing the slowest link in the chain.
-4. Seasons rotate, changing what is worth doing right now.
-5. When progress slows, **Prune** for Grafts and regrow faster.
+1. The trunk makes **Gears**. Spend them to grow **branches**, each a production line feeding the next (Sap, Oil, Blossoms, Fruit).
+2. Seasons rotate and change what is worth doing; winter brings the Stillness frost.
+3. When growth slows, **prune** for permanent Grafts and regrow faster.
+4. Every 10 to 20 hours, **plant** a Heartseed: a new tree species with new rules, while the old one matures into the orchard.
+5. Throughout, the **Thaw** spreads across the valley and villagers return. From hour 30 the **Underworks** opens beneath the hill.
 
-## Resources and branches
-
-| Resource | Made by | Used for |
-|---|---|---|
-| Gears | Trunk (passive, plus mainspring winding) | Growing and leveling branches |
-| Sap | Sap Tap branch | Feeding the Refinery |
-| Oil | Refinery branch (Sap into Oil) | Lubricating: a speed boost that slowly runs out; feeding Bloom branches |
-| Blossoms | Bloom branch (Oil plus Gears) | Research unlocks |
-| Fruit | Blossoms ripen in autumn | Big milestone upgrades and new branch types |
-| Grafts | Pruning (based on lifetime Fruit) | Permanent bonuses |
-
-Later branch types (after the prototype): Copper Vine (doubles a neighboring branch), Glass Lantern (works at night or in winter), Hive of clockwork bees (auto-collects fruit).
-
-## Seasons
-
-One full year takes about 12 minutes at first (tunable).
-
-- **Spring:** branches grow 25 percent faster.
-- **Summer:** blossom output up.
-- **Autumn:** blossoms ripen into Fruit; some fruit falls and can be clicked for a bonus.
-- **Winter:** production slows, but upgrades cost 30 percent less, so it is the time to spend.
-
-## Pruning (the reset)
-
-In short: when growth slows, you choose to cut the tree back to a stump in exchange for permanent Grafts that make every future tree stronger. Full explanation in [progression.md](progression.md). Pruning is the second of four layers (Growing, Pruning, Planting new trees, the Underworks). The Underworks opens around hour 30 as part of the main story, which ends around hour 50; a postgame carries on to about 250 hours.
-
-Pruning cuts the tree to a stump and clears all resources and branches. You earn Grafts based on lifetime Fruit, then choose one of three offered Graft traits each prune, for example Copper Bark (+Gears), Early Spring (longer springs), Heavy Fruit (double fruit value), or Deep Roots (more offline earnings). Over time the tree regrows differently depending on your choices.
-
-## Active play (light touch)
-
-- Winding the mainspring.
-- Catching falling fruit in autumn.
-- Occasional rust spots on a branch to tap away (otherwise that branch slows).
-
-The game should still make good progress if you never click.
-
-## Offline progress
-
-On return, the game calculates what was earned while closed (capped at 8 hours at first, raised by grafts) and shows a "while you were away" summary.
+Full mechanics, numbers and the 250 hour timeline are in [progression.md](progression.md), which is the source of truth for gameplay.
 
 ## Look and sound
 
@@ -81,9 +43,7 @@ On return, the game calculates what was earned while closed (capped at 8 hours a
 
 ## Prototype scope (step 2)
 
-In: trunk plus three branches (Sap Tap, Refinery, Bloom), Fruit in autumn, four seasons, about 15 upgrades, pruning with 5 grafts, save and load, offline earnings, placeholder art for the tree, and a Windows installer.
-
-Out for now: extra branch types, achievements, final art, music, Steam.
+Act I, the first two to three hours, with placeholder art but real lighting and motion. Details at the end of [progression.md](progression.md). Out for now: later species, the Underworks, final art, music, Steam.
 
 ## Engine recommendation (to confirm)
 
@@ -92,10 +52,29 @@ Out for now: extra branch types, achievements, final art, music, Steam.
 ## Decisions so far
 
 - Story: yes, with real depth (see story.md).
-- Length: 50 to 250 hours (see progression.md).
+- Length: about 50 hours main story, up to 250 hours total (see progression.md).
 - Graphics: as beautiful as we can make them (see art-direction.md).
 - Platform: Windows .exe with an installer. Steam only if it catches on.
+- Orchard view: one tree fills the screen; the view zooms out to the hillside orchard once you plant more trees.
+
+## Review changes (version 0.4)
+
+Gaps found in the earlier drafts and how they were fixed:
+- **The Stillness had no real cause.** It is now the leak from the Regulator, a machine Ottilie built to stop winter after her husband died. This answers all three story mysteries.
+- **"The Stillness grows as you grow" had no reason.** The orchard is turning the Regulator's jammed gears, which resist.
+- **The tree was "under the hill" but the orchard is outside.** The tree is now in a hilltop glasshouse; the hatch in the workshop leads down.
+- **Pim had no arc.** Pim carries Ottilie's memories and turns out to be the key to the hatch.
+- **The postgame had no story.** Ottilie built three more Regulators for neighboring valleys, giving three postgame chapters and a true ending.
+- **Ottilie's Seed was both the main ending and the last species.** It is now only the story seed; the last species is the Hollowmere Elm, a real tree.
+- **Tree timings didn't add up.** Each species now has a set time slot that matches the acts.
+- **Underworks used Orchard Lore, a permanent currency.** It now uses Rootflow from matured trees, and it never resets.
+- **"Rebuilding Hollowmere" had no system.** The Thaw now runs all game: the valley greens in rings, villagers return and buildings come back.
+- **Which things reset was unclear.** progression.md now has a table of what each reset clears and keeps.
+- **Lantern Pine's twist duplicated the day and night cycle.** It now produces only at night and shields neighbors.
+- **No pacing rules.** Added: always a visible next goal, no daily login pressure, automation earned for repetitive tasks.
 
 ## Open questions
 
-- Single screen, or zoom and pan around the tree and later the orchard? (Suggest: one tree fills the screen, and the orchard view zooms out once you plant more trees.)
+- Price and business model. Suggest a one-time purchase with no microtransactions, priced in the $10 to $15 range.
+- Mouse only, or keyboard shortcuts too? Suggest mouse only, with optional shortcuts.
+- Written dialogue only, or some voice? Suggest written only, with Pim using chirps.
