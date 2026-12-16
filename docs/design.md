@@ -7,6 +7,10 @@ Related documents:
 - [progression.md](progression.md): full gameplay layers and the 50 to 250 hour timeline
 - [art-direction.md](art-direction.md): how the game should look and sound
 
+## Core design rule
+
+**Every step up in challenge must come with a reward big enough to make facing it worth it.** The game gets progressively harder, but before any new challenge goes in, we check: what does the player get for beating it, and does it feel bigger than the last reward? If a challenge has no matching payoff, it doesn't ship. See the challenge and reward curve in [progression.md](progression.md#challenge-and-reward-curve).
+
 ## The pitch
 
 You tend a mechanical tree made of brass, copper and glass. Every branch is a little production line, and the branches feed each other. The tree grows bigger and more elaborate as you play, cycles through seasons, and when growth slows you prune it back to a stump and choose permanent "grafts" that change how it regrows.
