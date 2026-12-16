@@ -4,7 +4,7 @@ An idle game for Windows about tending a mechanical tree. Each branch is a small
 
 ## Status
 
-Planning. Start with [docs/design.md](docs/design.md) and the [glossary](docs/glossary.md), then [the story](docs/story.md), [gameplay and progression](docs/progression.md), and [art direction](docs/art-direction.md), and [rewards](docs/rewards.md).
+Planning. Start with [docs/design.md](docs/design.md) and the [glossary](docs/glossary.md), then [the story](docs/story.md), [gameplay and progression](docs/progression.md), [art direction](docs/art-direction.md) and [rewards](docs/rewards.md).
 
 ## Plan
 
