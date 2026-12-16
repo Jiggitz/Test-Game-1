@@ -6,6 +6,7 @@ Related documents:
 - [story.md](story.md): world, characters and the five-act story
 - [progression.md](progression.md): full gameplay layers and the 50 to 250 hour timeline
 - [art-direction.md](art-direction.md): how the game should look and sound
+- [rewards.md](rewards.md): the Pocket Watch, music box chests, Time Dilations and other boosts
 
 ## Core design rule
 
@@ -33,7 +34,8 @@ Target length: about 50 hours to finish the story, up to 250 hours to complete e
 2. Seasons rotate and change what is worth doing; winter brings the Stillness frost.
 3. When growth slows, **prune** for permanent Grafts and regrow faster.
 4. Every 10 to 20 hours, **plant** a Heartseed: a new tree species with new rules, while the old one matures into the orchard.
-5. Throughout, the **Thaw** spreads across the valley and villagers return. From hour 30 the **Underworks** opens beneath the hill.
+5. You earn **Keeper Levels** that never reset, and spend Jewels on **the Movement**, a watch-shaped skill tree. **Music boxes** hold currency, Time Dilations and other boosts.
+6. Throughout, the **Thaw** spreads across the valley and villagers return. From hour 30 the **Underworks** opens beneath the hill.
 
 Full mechanics, numbers and the 250 hour timeline are in [progression.md](progression.md), which is the source of truth for gameplay.
 

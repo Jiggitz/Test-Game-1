@@ -1,6 +1,6 @@
 # Clockwork Orchard: gameplay and progression
 
-Version 0.4, December 2026. Target: about 50 hours to finish the main story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
+Version 0.5, December 2026. Target: about 50 hours to finish the main story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
 
 ## How play time is counted
 
@@ -24,6 +24,7 @@ Three **reset layers** (each resets the ones below it in exchange for something 
 | 3. Planting | Every 10 to 20 hours | Never | The matured tree stays in the orchard; Orchard Lore |
 | The Thaw | The whole game | Never | Restored valley, villagers, buildings |
 | The Underworks | From hour 30 | Never | Explored map, repaired machines, purified pools |
+| Keeper Level and the Movement | The whole game | Never | Your level, rank and every skill you've set |
 
 | When you... | Gone | Kept |
 |---|---|---|
@@ -92,6 +93,44 @@ The valley around the hill starts grey and frozen. As you produce, total **Warmt
 
 **Why it matters:** it is where the story climaxes, it powers the late game, and at hour 30 it gives players a fresh way to play just as the tree loop becomes familiar.
 
+## Persistent layer: Keeper Level and the Movement (skill tree)
+
+Grafts belong to one tree and are lost when you plant the next. Your own skill as a keeper is never lost. This is the player's personal growth.
+
+### Keeper Level
+
+- You earn **Craft** (experience) from almost everything: production milestones, prunes, plantings, villager requests, journal pages, Still Pools and Trials. **Harder content gives more Craft**, following the core design rule.
+- Levels **never reset**. The outer ring of the Pocket Watch fills with Craft and chimes on level up, and Pim celebrates.
+- **Pace:** fast at first, then steadier. About level 10 in the first 3 hours, level 30 at the end of the main story, level 75 at the true ending, and a cap of 100. After that, endless **Perennial levels** give small bonuses.
+- **Every level:** 1 **Jewel** (skill point). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
+- **Ranks:** Apprentice, Journeyman, Artisan, Tinkerer, Clockwright, Master Clockmaker, Horologist, Keeper of Hours, Grand Horologist, Heartwood Keeper. Villagers greet you by your rank, and each rank unlocks a cosmetic for the workshop.
+
+### The Movement (skill tree)
+
+A watch's inner mechanism is called its *movement*, and the jewels in it are what let it run smoothly. Your skill tree is drawn as a big open watch movement: each skill is a gear or jewel slot, and setting a Jewel in it makes that part start turning. A filled-in Movement is beautiful to look at in its own right.
+
+Four branches, about 20 skills each, with a big **keystone** skill at the end of each:
+
+| Branch | Focus | Example skills | Keystone |
+|---|---|---|---|
+| **Tinkering** | Production and automation | +10% all branch output; Refinery wastes less Sap; automation unlocks sooner | **Perpetual Motion:** the mainspring winds itself and never runs down |
+| **Gardening** | Seasons, Fruit and the Thaw | Longer autumns; golden fruit appears more often; Thaw rings spread faster | **Eternal Bloom:** winter no longer slows production, but keeps its discounts |
+| **Timekeeping** | Boosts, music boxes and offline time | Time Dilations last 25% longer; better music box odds; higher offline cap | **Borrowed Forever:** every 12 hours, a free Grand Dilation |
+| **Wardcraft** | The Stillness and the Underworks | Frost spreads slower; roots grow faster below; Still Pools are easier | **Living Warmth:** frozen branches still produce at half speed |
+
+- Skills come in small steps (several ranks of +5%) and bigger single unlocks, so every Jewel feels useful.
+- **Keystones** need many Jewels in their branch, giving long-term goals.
+- Jewels are enough for roughly two full branches by the end of the main story, and for all four by about level 100, so players make real choices early and complete everything late.
+- **Respec** is free once per act, and costs a small amount of Orchard Lore after that, so experimenting is encouraged.
+- Some skills unlock only through story or Trials (for example, a Wardcraft skill taught by Ottilie in the postgame).
+
+### How the systems fit together
+
+- **Grafts:** short-term choices for the current tree.
+- **Orchard Lore:** permanent upgrades for the whole orchard.
+- **The Movement:** permanent upgrades to how *you* play, your personal style.
+- **Music boxes and boosts:** extra help you choose when to use (see [rewards.md](rewards.md)).
+
 ## Challenge and reward curve
 
 The goal: every hour should be a little harder than the last, and every hour should pay off a little bigger. Challenge comes from **decisions and pressure, not reflexes**, so it stays calm and idle-friendly.
@@ -120,7 +159,7 @@ Rewards are stacked at every timescale, so there is always one about to land:
 
 - **Power spikes after walls.** Each new layer gives a big boost that makes the old content fly past. Feeling powerful after a struggle is the strongest hook in idle games.
 - **Rare surprises, fairly.** Golden fruit, hidden pages and rare machine finds appear at random, but a guarantee kicks in if you haven't found one in a while.
-- **Visible next goals.** A "next unlock" bar is always on screen, along with locked items that show what's coming.
+- **Visible next goals.** **Ottilie's Pocket Watch** always shows the next milestone, along with locked items that show what's coming (see [rewards.md](rewards.md)).
 - **Collections.** Pages, traits, cosmetics and achievements all have counters, which pull completionists toward 250 hours.
 - **Healthy hooks only.** The pull comes from curiosity and progress, not guilt: no punishments for being away and no missable events (see Pacing rules).
 
