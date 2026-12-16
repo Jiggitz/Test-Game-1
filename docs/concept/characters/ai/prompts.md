@@ -27,10 +27,93 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 ## Aldous Vane (Ottilie's late husband, seen in sketches)
 Hand-painted digital illustration, visual novel character art, waist-up portrait of a gentle handsome man in his thirties, warm brown eyes, tidy dark hair, soft stubble, cream shirt with rolled sleeves and a green gardener's waistcoat, holding a small seedling in a brass pot, warm tender smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-## Expression variants
-Reuse each character's prompt exactly and only swap the expression words (e.g. "confident knowing smile" for Ottilie, "cheeky curious head tilt" for Pim). Keep the same pose words so the cut-outs line up.
-- Happy: "warm open laughing smile, eyes crinkled"
-- Worried: "worried frown, brows drawn together, biting lip"
-- Determined: "determined steady gaze, firm set mouth"
-- Sad (story beats): "quiet sad expression, eyes lowered"
-Pim: happy "chirping with beak open, wings slightly raised"; worried "feathers ruffled, eyes wide, leaning back"; determined "chest puffed out, standing tall".
+## Expression checklist (ready to paste)
+
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 18 images.
+
+### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
+
+- [ ] **Ottilie, Happy**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, warm open laughing smile, eyes crinkled, long dark wavy hair, tilted worn gold mini top hat with brass goggles and black feathers, deep teal velvet jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Ottilie, Worried**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, worried frown, brows drawn together, biting her lip, long dark wavy hair, tilted worn gold mini top hat with brass goggles and black feathers, deep teal velvet jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Ottilie, Determined**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, determined steady gaze, firm set mouth, long dark wavy hair, tilted worn gold mini top hat with brass goggles and black feathers, deep teal velvet jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Ottilie, Sad**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, quiet sad guilty expression, eyes lowered, long dark wavy hair, tilted worn gold mini top hat with brass goggles and black feathers, deep teal velvet jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, fingerless leather gloves holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Pim (4): the companion who speaks most, including the hatch scenes
+
+- [ ] **Pim, Happy**
+
+  > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, chirping with beak open, wings slightly raised, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Pim, Worried**
+
+  > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, feathers ruffled, eyes wide, leaning back nervously, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Pim, Determined**
+
+  > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, chest puffed out, standing tall and brave, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Pim, Sad**
+
+  > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, head bowed, wings drooping, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Marrow (2): grumpy on the outside, soft underneath
+
+- [ ] **Marrow, Happy**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, rare hearty laugh, eyes squeezed shut, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Marrow, Annoyed**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, scowling, bushy brows lowered, grumbling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Bell (2): argues with Bram, trades blueprints
+
+- [ ] **Bell, Happy**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, bright triumphant grin, eyes sparkling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bell, Annoyed**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, rolling her eyes, arms flung wide in exasperation, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Bram (2): argues with Bell, the dry one
+
+- [ ] **Bram, Happy**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, arms crossed, reluctant lopsided smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bram, Annoyed**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, arms crossed, exasperated raised eyebrow, pinching the bridge of his nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Hesk (2): drops hints about Ottilie's past
+
+- [ ] **Hesk, Sad**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, faraway sorrowful look, remembering, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Hesk, Serious**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, grave serious stare, warning, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Wren (2): keeps the story log, reacts to journal pages
+
+- [ ] **Wren, Worried**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, anxious frown, clutching the pages tighter, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Wren, Amazed**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, wide-eyed amazed gasp, mouth open in wonder, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
