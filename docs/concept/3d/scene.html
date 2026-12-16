@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockwork Orchard 3D concept</title>
+<meta name="claude:search" content="A real-time 3D concept scene for an idle game: a brass and glass clockwork tree with turning gears inside a glasshouse, a small clockwork sparrow, and a game interface laid over it. Drag to orbit, switch between autumn and winter, and click a branch gear. Steampunk, warm brass light, glowing glass leaves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Spectral:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--brass:#e2b24a;--ink:#f6e8c4;--dark:#140c06}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120a05;color:var(--ink);font:16px/1.45 Spectral,Georgia,serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#c:active{cursor:grabbing}
+.hud{position:fixed;pointer-events:none;inset:0}
+.hud>*{pointer-events:auto}
+.plate{background:linear-gradient(180deg,rgba(40,24,10,.82),rgba(18,10,4,.86));border:1.5px solid #c9a04a;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,230,160,.25);backdrop-filter:blur(6px)}
+h1{font:700 20px/1.1 Cinzel,serif;margin:0;color:#fbe6a8;letter-spacing:.02em}
+#watch{position:absolute;left:20px;top:18px;display:flex;gap:12px;align-items:center;padding:10px 16px 10px 10px}
+#watch svg{width:74px;height:74px;flex:none}
+#watch b{display:block;font:600 15px Spectral;color:#fbefc9}
+#watch span{font-size:14px;color:#d9c48f}
+#seasons{position:absolute;right:20px;top:18px;display:flex;gap:6px;padding:6px}
+#seasons button{font:600 15px Spectral,serif;color:#f3e2b8;background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+#seasons button[aria-pressed=true]{background:linear-gradient(#f2d27a,#b8862c);color:#2a1a08;border-color:#5a3b12}
+#seasons button:focus-visible,.medal:focus-visible,.card button:focus-visible{outline:2px solid #7fe0c4;outline-offset:2px}
+#ribbon{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:8px 10px;max-width:calc(100% - 300px)}
+.res{display:flex;align-items:center;gap:9px;padding:4px 14px;border-right:1px solid rgba(201,160,74,.35)}
+.res:last-child{border:0}
+.res i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset -3px -3px 6px rgba(0,0,0,.4),0 0 8px rgba(255,210,120,.35)}
+.res b{font:600 18px Spectral;color:#fbefc9;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.res span{font-size:13px;color:#d4bf8a}
+#medals{position:absolute;right:20px;bottom:18px;display:flex;gap:10px}
+.medal{width:58px;height:58px;border-radius:50%;border:2px solid #c9a04a;background:radial-gradient(circle at 35% 30%,#5a3a1c,#1c1008);color:#fbe6a8;font:600 12px Spectral;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.medal svg{width:24px;height:24px}
+.card{position:absolute;width:280px;padding:14px 16px;transform:translate(40px,-50%);transition:opacity .3s}
+.card:after{content:"";position:absolute;left:-9px;top:50%;width:16px;height:16px;transform:translateY(-50%) rotate(45deg);background:#1f1208;border-left:1.5px solid #c9a04a;border-bottom:1.5px solid #c9a04a}
+.card h2{font:700 19px Spectral;margin:0;color:#fbefc9}
+.card p{margin:2px 0 10px;font-size:14px;color:#d9c48f}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .note{font-size:13px;color:#7fe0c4;margin:0}
+.card button{white-space:nowrap;font:700 14px Spectral;color:#2a1a08;background:linear-gradient(#f7dc8a,#b8862c);border:1px solid #5a3b12;border-radius:9px;padding:9px 14px;min-height:40px;cursor:pointer}
+#bubble{position:absolute;max-width:290px;padding:12px 16px;transform:translate(-80%,calc(-100% - 26px));background:#f8efd8;color:#3a2610;border:2px solid #b58a3a;border-radius:16px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#bubble:after{content:"";position:absolute;left:78%;bottom:-10px;width:16px;height:16px;transform:rotate(45deg);background:#f8efd8;border-right:2px solid #b58a3a;border-bottom:2px solid #b58a3a}
+#tag{position:absolute;left:20px;bottom:22px;font-size:13px;color:#d4bf8a;max-width:240px}
+#err{position:fixed;left:10px;top:120px;color:#f88;font:12px monospace;white-space:pre-wrap;max-width:60vw}
+@media(max-width:900px){#ribbon{max-width:calc(100% - 24px);bottom:90px;flex-wrap:wrap;justify-content:center}#tag{display:none}.res{padding:2px 8px}}
+@media(max-width:600px){#watch span{display:none}#seasons button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of the clockwork tree in its glasshouse"></canvas>
+<div class="hud">
+  <div id="watch" class="plate">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8a"/><stop offset=".5" stop-color="#b8862c"/><stop offset="1" stop-color="#e9c778"/></linearGradient></defs>
+      <circle cx="50" cy="52" r="44" fill="url(#wb)"/><circle cx="50" cy="52" r="38" fill="#f6ecd2"/>
+      <path id="craft" d="" fill="none" stroke="#3fbf9f" stroke-width="5" stroke-linecap="round"/>
+      <path id="sector" d="" fill="#e2b24a" fill-opacity=".35"/>
+      <line id="hand" x1="50" y1="52" x2="50" y2="22" stroke="#2a1a08" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="50" cy="52" r="4.5" fill="#b8862c"/>
+      <rect x="45" y="2" width="10" height="8" rx="2" fill="url(#wb)"/>
+    </svg>
+    <div><h1>Next Chime</h1><span>Thaw the second Ring</span><b>Keeper Level 23</b></div>
+  </div>
+  <div id="seasons" class="plate" role="group" aria-label="Season">
+    <button id="s-spring" aria-pressed="false">Spring</button>
+    <button id="s-autumn" aria-pressed="true">Autumn</button>
+    <button id="s-winter" aria-pressed="false">Winter</button>
+  </div>
+  <div id="card" class="card plate">
+    <h2>Refinery</h2>
+    <p>Ring 9 · 22 Oil per tick</p>
+    <div class="row"><p class="note">Slowest link in your chain</p><button id="grow">Grow · 31K</button></div>
+  </div>
+  <div id="bubble">The fruit is ripening! Catch the falling ones.</div>
+  <div id="ribbon" class="plate">
+    <div class="res"><i style="background:#d4a443"></i><div><b id="r0">48.2K</b><span>Gears</span></div></div>
+    <div class="res"><i style="background:#c8862f"></i><div><b id="r1">9.6K</b><span>Sap</span></div></div>
+    <div class="res"><i style="background:#3a2a1a"></i><div><b id="r2">2.1K</b><span>Oil</span></div></div>
+    <div class="res"><i style="background:#ffd6e0"></i><div><b id="r3">640</b><span>Blossoms</span></div></div>
+    <div class="res"><i style="background:#d8742f"></i><div><b id="r4">1.9K</b><span>Fruit</span></div></div>
+  </div>
+  <div id="medals">
+    <button class="medal" aria-label="Workbench"><svg viewBox="0 0 24 24" fill="none" stroke="#fbe6a8" stroke-width="1.8"><path d="M3 20h18M6 20v-6h12v6M9 14V9l3-5 3 5v5"/></svg></button>
+    <button class="medal" aria-label="The Movement"><svg viewBox="0 0 24 24" fill="none" stroke="#fbe6a8" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+    <button class="medal" aria-label="Pim's Satchel"><svg viewBox="0 0 24 24" fill="none" stroke="#fbe6a8" stroke-width="1.8"><path d="M4 9h16l-2 11H6z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></button>
+    <button class="medal" aria-label="Wren's Archive"><svg viewBox="0 0 24 24" fill="none" stroke="#fbe6a8" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></button>
+  </div>
+  <div id="tag">Concept scene<br>Drag to orbit, scroll to zoom</div>
+</div>
+<pre id="err"></pre>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>addEventListener('error',e=>{document.getElementById('err').textContent+=String(e.message)+'\n'});addEventListener('unhandledrejection',e=>{document.getElementById('err').textContent+=String(e.reason)+'\n'})</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const params = new URLSearchParams(location.search);
+let season = (params.get('season') || window.claude?.hot?.data?.season || 'autumn');
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+camera.position.set(7.6, 4.6, 11.8);
+if(params.get('view')==='wide') camera.position.set(16, 8.5, 24);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 5.4, 0);
+controls.enableDamping = true;
+controls.minDistance = 6; controls.maxDistance = params.get('view')==='wide' ? 40 : 15;
+controls.maxPolarAngle = Math.PI*0.52; controls.minPolarAngle = Math.PI*0.18;
+controls.autoRotate = !reduce.matches; controls.autoRotateSpeed = 0.35;
+
+// RNG
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+const R = (a,b) => a + (b-a)*rnd();
+
+// Sky
+const skyU = {top:{value:new THREE.Color()}, mid:{value:new THREE.Color()}, bot:{value:new THREE.Color()}};
+const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite:false, uniforms: skyU,
+  vertexShader:`varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 v; void main(){ float h=v.y; vec3 c = h>0.0? mix(mid, top, smoothstep(0.0,0.6,h)) : mix(mid, bot, smoothstep(0.0,-0.2,h)); gl_FragColor=vec4(c,1.0);}`
+}));
+scene.add(sky);
+scene.fog = new THREE.Fog(0xf3d29a, 30, 120);
+
+// Lights
+const hemi = new THREE.HemisphereLight(0xffe2b0, 0x3a2410, 0.7); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffd39a, 2.4);
+sun.position.set(-14, 22, 10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -12; sun.shadow.camera.right = 12; sun.shadow.camera.top = 14; sun.shadow.camera.bottom = -6; sun.shadow.bias = -0.0004;
+scene.add(sun);
+const heart = new THREE.PointLight(0xffb64a, 18, 14, 1.6); heart.position.set(0, 2.2, 0); scene.add(heart);
+const rim = new THREE.PointLight(0x7fe0c4, 4, 18, 2); rim.position.set(3, 7, -4); scene.add(rim);
+
+// Materials
+const brass = new THREE.MeshStandardMaterial({color:0xd4a443, metalness:1, roughness:0.32});
+const bronze = new THREE.MeshStandardMaterial({color:0x9a6a2c, metalness:1, roughness:0.42});
+const copper = new THREE.MeshStandardMaterial({color:0xc06a3c, metalness:1, roughness:0.35});
+const darkMetal = new THREE.MeshStandardMaterial({color:0x3a2a1a, metalness:0.9, roughness:0.55});
+const leafMat = new THREE.MeshStandardMaterial({color:0x5fbf9a, metalness:0.2, roughness:0.15, transparent:true, opacity:0.82, emissive:0x1d6a56, emissiveIntensity:0.6, side:THREE.DoubleSide});
+const leafMat2 = leafMat.clone(); leafMat2.color.set(0xe0a84a); leafMat2.emissive.set(0x8a4a10);
+const glassMat = new THREE.MeshStandardMaterial({color:0xcfe6e0, metalness:0.1, roughness:0.05, transparent:true, opacity:0.08, side:THREE.DoubleSide, depthWrite:false});
+const fruitMat = new THREE.MeshStandardMaterial({color:0xd8742f, metalness:0.85, roughness:0.25, emissive:0x5a1a04, emissiveIntensity:0.4});
+const coreMat = new THREE.MeshStandardMaterial({color:0xffd27a, emissive:0xffb040, emissiveIntensity:3});
+
+// Gear geometry
+function gearGeom(r, teeth, thick){
+  const s = new THREE.Shape(); const n = teeth*4, ri = r*0.84;
+  for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2; const rr = (i%4===1||i%4===2)? r : ri; const x=Math.cos(a)*rr, y=Math.sin(a)*rr; i? s.lineTo(x,y) : s.moveTo(x,y); }
+  const hole = new THREE.Path(); hole.absarc(0,0,r*0.2,0,Math.PI*2,true); s.holes.push(hole);
+  for(let k=0;k<5;k++){ const a=k/5*Math.PI*2+0.3; const w = new THREE.Path(); const cx=Math.cos(a)*r*0.5, cy=Math.sin(a)*r*0.5; w.absarc(cx,cy,r*0.17,0,Math.PI*2,true); s.holes.push(w); }
+  const g = new THREE.ExtrudeGeometry(s, {depth:thick, bevelEnabled:true, bevelSize:thick*0.25, bevelThickness:thick*0.25, bevelSegments:2, curveSegments:6});
+  g.translate(0,0,-thick/2); return g;
+}
+const gears = [];
+function addGear(pos, r, normal, mat=brass, speed=1){
+  const m = new THREE.Mesh(gearGeom(r, Math.max(8, Math.round(r*22)), r*0.16), mat);
+  m.position.copy(pos); m.lookAt(pos.clone().add(normal)); m.castShadow = true;
+  m.userData.speed = speed*(rnd()<0.5?-1:1)*(0.6/r)*0.25; scene.add(m); gears.push(m); return m;
+}
+
+// Tree
+const tree = new THREE.Group(); scene.add(tree);
+const branchGeoms = []; const bandGeoms = []; const tips = []; const joints = [];
+const up = new THREE.Vector3(0,1,0);
+function branch(p, dir, len, rad, depth){
+  const end = p.clone().addScaledVector(dir, len);
+  const g = new THREE.CylinderGeometry(rad*0.68, rad, len, 12, 1);
+  const q = new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize());
+  g.applyQuaternion(q); const mid = p.clone().addScaledVector(dir, len/2); g.translate(mid.x, mid.y, mid.z);
+  branchGeoms.push(g);
+  if(rad > 0.08){ for(const t of [0.3,0.7]){ const b = new THREE.TorusGeometry(rad*(1-0.32*t)*1.02, rad*0.12, 6, 16); b.rotateX(Math.PI/2); b.applyQuaternion(q); const bp = p.clone().addScaledVector(dir, len*t); b.translate(bp.x,bp.y,bp.z); bandGeoms.push(b);} }
+  if(depth===0 || len < 0.35){ tips.push({p:end, dir, depth}); return; }
+  joints.push({p:end, dir, rad, depth});
+  const n = rnd()<0.7 ? 2 : 3;
+  const base = rnd()*Math.PI*2;
+  for(let i=0;i<n;i++){
+    const az = base + i*(Math.PI*2/n) + R(-0.3,0.3);
+    const tilt = R(0.42, 0.75);
+    const side = new THREE.Vector3(Math.cos(az), 0, Math.sin(az));
+    const nd = dir.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(side, Math.sin(tilt)).normalize();
+    nd.y = Math.max(nd.y, depth>3 ? 0.35 : 0.05); nd.normalize();
+    branch(end, nd, len*R(0.7,0.84), rad*0.64, depth-1);
+  }
+}
+branch(new THREE.Vector3(0,0.9,0), new THREE.Vector3(0,1,0), 2.4, 0.5, 6);
+const trunkMesh = new THREE.Mesh(mergeGeometries(branchGeoms), bronze); trunkMesh.castShadow = true; trunkMesh.receiveShadow = true; tree.add(trunkMesh);
+const bandMesh = new THREE.Mesh(mergeGeometries(bandGeoms), brass); bandMesh.castShadow = true; tree.add(bandMesh);
+
+// gears at joints
+joints.forEach((j,i) => {
+  if(j.depth >= 3 || (j.depth >= 2 && rnd()<0.6)){
+    const side = new THREE.Vector3().crossVectors(j.dir, new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1))).normalize();
+    const g = addGear(j.p.clone().addScaledVector(side, j.rad*0.9), j.rad*R(1.2,1.7), side, rnd()<0.25?copper:brass);
+    g.userData.outer = j.depth <= 3;
+  }
+});
+// big trunk gears
+const gA = addGear(new THREE.Vector3(0.0,2.5,0.62), 0.62, new THREE.Vector3(0,0,1), brass, 1.5);
+const gB = addGear(new THREE.Vector3(0.72,3.0,0.5), 0.38, new THREE.Vector3(0.3,0,1), copper, 1.5);
+gB.userData.speed = -gA.userData.speed*0.62/0.38; gB.rotation.z += 0.2;
+
+
+// leaves (instanced)
+const leafShape = new THREE.Shape(); leafShape.moveTo(0,0); leafShape.bezierCurveTo(0.12,0.12,0.12,0.32,0,0.46); leafShape.bezierCurveTo(-0.12,0.32,-0.12,0.12,0,0);
+const leafGeo = new THREE.ShapeGeometry(leafShape, 6);
+const leafCount = tips.length*16;
+const leaves = new THREE.InstancedMesh(leafGeo, leafMat, leafCount);
+const leaves2 = new THREE.InstancedMesh(leafGeo, leafMat2, leafCount);
+const leafData = []; const tmp = new THREE.Object3D();
+let li=0, li2=0;
+tips.forEach(t => {
+  for(let k=0;k<16;k++){
+    const pos = t.p.clone().add(new THREE.Vector3(R(-0.55,0.55), R(-0.35,0.45), R(-0.55,0.55)));
+    const rot = new THREE.Euler(R(0,Math.PI*2), R(0,Math.PI*2), R(0,Math.PI*2));
+    const s = R(0.7, 1.25);
+    const warm = rnd()<0.3;
+    leafData.push({pos, rot, s, warm, idx: warm? li2++ : li++, ph: R(0,6.28), outer: t.p.length()});
+  }
+});
+leaves.count = li; leaves2.count = li2;
+tree.add(leaves, leaves2);
+
+// fruit + blossoms
+const fruitGeo = new THREE.SphereGeometry(0.13, 20, 14);
+const fruits = []; const blossoms = [];
+const petalMat = new THREE.MeshStandardMaterial({color:0xffd6e0, roughness:0.4, emissive:0x6a2a3a, emissiveIntensity:0.3, side:THREE.DoubleSide});
+const blossomGeo = (() => { const gs=[]; for(let k=0;k<5;k++){ const p=new THREE.CircleGeometry(0.07,8); p.scale(1,1.6,1); p.translate(0,0.09,0); p.rotateZ(k/5*Math.PI*2); gs.push(p);} return mergeGeometries(gs); })();
+tips.forEach((t,i) => {
+  if(rnd()<0.55){ const f = new THREE.Mesh(fruitGeo, fruitMat); f.position.copy(t.p).add(new THREE.Vector3(R(-0.3,0.3), R(-0.45,-0.15), R(-0.3,0.3))); f.castShadow = true; f.userData.home = f.position.clone(); tree.add(f); fruits.push(f); }
+  if(rnd()<0.6){ const b = new THREE.Mesh(blossomGeo, petalMat); b.position.copy(t.p).add(new THREE.Vector3(R(-0.4,0.4), R(-0.1,0.4), R(-0.4,0.4))); b.lookAt(camera.position); tree.add(b); blossoms.push(b); }
+});
+// falling fruit
+const falling = [0,1,2].map(i => { const f = new THREE.Mesh(fruitGeo, fruitMat); f.castShadow = true; scene.add(f); f.userData = {t: i*1.3, x:R(-2.2,2.2), z:R(-1.5,2.2), y0:R(6,7.5)}; return f; });
+
+// heart core: glass orb in planter
+const core = new THREE.Mesh(new THREE.SphereGeometry(0.34, 32, 16), coreMat); core.position.set(0, 1.25, 0.72); scene.add(core);
+const coreGlass = new THREE.Mesh(new THREE.SphereGeometry(0.46, 32, 16), new THREE.MeshStandardMaterial({color:0xfff2d0, transparent:true, opacity:0.18, roughness:0, metalness:0.2})); coreGlass.position.copy(core.position); scene.add(coreGlass);
+const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.05, 10, 40), brass); coreRing.position.copy(core.position); scene.add(coreRing);
+
+// planter
+const planter = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.05, 1.0, 40, 1, true), copper); planter.position.y = 0.5; planter.castShadow = true; planter.receiveShadow = true; scene.add(planter);
+const rimM = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.09, 12, 60), brass); rimM.rotation.x = Math.PI/2; rimM.position.y = 1.0; scene.add(rimM);
+const soil = new THREE.Mesh(new THREE.CircleGeometry(1.3, 40), new THREE.MeshStandardMaterial({color:0x2a1a0e, roughness:1})); soil.rotation.x = -Math.PI/2; soil.position.y = 0.95; scene.add(soil);
+for(let k=0;k<5;k++){ const a=k/5*Math.PI*2; const root = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.14,1.4,8), bronze); root.position.set(Math.cos(a)*0.7, 0.98, Math.sin(a)*0.7); root.rotation.z = Math.cos(a)*1.25; root.rotation.x = -Math.sin(a)*1.25; scene.add(root);}
+
+// floor: wood planks canvas texture
+function woodTex(){ const c=document.createElement('canvas'); c.width=c.height=1024; const x=c.getContext('2d');
+  for(let i=0;i<16;i++){ const h=24+i*7%18; x.fillStyle=`hsl(${24+R(-3,3)},${42+R(-6,6)}%,${17+R(-4,4)}%)`; x.fillRect(0,i*64,1024,64); x.strokeStyle='rgba(0,0,0,.45)'; x.lineWidth=3; x.strokeRect(0,i*64,1024,64);
+    for(let k=0;k<6;k++){ x.strokeStyle='rgba(255,200,140,.06)'; x.beginPath(); x.moveTo(0,i*64+R(8,56)); x.bezierCurveTo(300,i*64+R(0,64),700,i*64+R(0,64),1024,i*64+R(8,56)); x.stroke(); }
+    const off=R(100,900); x.strokeStyle='rgba(0,0,0,.5)'; x.beginPath(); x.moveTo(off,i*64); x.lineTo(off,i*64+64); x.stroke(); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(5,5); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
+const floor = new THREE.Mesh(new THREE.CircleGeometry(16.5, 72), new THREE.MeshStandardMaterial({map:woodTex(), roughness:0.7, metalness:0.05}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+const floorRim = new THREE.Mesh(new THREE.TorusGeometry(16.5, 0.18, 12, 160), brass); floorRim.rotation.x = Math.PI/2; floorRim.position.y=0.02; scene.add(floorRim);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(16.7, 17.2, 0.8, 72), new THREE.MeshStandardMaterial({color:0x6a5a48, roughness:0.9})); base.position.y=-0.41; base.receiveShadow = true; scene.add(base);
+
+// hatch with Ottilie's mark
+function hatchTex(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#2a1a0c'; x.fillRect(0,0,256,256); x.strokeStyle='#c9a04a'; x.lineWidth=6; x.beginPath(); x.arc(128,128,100,0,7); x.stroke(); x.lineWidth=2; x.beginPath(); x.arc(128,128,80,0,7); x.stroke(); x.fillStyle='#e2b24a'; x.font='700 110px Cinzel, serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('V',128,136); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+const hatch = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshStandardMaterial({map:hatchTex(), metalness:0.6, roughness:0.4, emissive:0x3a1a00, emissiveIntensity:0.4}));
+hatch.rotation.x = -Math.PI/2; hatch.position.set(3.4, 0.02, 4.4); scene.add(hatch);
+const hatchRim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.1, 10, 50), brass); hatchRim.rotation.x = Math.PI/2; hatchRim.position.copy(hatch.position); scene.add(hatchRim);
+const hatchLight = new THREE.PointLight(0xffb060, 3, 4, 2); hatchLight.position.set(3.4, 0.3, 4.4); scene.add(hatchLight);
+
+// glasshouse
+const gh = new THREE.Group(); scene.add(gh);
+const ribs = 16, Rg = 16, Hg = 17;
+for(let i=0;i<ribs;i++){
+  const a = i/ribs*Math.PI*2; const pts=[];
+  for(let k=0;k<=24;k++){ const t=k/24; const ang = t*Math.PI/2; pts.push(new THREE.Vector3(Math.cos(a)*Rg*Math.cos(ang*0.98), 0.2+Math.sin(ang)*Hg*0.55 + (t<0.5? t*Hg*0.5 : Hg*0.25), Math.sin(a)*Rg*Math.cos(ang*0.98)));}
+  const rib = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.07, 8), brass); rib.castShadow = true; gh.add(rib);
+}
+for(const [h, r] of [[4.2,16],[8.6,14.6],[12.6,10.6]]){ const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 8, 120), brass); ring.rotation.x = Math.PI/2; ring.position.y = h; gh.add(ring); }
+const dome = new THREE.Mesh(new THREE.SphereGeometry(Rg, 48, 24, 0, Math.PI*2, 0, Math.PI/2), glassMat); dome.scale.y = 1.35; gh.add(dome);
+const finial = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1.2, 12), brass); finial.position.y = Hg*1.06; gh.add(finial);
+
+// valley outside
+const vg = new THREE.PlaneGeometry(400, 400, 120, 120); vg.rotateX(-Math.PI/2);
+const vcol = []; const vp = vg.attributes.position;
+for(let i=0;i<vp.count;i++){ const x=vp.getX(i), z=vp.getZ(i); const d=Math.hypot(x,z); let y = -1.2 + (d>14? Math.sin(x*0.05)*3 + Math.cos(z*0.045)*4 + Math.sin((x+z)*0.02)*6 : 0) * Math.min(1,(d-14)/40); if(d>120) y += (d-120)*0.25; vp.setY(i, y); vcol.push(d); }
+vg.computeVertexNormals();
+const valleyMat = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1});
+const vc = new Float32Array(vp.count*3); vg.setAttribute('color', new THREE.BufferAttribute(vc,3));
+const valley = new THREE.Mesh(vg, valleyMat); valley.receiveShadow = true; scene.add(valley);
+const cottages = new THREE.Group(); scene.add(cottages);
+const winMat = new THREE.MeshStandardMaterial({color:0xffd27a, emissive:0xffb040, emissiveIntensity:2});
+for(let i=0;i<14;i++){ const a=R(0,Math.PI*2), d=R(24,60); const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,1.6), new THREE.MeshStandardMaterial({color:0xe9dcc0, roughness:0.9})); body.position.y=0.75; g.add(body);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.2,4), new THREE.MeshStandardMaterial({color:0x8a4a2a, roughness:0.8})); roof.position.y=2.1; roof.rotation.y=Math.PI/4; g.add(roof);
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.4), winMat); w.position.set(0,0.8,0.81); g.add(w);
+  const x=Math.cos(a)*d, z=Math.sin(a)*d; g.position.set(x, -1.2 + Math.sin(x*0.05)*3*Math.min(1,(d-14)/40) + Math.cos(z*0.045)*4*Math.min(1,(d-14)/40) + Math.sin((x+z)*0.02)*6*Math.min(1,(d-14)/40), z); g.lookAt(0,g.position.y,0); g.scale.setScalar(1.4); cottages.add(g); }
+
+// motes / petals / frozen frost
+const moteN = 420; const moteGeo = new THREE.BufferGeometry(); const mp = new Float32Array(moteN*3); const mv=[];
+for(let i=0;i<moteN;i++){ mp[i*3]=R(-8,8); mp[i*3+1]=R(0.2,11); mp[i*3+2]=R(-8,8); mv.push(R(0.1,0.35)); }
+moteGeo.setAttribute('position', new THREE.BufferAttribute(mp,3));
+const dot = (() => { const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.4,'rgba(255,255,255,.5)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); const t=new THREE.CanvasTexture(c); return t; })();
+const moteMat = new THREE.PointsMaterial({size:0.11, map:dot, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, color:0xffd8a0});
+const motes = new THREE.Points(moteGeo, moteMat); scene.add(motes);
+
+// Pim
+const pim = new THREE.Group();
+const pb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), brass); pb.scale.set(1.35,0.95,0.95); pim.add(pb);
+const head = new THREE.Group(); head.position.set(0.36,0.26,0); pim.add(head);
+head.add(new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 16), brass));
+const beak = new THREE.Mesh(new THREE.ConeGeometry(0.06,0.2,10), copper); beak.rotation.z = -Math.PI/2; beak.position.set(0.25,0,0); head.add(beak);
+for(const s of [1,-1]){ const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05,12,8), new THREE.MeshStandardMaterial({color:0x10202a, emissive:0x6fd6ff, emissiveIntensity:0.6, roughness:0.1})); eye.position.set(0.1,0.05,0.13*s); head.add(eye);
+  const lens = new THREE.Mesh(new THREE.TorusGeometry(0.065,0.012,8,20), brass); lens.position.copy(eye.position); lens.rotation.y = Math.PI/2; head.add(lens); }
+const wings = [1,-1].map(s => { const w = new THREE.Mesh(gearGeom(0.24, 10, 0.03), copper); w.scale.set(1.4,0.8,1); w.position.set(-0.05,0.04,0.27*s); pim.add(w); return w; });
+const tail = new THREE.Mesh(new THREE.ConeGeometry(0.12,0.5,4), copper); tail.rotation.z = Math.PI/2 + 0.4; tail.position.set(-0.55,0.08,0); pim.add(tail);
+for(const s of [1,-1]){ const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.25,6), darkMetal); leg.position.set(0.02,-0.36,0.1*s); pim.add(leg); }
+pim.traverse(o => { if(o.isMesh) o.castShadow = true; });
+// perch on a front joint
+const perchJ = joints.filter(j => j.depth===4).sort((a,b) => (b.p.z + b.p.x*0.6) - (a.p.z + a.p.x*0.6))[0] || joints[0];
+const perchY = 1.42; pim.position.set(-1.0, perchY, 0.95); pim.rotation.y = -0.9; pim.scale.setScalar(1.15); scene.add(pim);
+
+// selected gear for card
+const cardGear = gears.filter(g => g.userData.outer===false || g === gB).sort((a,b) => b.position.z - a.position.z)[0] || gB;
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.025, 8, 60), new THREE.MeshBasicMaterial({color:0x7fe0c4})); ring.position.copy(gB.position); ring.quaternion.copy(gB.quaternion); scene.add(ring);
+
+// Seasons
+const looks = {
+  spring:{top:0x8fb8e0, mid:0xf3e6c8, bot:0x9a8a6a, fog:0xe9e2cc, sun:0xfff0d0, sunI:2.6, hemi:0.8, exp:0.98, leaf:0x7fd6a0, leaf2:0xbfe39a, grass:[0.36,0.6,0.3], far:[0.55,0.68,0.52], fruit:false, bloss:true, mote:0xffe6f0, frozen:false, bubble:'Spring! Every branch grows faster for a while.'},
+  autumn:{top:0xe28a4a, mid:0xf6d29a, bot:0x7a5a3a, fog:0xf3d29a, sun:0xffc98a, sunI:2.4, hemi:0.7, exp:0.95, leaf:0x5fbf9a, leaf2:0xe0a84a, grass:[0.42,0.56,0.28], far:[0.6,0.6,0.45], fruit:true, bloss:false, mote:0xffd8a0, frozen:false, bubble:'The fruit is ripening! Catch the falling ones.'},
+  winter:{top:0x0b1628, mid:0x3a5070, bot:0x1a2230, fog:0x2a3a52, sun:0x9fc3ff, sunI:0.9, hemi:0.35, exp:1.0, leaf:0xbfe6f0, leaf2:0x9fd0d8, grass:[0.55,0.6,0.66], far:[0.42,0.47,0.55], fruit:false, bloss:false, mote:0xdff0ff, frozen:true, bubble:'The Stillness is creeping in. Brush the frost off the outer branches.'}
+};
+function applySeason(s){
+  season = s; const L = looks[s];
+  skyU.top.value.set(L.top); skyU.mid.value.set(L.mid); skyU.bot.value.set(L.bot);
+  scene.fog.color.set(L.fog); scene.fog.near = s==='winter'? 25:40; scene.fog.far = s==='winter'? 110:170;
+  sun.color.set(L.sun); sun.intensity = L.sunI; hemi.intensity = L.hemi; renderer.toneMappingExposure = L.exp;
+  heart.intensity = s==='winter'? 30 : 18;
+  leafMat.color.set(L.leaf); leafMat2.color.set(L.leaf2);
+  leafMat.emissive.set(s==='winter'?0x3a5a70:0x1d6a56); leafMat2.emissive.set(s==='winter'?0x3a5a70:0x8a4a10);
+  fruits.forEach(f => f.visible = L.fruit); falling.forEach(f => f.visible = L.fruit); blossoms.forEach(b => b.visible = L.bloss || s==='autumn' && false);
+  moteMat.color.set(L.mote); moteMat.size = s==='winter'? 0.09 : 0.11;
+  for(let i=0;i<vp.count;i++){ const d=vcol[i]; const t=Math.min(1, Math.max(0,(d-30)/40)); const c = L.grass.map((g,k) => g*(1-t) + L.far[k]*t); vc[i*3]=c[0]; vc[i*3+1]=c[1]; vc[i*3+2]=c[2]; }
+  vg.attributes.color.needsUpdate = true;
+  winMat.emissiveIntensity = s==='winter'? 0.15 : 2;
+  document.getElementById('bubble').textContent = L.bubble;
+  for(const id of ['spring','autumn','winter']) document.getElementById('s-'+id).setAttribute('aria-pressed', String(id===s));
+  document.querySelector('#watch span').textContent = s==='winter' ? 'Survive the winter' : 'Thaw the second Ring';
+  document.querySelector('#card .note').textContent = s==='winter' ? 'Frozen: tend it to thaw' : 'Slowest link in your chain';
+  window.claude?.hot?.snapshot?.(() => ({season}));
+}
+for(const id of ['spring','autumn','winter']) document.getElementById('s-'+id).addEventListener('click', () => applySeason(id));
+
+// Post
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1,1), 0.38, 0.5, 0.9); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false); composer.setSize(w,h); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// watch svg
+function arc(cx,cy,r,f){ const a0=-Math.PI/2, a1=a0+Math.PI*2*f; return `M${cx},${cy-r} A${r},${r} 0 ${f>.5?1:0},1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)}`; }
+document.getElementById('craft').setAttribute('d', arc(50,52,41,0.42));
+document.getElementById('sector').setAttribute('d', `M50,52 L50,22 A30,30 0 1,1 ${50+30*Math.cos(-Math.PI/2+Math.PI*2*0.68)},${52+30*Math.sin(-Math.PI/2+Math.PI*2*0.68)} Z`);
+const hand = document.getElementById('hand');
+
+// HUD anchors
+const card = document.getElementById('card'), bubble = document.getElementById('bubble');
+function place(el, v, dy=0){ const p = v.clone().project(camera); const x=(p.x*0.5+0.5)*innerWidth, y=(-p.y*0.5+0.5)*innerHeight + dy; el.style.left = x+'px'; el.style.top = y+'px'; el.style.opacity = p.z<1 ? 1 : 0; }
+
+// resources ticking
+const res = [48200, 9600, 2100, 640, 1900], rate=[310,84,22,5,12];
+const fmt = n => n>=1000 ? (n/1000).toFixed(1)+'K' : Math.floor(n).toString();
+document.getElementById('grow').addEventListener('click', () => { ring.scale.setScalar(1.4); });
+
+applySeason(season);
+const clock = new THREE.Clock(); let t = 0;
+function frame(){
+  const dt = Math.min(clock.getDelta(), 0.05); const still = reduce.matches;
+  if(!still) t += dt;
+  const frozen = season==='winter';
+  gears.forEach(g => { const sp = g.userData.speed * (frozen && g.userData.outer ? 0 : frozen ? 0.4 : 1); if(!still) g.rotateZ(sp*dt*4); });
+  // leaves sway
+  let i1=0, i2=0;
+  for(const d of leafData){ const sway = still?0: Math.sin(t*1.4 + d.ph)*(frozen && d.outer>6 ? 0.0 : 0.12);
+    tmp.position.copy(d.pos); tmp.rotation.set(d.rot.x + sway, d.rot.y, d.rot.z + sway*0.6); tmp.scale.setScalar(d.s); tmp.updateMatrix();
+    (d.warm? leaves2 : leaves).setMatrixAt(d.idx, tmp.matrix); }
+  leaves.instanceMatrix.needsUpdate = true; leaves2.instanceMatrix.needsUpdate = true;
+  // falling fruit
+  falling.forEach(f => { const u=f.userData; const ft = (t + u.t) % 4; const y = Math.max(0.13, u.y0 - 4.9*ft*ft*0.35); f.position.set(u.x, y, u.z); f.rotation.x = ft*2; });
+  // motes
+  const pos = moteGeo.attributes.position;
+  if(!still && !frozen){ for(let i=0;i<moteN;i++){ let y = pos.getY(i) - mv[i]*dt*(season==='spring'?1.2:0.6); if(y<0.1) y = 11; pos.setY(i,y); pos.setX(i, pos.getX(i) + Math.sin(t+i)*0.002); } pos.needsUpdate = true; }
+  // core pulse
+  coreMat.emissiveIntensity = 2.6 + Math.sin(t*2)*0.6; heart.intensity = (frozen?30:18) + Math.sin(t*2)*3;
+  // pim
+  if(!still){ head.rotation.z = Math.sin(t*1.7)*0.12; head.rotation.y = Math.sin(t*0.6)*0.4; pim.position.y = perchY + Math.abs(Math.sin(t*2.2))*0.03; wings.forEach((w,k) => w.rotation.x = Math.sin(t*14)*0.25*(Math.sin(t*0.5)>0.7?1:0.1)*(k?1:-1)); }
+  // ring
+  ring.scale.lerp(new THREE.Vector3(1,1,1), 0.08); ring.quaternion.copy(gB.quaternion); ring.material.opacity = 1;
+  // resources
+  for(let k=0;k<5;k++){ res[k] += rate[k]*dt*(frozen?0.5:1); document.getElementById('r'+k).textContent = fmt(res[k]); }
+  hand.setAttribute('transform', `rotate(${(t*6)%360 * 0 + 245} 50 52)`);
+  controls.autoRotate = !still; controls.update();
+  place(card, gB.position, 0); place(bubble, pim.position.clone().add(new THREE.Vector3(0,0.55,0)));
+  composer.render();
+  requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready?.(d => { if(d?.season) applySeason(d.season); });
+frame();
+}
+</script>
+</body>
+</html>

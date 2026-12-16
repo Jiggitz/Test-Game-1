@@ -62,7 +62,7 @@ Act I, the first two to three hours, with placeholder art but real lighting and 
 
 - Story: yes, with real depth (see story.md).
 - Length: about 50 hours main story, up to 250 hours total (see progression.md).
-- Graphics: as beautiful as we can make them (see art-direction.md).
+- Graphics: as beautiful as we can make them, and **fully 3D** with rich animation (see art-direction.md). The 2D concept was rejected.
 - Platform: Windows .exe with an installer. Steam only if it catches on.
 - Price: $9.99, a one-time purchase with no microtransactions.
 - Controls: mouse only. Keyboard shortcuts only if a real need comes up.

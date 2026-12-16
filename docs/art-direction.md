@@ -1,43 +1,69 @@
 # Clockwork Orchard: art direction
 
-Version 0.1, December 2026. Goal: in an idle game players stare at the screen for hours, so the tree itself is the reward. It should be beautiful enough to leave running on a second monitor.
+Version 0.2, December 2026. **The game is fully 3D.** This replaces the 2D direction in version 0.1, after Rob's review of the first concept art: keep the steampunk theme, but go to real 3D with rich animation and a new layout.
+
+Live 3D concept scene: https://claude.ai/artifact/Wu9kSXRKmY2k6rHc7oArUj (drag to orbit, switch seasons). Screenshots are in `docs/concept/3d/`.
 
 ## The look in one sentence
 
-A glowing brass and glass tree in a soft painted world, always gently moving, that gets more intricate and more alive the longer you play.
+A real-time 3D brass and glass tree in a glasshouse on a hill, lit like golden hour, always gently moving, that grows more intricate and alive the longer you play.
 
 ## Principles
 
-1. **The tree is the hero.** It fills most of the screen. The UI lives in a slim side panel that can be collapsed.
-2. **Always in motion, never busy.** Gears turn slowly, sap drips, petals drift, light flickers through glass leaves. Calm movement, nothing flashing.
-3. **Growth you can see.** Every upgrade changes the tree: a new cog, a longer branch, a brighter blossom. Players should be able to tell how far along someone is from a screenshot.
-4. **Seasons transform the scene.** Spring has fresh green glass and pale light; summer is golden and full; autumn brings amber light and falling copper fruit; in winter frost creeps in from the edges and the tree glows warm against blue.
-5. **Contrast of warm and cold.** Warm brass and amber light (life, the tree) against cool grey and blue (the Stillness). This is the story told in color.
+1. **The tree is the hero.** It sits in the middle of a 3D glasshouse, and the camera slowly orbits it. Players can drag to look around and scroll to zoom in on branches.
+2. **Physically based materials.** Metals that really reflect (polished brass, aged bronze, copper), glass leaves that catch the light and glow, warm wood floors.
+3. **Always in motion, never busy.** Every gear turns at its own speed, and meshing gears turn against each other. Leaves sway, fruit falls and bounces, dust motes drift in the light, and Pim fidgets and hops.
+4. **Seasons transform the whole scene.** Sky, sunlight, fog, leaf colors and particles all change. In winter the Stillness literally **freezes motion**: outer gears stop turning, leaves stop swaying, and frost motes hang in the air.
+5. **Warm against cold.** Warm brass light (life) against blue-grey frost (the Stillness), so the story shows in the lighting.
+6. **The valley outside is part of the scene.** Through the glass you see the valley in 3D; the Thaw visibly spreads across it.
+
+## New layout (from the 3D concept)
+
+The old full-height side panel is gone. The screen is the 3D world, with a light interface at the edges:
+- **Top left:** Ottilie's Pocket Watch with the next Chime and Keeper Level.
+- **Top right:** season controls (the concept uses them as a preview switch).
+- **Bottom center:** the Yield ribbon, live counters for each resource.
+- **Bottom right:** brass medallions for the Workbench, the Movement, Pim's Satchel and Wren's Archive. Each opens a panel that slides over the scene and closes again.
+- **In the world:** click a branch's gear and a small card appears beside it, pinned in 3D, with its Ring, rate and Grow button. Pim's speech bubble floats above Pim. Information sits where it belongs instead of in a list.
+
+## What gets made, and where it comes from
+
+Being honest about the work: 3D is much more art and animation than 2D, so we mix four sources, choosing the cheapest one that still looks great for each piece.
+
+| Source | What it's good for | Used for |
+|---|---|---|
+| **Procedural (made in code)** | Anything mechanical or repeating. Free, endlessly varied, and it can grow during play. | The tree's branches and growth, every gear, glass leaves, fruit, the glasshouse frame, roots in the Underworks, particles, seasonal changes. The concept scene is built entirely this way. |
+| **Asset packs** (Godot Asset Library, itch.io, Fab, Sketchfab CC0 and similar) | Props and environment pieces, sold or free with a game-use licence. | Valley terrain pieces, cottages, rocks, furniture for the workshop, skyboxes, some textures. Check each licence. |
+| **Commissioned 3D art** (freelance 3D artist) | The few hero pieces that need to be unique and polished. | Pim (model and simple rig), Ottilie and the villagers if they appear in 3D, the Regulator, the Music Boxes, the store page key art. Get quotes once the prototype is fun. |
+| **AI 3D tools** (text or image to 3D) | Fast rough drafts. | Concept and blockout only. Steam requires disclosure of AI-generated content and some players avoid it, so final art should be made or commissioned by people. |
+
+### Animation
+
+- **Procedural animation** for most motion: gear rotation, swaying, falling fruit, growth, frost spreading, the camera. This is how the concept animates, and it costs no animator time.
+- **Keyframed animation** for Pim and set pieces (the hatch opening, a Music Box lid, the Regulator winding down). Made in Blender by the commissioned artist, or simple ones by us.
+- No humanoid character animation is needed for the core game, which keeps scope sane.
+
+## What this changes for the engine and scope
+
+- **Engine: still Godot 4.** Its Forward+ renderer has everything this look needs: PBR metals, glow (bloom), volumetric fog, real-time global illumination and soft shadows. It is free and exports a Windows .exe. Unity 6 would also work, with a bigger asset store. Unreal 5 has the highest fidelity but is heavy for an idle game that runs for hours and much harder to learn, so it isn't recommended.
+- **Performance matters more than usual.** Idle games stay open for hours, often in the background. The game needs a frame-rate cap, a "quiet mode" that drops to a few frames per second when the window isn't focused or is minimized, and graphics settings (low to ultra) so it runs on modest PCs.
+- **Scope grows.** Expect the art side to take noticeably longer than the 2D plan. To control it: build the systems with procedural art first (which already looks good, as the concept shows), buy environment packs, and commission only the hero pieces.
+- **Prototype plan:** the Act I prototype uses the procedural tree and glasshouse from the concept, ported to Godot, with placeholder props. Hero art comes after the first hour is proven fun.
 
 ## Palette
 
-- Tree: brass, copper, rose gold, aged bronze; green, teal and amber glass.
-- World: soft greens and creams in the valley, misty blues in the distance.
-- The Stillness: desaturated grey and pale blue frost.
-- Light: warm gold glow from inside the tree, stronger at night.
-
-## How we get there without a big art team
-
-- **Godot's lighting and shaders do much of the work:** soft bloom on glowing glass, light shafts, a gentle depth blur on the background, and frost that spreads with a shader. This makes simple shapes look rich.
-- **Gears and mechanical parts are built from layered vector shapes** that rotate in code, so they always move smoothly and can be recolored per tree species.
-- **Particles** for petals, sap drops, steam puffs, sparks and falling fruit.
-- **Painted backgrounds:** a few hand-painted layers (sky, far hills, near valley) with slow parallax. These are the best place to spend money on an artist or a quality asset pack.
-- **Day and night cycle** tied to the seasons, for constant small changes.
-- **A cozy UI:** brass-framed panels, parchment for journal pages, clear numbers that are easy to read.
-
-A note on AI-generated art: Steam requires games to disclose it, and some players avoid it. If we use any, it should be for concept sketches only, with final art made or commissioned by people.
+- Tree: polished brass, aged bronze, copper; teal-green and amber glass leaves; glowing amber core.
+- World: honey and apricot golden-hour sky; green valley; warm wood floor.
+- The Stillness: deep navy night, blue-grey frost, pale icy glass.
+- Accents: teal (Craft, selection), soft pink (blossoms).
 
 ## Sound (part of the beauty)
 
-Music box and soft strings that change with the seasons, layered ticking that grows richer as the tree grows, chimes when fruit ripens, wind and rain ambience in winter.
+Music box and soft strings that change with the seasons, layered ticking that grows richer as the tree grows, chimes when fruit ripens, wind and rain in winter, and near silence when the Stillness freezes things.
 
 ## Milestones
 
-- Prototype: placeholder shapes, but with real lighting, motion and seasons, to prove the feel early.
-- Vertical slice: one tree at final quality, used for screenshots and the store page.
-- Full game: each species with its own look.
+- Concept: the live 3D scene (done, for review).
+- Prototype: Act I in Godot with procedural art, real lighting, seasons and the new layout.
+- Vertical slice: one tree and the glasshouse at final quality, with Pim commissioned, for screenshots and the store page.
+- Full game: each species and the Underworks in 3D.
