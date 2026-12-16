@@ -7,9 +7,9 @@ The theme: the Regulator stole the valley's time, and you are winning it back. E
 ## The Pocket Watch (progress tracker)
 
 Instead of a plain "next unlock" bar, Pim gives you **Ottilie's Pocket Watch** in the first few minutes. It sits in the corner of the screen:
-- The hand sweeps around the face toward your next milestone. Hovering shows what it is.
-- When the hand reaches twelve, the watch **chimes**, the lid springs open and you get the milestone reward, usually a Music Box.
-- Small engraved marks around the rim show the next few milestones after that, so there's always something visible ahead.
+- The hand sweeps around the face toward your next **Chime** (milestone). Hovering shows what it is.
+- When the hand reaches twelve, the watch **chimes**, the lid springs open and you get the Chime's reward, usually a Music Box.
+- Small engraved marks around the rim show the next few Chimes after that, so there's always something visible ahead.
 - Its outer ring fills with Craft (experience) toward your next **Keeper Level** (see [progression.md](progression.md)).
 - The watch face itself changes as the game goes on (tin, then brass, then gold, then glass with visible gears), so even the tracker shows progress.
 
@@ -21,11 +21,11 @@ Rewards come in **wind-up music boxes**. You click to wind the key, the box play
 
 | Tier | Where they come from | Typical contents |
 |---|---|---|
-| Tin | Small villager requests, autumn golden fruit, early Pocket Watch milestones | Small currency, a short Time Dilation |
-| Copper | Pruning, larger requests, Thaw rings | Currency, Tonics, Frost Wards |
+| Tin | Small villager Favors, autumn golden fruit, early Pocket Watch Chimes | Small Yield, a short Time Dilation |
+| Copper | Pruning, larger Favors, Thaw rings | Yield, Tonics, Frost Wards |
 | Brass | Planting a new species, Underworks machines, Bronze and Silver Trials | Bigger Dilations, Borrowed Hours, graft cuttings |
-| Gilded | Purifying Still Pools, act finales, Gold Trials | Rare boosts, Season Keys, cosmetics |
-| Heartwood | Undoing a Regulator, Brass Heart Trials | The best items, permanent trinkets, unique cosmetics |
+| Gilded | Purifying Still Pools, act finales, Gold Trials | Rare boosts, Season Keys, Finishes |
+| Heartwood | Undoing a Regulator, Brass Heart Trials | The best items, permanent trinkets, unique Finishes |
 
 - **Harder content always drops higher tiers.** This is the core design rule in action: the bigger the challenge, the better the box.
 - **No duds.** Every box has at least one useful item.
@@ -35,7 +35,7 @@ Rewards come in **wind-up music boxes**. You click to wind the key, the box play
 
 ## What's inside
 
-### Currency
+### Yield
 Bundles of Gears, Sap, Oil, Blossoms or Fruit, sized to your current progress so they always matter. Rarer boxes hold small amounts of **Grafts** or **Orchard Lore**.
 
 ### Time Dilations (speed boosts)
@@ -48,7 +48,7 @@ They stack up to a cap (8x total) so they never break the balance.
 ### Borrowed Hours (instant time)
 A sealed hourglass. Breaking it instantly gives you the production of 1, 4 or 12 hours, as if that time had passed. Perfect for getting over a wall right now.
 
-### Tonics (currency boosts)
+### Tonics (Yield boosts)
 Little glass vials that boost one resource: **Sap Tonic**, **Oil Tonic**, **Blossom Tonic**, **Fruit Tonic**, each +100% for 30 minutes. Great for fixing your slowest link.
 
 ### Frost Wards
@@ -63,12 +63,12 @@ Reroll the three trait choices you're offered at a prune, or try out a trait for
 ### Trinkets (permanent, rare)
 Small permanent bonuses that never reset, such as a Golden Mainspring (+5% Gears forever) or Aldous's Pocketknife (+1 trait choice at every prune). There are a limited number to collect, and each has a line of story.
 
-### Story fragments and cosmetics
-Torn journal page fragments (collect three to form a full page), plus cosmetic glass colors, gear finishes and outfits for Pim.
+### Story fragments and Finishes
+Torn journal page fragments (collect three to form a full page), plus Finishes: glass colors, gear finishes and outfits for Pim.
 
 ## Pim's Satchel (inventory)
 
-Everything from music boxes goes into **Pim's Satchel**, so you can save boosts and use them when you choose, such as a Dilation for a big push before pruning. Research can unlock **Pim's Routines**, which use boosts automatically at times you set.
+Everything from music boxes goes into **Pim's Satchel**, so you can save boosts and use them when you choose, such as a Dilation for a big push before pruning. A Workbench Schematic can unlock **Pim's Routines**, which use boosts automatically at times you set.
 
 ## Keeping it cozy and fair
 

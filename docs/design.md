@@ -6,11 +6,14 @@ Related documents:
 - [story.md](story.md): world, characters and the five-act story
 - [progression.md](progression.md): full gameplay layers and the 50 to 250 hour timeline
 - [art-direction.md](art-direction.md): how the game should look and sound
+- [glossary.md](glossary.md): the game's own vocabulary; use these terms everywhere
 - [rewards.md](rewards.md): the Pocket Watch, Music Boxes, Time Dilations and other boosts
 
-## Core design rule
+## Core design rules
 
 **Every step up in challenge must come with a reward big enough to make facing it worth it.** The game gets progressively harder, but before any new challenge goes in, we check: what does the player get for beating it, and does it feel bigger than the last reward? If a challenge has no matching payoff, it doesn't ship. See the challenge and reward curve in [progression.md](progression.md#challenge-and-reward-curve).
+
+**The game speaks its own language.** It's built on standard idle-game foundations, but players never see generic genre terms like prestige, currency or upgrades. Every system has a name drawn from clockmaking, gardening or time, listed in [glossary.md](glossary.md).
 
 ## The pitch
 
@@ -34,7 +37,7 @@ Target length: about 50 hours to finish the story, up to 250 hours to complete e
 2. Seasons rotate and change what is worth doing; winter brings the Stillness frost.
 3. When growth slows, **prune** for permanent Grafts and regrow faster.
 4. Every 10 to 20 hours, **plant** a Heartseed: a new tree species with new rules, while the old one matures into the orchard.
-5. You earn **Keeper Levels** that never reset, and spend Jewels on **the Movement**, a watch-shaped skill tree. **Music boxes** hold currency, Time Dilations and other boosts.
+5. You earn **Keeper Levels** that never reset, and spend Jewels on **the Movement**, a watch-shaped skill tree. **Music boxes** hold Yield, Time Dilations and other boosts.
 6. Throughout, the **Thaw** spreads across the valley and villagers return. From hour 30 the **Underworks** opens beneath the hill.
 
 Full mechanics, numbers and the 250 hour timeline are in [progression.md](progression.md), which is the source of truth for gameplay.

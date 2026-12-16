@@ -27,7 +27,7 @@ The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns
 ## Characters
 
 - **You, the apprentice.** Never seen; the player.
-- **Pim.** A small clockwork sparrow, the tutorial voice and companion. Curious, cheeky and loyal. Ottilie built Pim to carry her memories in case she didn't come back, and they return to Pim as the tree grows. Pim's arc: chirpy helper, then realizing it holds the key to the hatch (Act III), then choosing to open it even though it knows what's below.
+- **Pim.** A small clockwork sparrow, the voice of Pim's Lessons and companion. Curious, cheeky and loyal. Ottilie built Pim to carry her memories in case she didn't come back, and they return to Pim as the tree grows. Pim's arc: chirpy helper, then realizing it holds the key to the hatch (Act III), then choosing to open it even though it knows what's below.
 - **Ottilie Vane.** Absent for the main story, present through **journal pages** hidden in fruit, behind pruned bark and in the Underworks. Brilliant, stubborn and guilty. Woken at the main ending, she becomes a real character in the postgame.
 - **Aldous Vane.** Ottilie's late husband, seen only in pages and sketches. The emotional root of the story.
 - **The valley folk.** As the thaw spreads, people move back into Hollowmere:
@@ -35,7 +35,7 @@ The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns
   - **The Tinker twins, Bell and Bram**, who argue constantly and trade blueprints for new branch types.
   - **Old Hesk**, the ferryman, who remembers the valley before the Regulator and drops hints about Ottilie's past.
   - **Wren**, the town's young archivist, who collects journal pages and keeps the story log.
-  Each villager has a small personal story told through their requests.
+  Each villager has a small personal story told through their Favors.
 - **The Stillness.** No face, but it reacts to you: frost patterns shaped like gears, a grey that leans toward the tree, a sound like a clock stopping when it advances.
 
 ## Story structure (mapped to playtime)

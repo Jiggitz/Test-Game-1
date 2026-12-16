@@ -11,7 +11,7 @@ Idle games mix active play (game open, you clicking and deciding) with idle time
 - **Always something next.** Early on, a new unlock every 10 to 20 minutes. Mid game, every hour or so. Late game, every few hours, but there is always a visible next goal on screen.
 - **Something to see.** Every unlock changes the screen: the tree, the valley or the Underworks map.
 - **No pressure.** No daily login rewards, no timed events you can miss, no microtransactions. Coming back after a week should feel good, not punishing.
-- **Earned automation.** Anything you do by hand a hundred times becomes something you can automate, so your time goes to decisions.
+- **Earned Contraptions.** Anything you do by hand a hundred times becomes something a Contraption can do for you, so your time goes to decisions.
 
 ## The structure in one picture
 
@@ -36,7 +36,7 @@ Three **reset layers** (each resets the ones below it in exchange for something 
 - The trunk makes **Gears**. Click the mainspring for a short burst.
 - Spend Gears to grow and level branches. Brass Apple has three to start: **Sap Tap** (makes Sap), **Refinery** (Sap into Oil) and **Bloom** (Oil and Gears into Blossoms). More branch types come from the Tinker twins' blueprints.
 - **Oil** also lubricates: spend it for a temporary speed boost.
-- **Blossoms** pay for Research. In autumn they ripen into **Fruit**, which pays for big upgrades and is what pruning is based on.
+- **Blossoms** pay for Schematics at the Workbench. In autumn they ripen into **Fruit**, which pays for big Fittings and is what pruning is based on.
 - The core decision: which link of the chain is slowest, and what to fix next.
 
 ### Seasons
@@ -45,20 +45,20 @@ One year takes about 12 minutes at first (tunable, and some species change it). 
 - **Spring:** branches grow 25 percent faster.
 - **Summer:** more Blossoms.
 - **Autumn:** Blossoms ripen into Fruit; some fruit falls and can be clicked for a bonus.
-- **Winter:** production slows, upgrades cost 30 percent less, and the Stillness frost creeps in on the outer branches. Untended frost freezes a branch until thawed (click it, or later automate it). This is the "spend and defend" season.
+- **Winter:** production slows, Fittings cost 30 percent less, and the Stillness frost creeps in on the outer branches. Untended frost freezes a branch until thawed (tend it, or later build a contraption for it). This is the "spend and defend" season.
 
 ## Layer 2: Pruning
 
 **What it is:** when the tree is big but growth has slowed, you choose to cut it back to a stump. You lose resources and branches, and earn **Grafts** based on the Fruit this tree made. Grafts buy permanent **traits** such as "Copper Bark: +50% Gears" or "Early Spring: longer springs." The regrown tree passes the old limit far faster.
 
-- About **60 traits** in a branching Graft Tree with three styles: **Industry** (raw production), **Seasons** (bend the calendar) and **Warmth** (fight the Stillness and boost the Thaw). Players can respec between styles.
+- About **60 traits** in a branching Graft Tree with three styles: **Industry** (raw production), **Seasons** (bend the calendar) and **Warmth** (fight the Stillness and boost the Thaw). Players can Recalibrate between styles.
 - Pruning also reveals journal pages hidden in the bark.
 - First prune about 30 to 45 minutes in, guided by Pim. Early prunes every 30 to 60 minutes; later every 2 to 6 hours.
-- Research can unlock **auto-prune** at a target you set.
+- A Workbench Schematic can unlock **the Auto-Shears contraption** at a target you set.
 
 ## Layer 3: Planting
 
-**What it is:** a mature enough tree produces a **Heartseed**. Planting it starts a new tree of a new species on the hillside. The old tree **matures**: it stops needing attention and stays in the orchard forever, giving a steady bonus and producing **Rootflow** (used in the Underworks). Planting also earns **Orchard Lore**, the top-level currency for permanent upgrades across everything.
+**What it is:** a mature enough tree produces a **Heartseed**. Planting it starts a new tree of a new species on the hillside. The old tree **matures**: it stops needing attention and stays in the orchard forever, giving a steady bonus and producing **Rootflow** (used in the Underworks). Planting also earns **Orchard Lore**, the top-level Yield, spent on permanent Fittings across everything.
 
 Only the newest tree is actively tended. The **Orchard view** zooms out to show the whole hillside, with matured trees placed on plots. Neighbors boost each other, so placement matters.
 
@@ -79,7 +79,7 @@ Matured trees can be **replanted** in the postgame for Blight Trials.
 
 The valley around the hill starts grey and frozen. As you produce, total **Warmth** rises and the thaw spreads outward in rings, visibly greening the background: fields, river, cottages, the town square.
 - Each ring brings back a **villager** and lets you **restore buildings** (the apiary, the twins' workshop, the ferry, the archive). Each building gives a permanent perk or a new feature.
-- **Villager requests** are small goals ("make 500 Oil in one season") with rewards, and each villager's requests tell their personal story.
+- **Villager Favors** are small goals ("make 500 Oil in one season") with rewards, and each villager's Favors tell their personal story.
 - This is "rebuilding Hollowmere," running through the whole game, so the background itself is a record of progress.
 
 ## Persistent layer: The Underworks (opens around hour 30)
@@ -87,7 +87,7 @@ The valley around the hill starts grey and frozen. As you produce, total **Warmt
 **What it is:** a second screen beneath the orchard, a cross-section of caves and Ottilie's abandoned machinery. Your roots grow down into it tile by tile, like exploring a map.
 
 - Growing a root into a tile costs **Rootflow** from matured trees above, so the orchard and the Underworks feed each other. Roots grow on their own toward the tile you pick, so it stays idle-friendly.
-- Tiles hold **Ore and Steam** (resources for late upgrades), **broken machines** to repair (each becomes a permanent boost up top, such as a steam pump that doubles Sap), **journal pages**, and **Still Pools**.
+- Tiles hold **Ore and Steam** (Yield for late Fittings), **broken machines** to repair (each becomes a permanent boost up top, such as a steam pump that doubles Sap), **journal pages**, and **Still Pools**.
 - **Still Pools** are where the Stillness leaks out. Purifying one is a calm one to three minute puzzle (rotate brass rings to let warm steam through). Idle players can instead let it purify slowly over a few hours. Each pool permanently weakens the winter frost on the surface.
 - Strata in the main story: the Cellars, the Gear Halls, the Furnace Deep and the Heartwood. In the postgame the **Deep Underworks** tunnels toward each neighboring valley.
 
@@ -99,11 +99,11 @@ Grafts belong to one tree and are lost when you plant the next. Your own skill a
 
 ### Keeper Level
 
-- You earn **Craft** (experience) from almost everything: production milestones, prunes, plantings, villager requests, journal pages, Still Pools and Trials. **Harder content gives more Craft**, following the core design rule.
+- You earn **Craft** (experience) from almost everything: Chimes, prunes, plantings, villager Favors, journal pages, Still Pools and Trials. **Harder content gives more Craft**, following the core design rule.
 - Levels **never reset**. The outer ring of the Pocket Watch fills with Craft and chimes on level up, and Pim celebrates.
 - **Pace:** fast at first, then steadier. About level 10 in the first 3 hours, level 30 at the end of the main story, level 75 at the true ending, and a cap of 100. After that, endless **Perennial levels** give small bonuses.
-- **Every level:** 1 **Jewel** (skill point). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
-- **Ranks:** Apprentice, Journeyman, Artisan, Tinkerer, Clockwright, Master Clockmaker, Horologist, Keeper of Hours, Grand Horologist, Heartwood Keeper. Villagers greet you by your rank, and each rank unlocks a cosmetic for the workshop.
+- **Every level:** 1 **Jewel** (skill points). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
+- **Ranks:** Apprentice, Journeyman, Artisan, Tinkerer, Clockwright, Master Clockmaker, Horologist, Keeper of Hours, Grand Horologist, Heartwood Keeper. Villagers greet you by your rank, and each rank unlocks a Finish for the workshop.
 
 ### The Movement (skill tree)
 
@@ -113,22 +113,22 @@ Four branches, about 20 skills each, with a big **keystone** skill at the end of
 
 | Branch | Focus | Example skills | Keystone |
 |---|---|---|---|
-| **Tinkering** | Production and automation | +10% all branch output; Refinery wastes less Sap; automation unlocks sooner | **Perpetual Motion:** the mainspring winds itself and never runs down |
+| **Tinkering** | Yield and Contraptions | +10% Torque for all branches; Refinery wastes less Sap; Contraptions unlock sooner | **Perpetual Motion:** the mainspring winds itself and never runs down |
 | **Gardening** | Seasons, Fruit and the Thaw | Longer autumns; golden fruit appears more often; Thaw rings spread faster | **Eternal Bloom:** winter no longer slows production, but keeps its discounts |
-| **Timekeeping** | Boosts, music boxes and offline time | Time Dilations last 25% longer; better music box odds; higher offline cap | **Borrowed Forever:** every 12 hours, a free Grand Dilation |
+| **Timekeeping** | Dilations, Music Boxes and the Long Tick | Time Dilations last 25% longer; better music box odds; longer mainspring hold | **Borrowed Forever:** every 12 hours, a free Grand Dilation |
 | **Wardcraft** | The Stillness and the Underworks | Frost spreads slower; roots grow faster below; Still Pools are easier | **Living Warmth:** frozen branches still produce at half speed |
 
 - Skills come in small steps (several ranks of +5%) and bigger single unlocks, so every Jewel feels useful.
 - **Keystones** need many Jewels in their branch, giving long-term goals.
 - Jewels are enough for roughly two full branches by the end of the main story, and for all four by about level 100, so players make real choices early and complete everything late.
-- **Respec** is free once per act, and costs a small amount of Orchard Lore after that, so experimenting is encouraged.
+- **Recalibrating** is free once per act, and costs a small amount of Orchard Lore after that, so experimenting is encouraged.
 - Some skills unlock only through story or Trials (for example, a Wardcraft skill taught by Ottilie in the postgame).
 
 ### How the systems fit together
 
 - **Grafts:** short-term choices for the current tree.
-- **Orchard Lore:** permanent upgrades for the whole orchard.
-- **The Movement:** permanent upgrades to how *you* play, your personal style.
+- **Orchard Lore:** permanent Fittings for the whole orchard.
+- **The Movement:** permanent growth in how *you* play, your personal style.
 - **Music boxes and boosts:** extra help you choose when to use (see [rewards.md](rewards.md)).
 
 ## Challenge and reward curve
@@ -151,16 +151,16 @@ Rewards are stacked at every timescale, so there is always one about to land:
 | Every... | Reward |
 |---|---|
 | Few seconds | Numbers rise, gears spin, petals fall: constant small feedback |
-| Few minutes | A new upgrade or branch level that visibly changes the tree |
+| Few minutes | A new Fitting or branch Ring that visibly changes the tree |
 | 30 to 60 minutes | A prune: new trait choice, faster regrowth, often a journal page |
-| Couple of hours | A villager request done, a building restored, a Thaw ring spreads |
+| Couple of hours | A villager Favor done, a building restored, a Thaw ring spreads |
 | 10 to 20 hours | A new tree species and a major story beat |
 | Each act | A big set-piece moment and a power spike |
 
 - **Power spikes after walls.** Each new layer gives a big boost that makes the old content fly past. Feeling powerful after a struggle is the strongest hook in idle games.
 - **Rare surprises, fairly.** Golden fruit, hidden pages and rare machine finds appear at random, but a guarantee kicks in if you haven't found one in a while.
-- **Visible next goals.** **Ottilie's Pocket Watch** always shows the next milestone, along with locked items that show what's coming (see [rewards.md](rewards.md)).
-- **Collections.** Pages, traits, cosmetics and achievements all have counters, which pull completionists toward 250 hours.
+- **Visible next goals.** **Ottilie's Pocket Watch** always shows the next Chime, along with locked items that show what's coming (see [rewards.md](rewards.md)).
+- **Collections.** Pages, traits, Finishes and Hallmarks all have counters, which pull completionists toward 250 hours.
 - **Healthy hooks only.** The pull comes from curiosity and progress, not guilt: no punishments for being away and no missable events (see Pacing rules).
 
 ### Per act
@@ -168,27 +168,27 @@ Rewards are stacked at every timescale, so there is always one about to land:
 | Act | New challenge | Main rewards | Hook into the next act |
 |---|---|---|---|
 | I (0 to 6) | Learn the chain; winter frost | First traits, Marrow, first Thaw ring | The locked hatch and ticking below |
-| II (6 to 18) | Frost through the roots; managing water (Copper Willow) | Orchard view, Lore, blueprints, automation | Pages about the "endless summer" |
+| II (6 to 18) | Frost through the roots; managing water (Copper Willow) | Orchard view, Lore, blueprints, first Contraptions | Pages about the "endless summer" |
 | III (18 to 30) | Frost targets best branches; fragile glass (Glass Cherry) | Blight Trials, big Thaw rings, the twins' best blueprints | The hatch opens |
 | IV (30 to 45) | Underworks map; re-freezing pools; Iron Oak's slow growth | Machines, Ore and Steam, huge power spikes | Ottilie's trail leads to the Heartwood |
 | V (45 to 50) | The Regulator fights back hardest | Main ending set-piece: first real snow, then spring | Ottilie's confession about three more Regulators |
-| Postgame chapters | New Stillness behavior per valley; combined species rules | New valleys, villagers, top-tier Trials, cosmetics | The next valley, then the true ending |
+| Postgame chapters | New Stillness behavior per valley; combined species rules | New valleys, villagers, top-tier Trials, Finishes | The next valley, then the true ending |
 
 ## Other systems
 
-- **Research (Blossoms):** a long tree of automation and quality-of-life upgrades: auto-winding, auto-catching fruit, auto-thawing frost, auto-prune.
-- **Blight Trials** (from hour 25, mostly postgame): optional challenge runs on a replanted tree with a handicap such as no Refinery, endless winter or double Stillness. They give unique traits and cosmetics.
+- **The Workbench (Blossoms):** a long list of Schematics for Contraptions and comforts: the Self-Winder, the Fruit Catcher, the Frost Brush and the Auto-Shears (prunes at a target you set).
+- **Blight Trials** (from hour 25, mostly postgame): optional challenge runs on a replanted tree with a handicap such as no Refinery, endless winter or double Stillness. They give unique traits and Finishes.
 - **Journal and archive:** every page collected in Wren's archive, rereadable. Missing pages hint where to find them.
-- **Achievements and cosmetics:** glass colors, gear finishes, Pim outfits. Cosmetics are earned only.
-- **Offline earnings:** capped at 8 hours at first, raised to 24 hours by Lore. A "while you were away" summary, including what seasons passed and any frost that formed.
+- **Hallmarks and Finishes:** glass colors, gear finishes, Pim outfits. Finishes are earned only.
+- **The Long Tick:** capped at 8 hours at first, raised to 24 hours by Lore. A "Pim's Report, including what seasons passed and any frost that formed.
 
 ## Timeline at a glance
 
 | Hours | Story | Player is doing | Unlocks |
 |---|---|---|---|
 | 0 to 1 | Act I | Learning the chain, first year | First prune |
-| 1 to 6 | Act I | Prune loops, first traits | Research, Marrow, first Thaw ring |
-| 6 to 10 | Act II | Graft styles, first automation | First Heartseed |
+| 1 to 6 | Act I | Prune loops, first traits | The Workbench, Marrow, first Thaw ring |
+| 6 to 10 | Act II | Graft styles, first Contraptions | First Heartseed |
 | 10 to 20 | Act II | Copper Willow | Orchard view, Orchard Lore, the twins' blueprints |
 | 20 to 30 | Act III | Glass Cherry, stronger Stillness | Blight Trials, the hatch opens |
 | 30 to 45 | Act IV | The Underworks, Iron Oak | Machines, Still Pools, Ore and Steam |
@@ -200,4 +200,4 @@ Rewards are stacked at every timescale, so there is always one about to land:
 
 ## What the prototype (step 2) proves
 
-Act I only, the first two to three hours: the Brass Apple with its three branches, seasons, winter frost, pruning with a starter set of traits, the first Thaw ring and Marrow's first request, Pim's tutorial, three or four journal pages, and the locked hatch visible in the workshop. Plus save, load, offline earnings and a Windows installer. If those first hours are fun and beautiful, everything later builds on a solid base.
+Act I only, the first two to three hours: the Brass Apple with its three branches, seasons, winter frost, pruning with a starter set of traits, the first Thaw ring and Marrow's first Favor, Pim's Lessons, three or four journal pages, and the locked hatch visible in the workshop. Plus save, load, the Long Tick (offline progress) and a Windows installer. If those first hours are fun and beautiful, everything later builds on a solid base.
