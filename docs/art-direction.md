@@ -84,3 +84,10 @@ Music box and soft strings that change with the seasons, layered ticking that gr
 - Prototype: Act I in Godot with procedural art, real lighting, seasons and the new layout.
 - Vertical slice: one tree and the glasshouse at final quality, with Pim's and Ottilie's portraits in the chosen character style, for screenshots and the store page.
 - Full game: each species and the Underworks in 3D.
+
+## Character art: final pipeline (decided 2026-12-16)
+
+- Character portraits are **AI-generated** (FLUX.1 Krea on Hugging Face) from written prompts, then cut out to transparent PNGs. Prompts: `docs/concept/characters/ai/prompts.md`. Final files: `docs/concept/characters/ai/*-transparent.png`.
+- Style: hand-painted visual-novel illustration, ink linework, soft cel shading, painterly brushwork. Every prompt ends with the same style words so the cast matches.
+- Canon cast art: Ottilie (v2), Pim, Marrow, Bell, Bram, Hesk, Wren, Aldous.
+- **Steam disclosure required:** the store page's AI content survey must state that character portraits were generated with AI tools and edited by the team. No live AI generation happens in the game.
