@@ -64,6 +64,9 @@ Act I, the first two to three hours, with placeholder art but real lighting and 
 - Length: about 50 hours main story, up to 250 hours total (see progression.md).
 - Graphics: as beautiful as we can make them (see art-direction.md).
 - Platform: Windows .exe with an installer. Steam only if it catches on.
+- Price: $9.99, a one-time purchase with no microtransactions.
+- Controls: mouse only. Keyboard shortcuts only if a real need comes up.
+- Dialogue: written text only for now (Pim chirps).
 - Orchard view: one tree fills the screen; the view zooms out to the hillside orchard once you plant more trees.
 
 ## Review changes (version 0.4)
@@ -84,6 +87,4 @@ Gaps found in the earlier drafts and how they were fixed:
 
 ## Open questions
 
-- Price and business model. Suggest a one-time purchase with no microtransactions, priced in the $10 to $15 range.
-- Mouse only, or keyboard shortcuts too? Suggest mouse only, with optional shortcuts.
-- Written dialogue only, or some voice? Suggest written only, with Pim using chirps.
+- None right now. Next: concept art for review, then the Act I prototype.
