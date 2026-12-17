@@ -27,6 +27,13 @@ Remake 2026-12-17 (first version had three arms; done: wren-transparent.png). Ha
 ## Aldous Vane (Ottilie's late husband, seen in sketches)
 Hand-painted digital illustration, visual novel character art, waist-up portrait of a gentle handsome man in his thirties, warm brown eyes, tidy dark hair, soft stubble, cream shirt with rolled sleeves and a green gardener's waistcoat, holding a small seedling in a brass pot, warm tender smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
+## The Warden (Ottilie's first automaton, the Night Visitor; added 2026-12-17)
+Three images, same style ending as everyone else. It never speaks, so it needs no mouth expressions, only states.
+
+1. **Silhouette** (Acts I to III, the Night Visitor): Hand-painted digital illustration, visual novel character art, full-body view of a tall slender clockwork heron automaton seen as a dark silhouette against a frosted window at dusk, long thin brass legs with three-toed feet, long sharp beak, a faint pale glow where its eyes are, frost crystals on its outline, eerie and still, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+2. **Stilled** (Acts III to V): Hand-painted digital illustration, visual novel character art, full-body portrait of a tall slender clockwork heron automaton, tarnished brass and verdigris copper plates, grey frost creeping over its joints, rust flaking from its knees, frosted white glass eyes, a large winding key turning in its chest, long sharp beak, standing perfectly upright and watchful, cold and sad rather than monstrous, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+3. **Freed** (Act V and Second Spring): Hand-painted digital illustration, visual novel character art, full-body portrait of a tall slender clockwork heron automaton, warm polished brass and copper plates, clear amber glass eyes with a gentle glow, no frost, its winding key held loosely in its beak, legs folded in a calm resting pose, peaceful, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
 ## Expression checklist (ready to paste)
 
 The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 37 images, 8 of them added after the story review on 2026-12-17.

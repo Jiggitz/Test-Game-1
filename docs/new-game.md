@@ -4,6 +4,10 @@ Version 0.1, December 2026. Rob's four requirements for the start of the game, i
 
 The whole flow takes under two minutes and happens **in the world**, not in a menu: the player arrives at Ottilie's workshop, finds her note and Pim, and signs the **Apprentice's Ledger** on her workbench.
 
+## 0. The last night (prologue)
+
+Before the player arrives, a 30-second prologue shows Ottilie's last night: the note, the torn punched strip hidden in Pim's chest, a tall shadow and a three-toed frost-print on the window, and Ottilie climbing down the hatch (story.md). Text and still images with slow camera moves, no choices. A click shows each line at once, and **Skip** (top right) jumps to the arrival. It plays once per save; Wren's Archive can replay it.
+
 ## 1. Your name (the Apprentice's Ledger)
 
 - Pim asks your name and holds out the ledger. The player types a name (2 to 16 characters; letters, numbers, spaces, apostrophes and hyphens). This is the one place in the game that uses the keyboard, because a name is a real need.
@@ -43,6 +47,21 @@ Pim asks: **"Have you tended a clockwork tree before?"**
 | Your first Prune | +1 trait choice at that first Prune |
 | Read a journal page | Pim cosmetic: a tiny brass scarf |
 | **All lessons done** | **Pim's Gold Star**: a permanent +5% Torque Trinket and a Wren's Archive entry |
+
+**Lessons for later systems.** Systems that open after the opening lessons each get one short lesson the first time they appear, using the same gold-ring lock: a gold ring circles the thing to use, and the rest of the screen waits until the player uses it. Each pays a small reward; skippers get the reward when the system opens.
+
+| Lesson | Plays when | Reward |
+|---|---|---|
+| Clean Strike winding | Replaces "Wind the mainspring" in the opening lessons | 50 Gears (as before) |
+| Branch hand-actions | Opening lessons, on the slowest branch | 30 s of that branch's Yield |
+| Events | The first Gilded Gear, the first Rust Mite, the first squeaky joint | A Tin box (once) |
+| The Commission Board | After the first Fitting | The first Commission already half done |
+| Pocket Tools | First Prune | A free swap token |
+| The Graft Sapling, Grafting Bench and hillside | First Prune | A guaranteed hybrid on the first try |
+| Skies and Marks | First rain | A Rain-kissed Fruit |
+| The market, the Honey Cart and Pim's Errands | First Thaw ring | 25 Pennies |
+| Branch Forks | First branch to reach Ring 25 | A free fork swap |
+| Each later tree and system (Act II onward) | When it opens | Sized to that act |
 
 - **"I know my way around"**: skips the lessons. The player still gets **every lesson reward at once**, so skipping never costs anything. The story beats in the lessons (meeting Pim, Ottilie's note, the locked hatch) still play, just shorter.
 - Lessons can be replayed from Pim's Satchel at any time (no rewards the second time).
