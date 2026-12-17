@@ -13,7 +13,7 @@ var amount := 1                 ## 1, 10 or -1 for "Grow all"
 var panel_open := ""
 
 var root: Control
-var watch: Dial
+var watch: ChimeClock
 var year: Dial
 var chime_l: Label
 var level_l: Label
@@ -143,8 +143,8 @@ func _build_watch() -> void:
 	var p := PanelContainer.new()
 	var h := HBoxContainer.new()
 	p.add_child(h)
-	watch = Dial.new()
-	watch.custom_minimum_size = Vector2(98, 104)
+	watch = ChimeClock.new()
+	watch.custom_minimum_size = Vector2(104, 118)
 	h.add_child(watch)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -155,7 +155,7 @@ func _build_watch() -> void:
 	v.add_child(chime_l)
 	level_l = label("", 16, CREAM, true)
 	v.add_child(level_l)
-	p.tooltip_text = "Ottilie's Pocket Watch. The hand shows your next Chime.\nThe teal ring is Craft toward your next Keeper Level."
+	p.tooltip_text = "The Chime Clock. Its blue hand sweeps toward your next Chime, and the bell rings when you reach it.\nThe teal arc round the rim is Craft toward your next Keeper Level."
 	_pin(p, Control.PRESET_TOP_LEFT, Vector2(20, 18))
 	boosts_box = VBoxContainer.new()
 	boosts_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -615,9 +615,6 @@ func _panel_prune() -> void:
 			var b := button("%d Grafts" % int(t.cost), func() -> void: sim.take_trait(id))
 			_row("%s (%s)" % [t.name, t.style], t.text, b)
 			_live.append(func() -> void: b.disabled = int(sim.s.grafts) < int(t.cost))
-	if sim.s.fresh_cut:
-		panel_body.add_child(para("This is the time to change the Tempo. Until you grow the next Ring, the Ledger lets you raise it.", 420))
-		panel_body.add_child(ghost(button("Open the Ledger", func() -> void: toggle_panel.call_deferred("settings"))))
 	var head := label("Cut the tree back", 18, TEAL, true)
 	panel_body.add_child(head)
 	panel_body.add_child(para("You lose your Yield, Rings and Fittings. You keep Grafts, Graft traits, Schematics, the Movement, the Satchel and the Thaw.", 420))
@@ -655,16 +652,18 @@ func _panel_settings() -> void:
 		var lower := sim.tempo_index(id) < sim.tempo_index(sim.s.tempo)
 		var b: Button = null
 		if not now:
-			b = button("Lower" if lower else ("Raise" if sim.can_set_tempo(id) else "At a Prune"), func() -> void: _confirm_tempo(d))
-			b.disabled = not sim.can_set_tempo(id)
-		var p := _row("%s (%s)" % [d.name, d.plain], txt.tempos[id], b)
+			b = button("Ease to this" if lower else "Locked", func() -> void: _confirm_tempo(d))
+			b.disabled = not lower
+		var p := _row("%s (%s)" % [d.name, d.plain], txt.tempos[id] if now or lower else txt.tempos[id] + " A Tempo can only be eased, never hastened.", b)
+		if not now and not lower:
+			p.modulate = Color(1, 1, 1, 0.6)
 		if now:
 			p.modulate = Color(0.8, 1.0, 0.92)
 			p.tooltip_text = tempo_levers(d)
-	panel_body.add_child(para("You can lower the Tempo at any time. It can be raised just after a Prune, before the first new Ring.", 420, 15))
+	panel_body.add_child(para("A Tempo can only be eased, never hastened. You can lower it whenever you like, but it can never be raised again.", 420, 15))
 	panel_body.add_child(button("Settings", func() -> void: menu_wanted.emit("settings")))
 	panel_body.add_child(ghost(button("Main menu, saves and quitting", func() -> void: menu_wanted.emit("pause"))))
-	panel_body.add_child(para("Act I prototype %s. Character portraits were made with AI tools." % ProjectSettings.get_setting("application/config/version"), 420, 14))
+	panel_body.add_child(para("%s. Character portraits were made with AI tools." % Game.BUILD, 420, 14))
 
 
 # --- Arriving, and the Apprentice's Ledger -------------------------------------------------
@@ -848,7 +847,7 @@ func _ledger_tempo() -> void:
 		page.add_child(b)
 	page.add_child(levers)
 	paint.call()
-	page.add_child(para("The story and its endings are the same on every Tempo. You can lower it any time, and raise it when you prune.", 540, 15, Color(0.45, 0.33, 0.2)))
+	page.add_child(para("The story and its endings are the same on every Tempo. Choose with care: later you can ease it to a gentler Tempo, but never hasten it.", 540, 15, Color(0.45, 0.33, 0.2)))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_child(ghost(button("Turn back", func() -> void: _ledger_name.call_deferred())))
@@ -878,7 +877,7 @@ func _confirm_tempo(d: Dictionary) -> void:
 	v.add_child(para("%s (%s). %s" % [d.name, d.plain, txt.tempos[d.id]], 460, 17, CREAM))
 	v.add_child(para(tempo_levers(d), 460, 15))
 	if sim.tempo_index(d.id) < sim.tempo_index(sim.s.tempo):
-		v.add_child(para("To raise it again you'll need to prune the tree first." if not sim.s.fresh_cut else "You can still raise it until you grow the next Ring.", 460, 15))
+		v.add_child(para("A Tempo can only be eased, never hastened. Once you lower it, it can't be raised again.", 460, 15, WARN))
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_END
 	h.add_child(ghost(button("Leave it", close_modal)))
@@ -1237,7 +1236,7 @@ func _on_event(kind: String, d: Dictionary) -> void:
 		return
 	match kind:
 		"chime":
-			watch.flash = 1.0
+			watch.strike()
 			toast("Chime! " + d.text)
 			Game.sfx.tune([12, 16, 19, 24], 0.11, 0.4)
 		"level":

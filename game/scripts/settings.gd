@@ -6,7 +6,7 @@ extends RefCounted
 const TABS: Array[String] = ["audio", "video", "graphics", "gameplay", "controls"]
 
 const DEFAULTS := {
-	"audio": {"master": 80, "music": 80, "effects": 80, "ambience": 60, "interface": 60, "mute_away": true},
+	"audio": {"master": 80, "music": 80, "effects": 80, "ambience": 60, "interface": 60, "mute_away": true, "music_track": "story"},
 	"video": {"mode": "windowed", "resolution": "fill", "monitor": 0, "vsync": true, "fps": 60, "ui_scale": 100},
 	"graphics": {"preset": "high", "shadows": "high", "aa": "msaa4", "ssao": true, "glow": true, "mist": true, "particles": "high", "render_scale": 100, "brightness": 100},
 	"gameplay": {"text_speed": "normal", "autosave": 60, "report": true, "numbers": "short"},
@@ -16,6 +16,7 @@ const DEFAULTS := {
 
 ## Every option with a fixed set of answers: [what the player reads, what is kept].
 const CHOICES := {
+	"audio.music_track": [["Follow the story", "story"], ["Winding Up", "winding_up"], ["The Thaw", "the_thaw"], ["Deep Roots", "deep_roots"], ["Beneath", "beneath"], ["Heartwood", "heartwood"], ["Original Theme", "original"]],
 	"video.mode": [["Windowed", "windowed"], ["Borderless", "borderless"], ["Fullscreen", "fullscreen"]],
 	"video.resolution": [["Fill the screen", "fill"], ["1280 x 720", "1280x720"], ["1600 x 900", "1600x900"], ["1920 x 1080", "1920x1080"], ["2560 x 1440", "2560x1440"], ["3440 x 1440", "3440x1440"], ["3840 x 2160", "3840x2160"]],
 	"video.fps": [["30", 30], ["60", 60], ["120", 120], ["144", 144], ["Unlimited", 0]],

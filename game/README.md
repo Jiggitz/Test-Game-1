@@ -1,4 +1,4 @@
-# Act I prototype (Godot 4.8)
+# Clockwork Orchard, Pre Release Beta 0.0.1.01 (Godot 4.8)
 
 Open this folder in Godot 4.8, or use the portable copy in `../tools/godot` (not in git).
 
@@ -7,6 +7,8 @@ Open this folder in Godot 4.8, or use the portable copy in `../tools/godot` (not
 | Costs, rates, Chimes, Fittings, traits, Music Boxes | `data/balance.json` |
 | Everything the characters say, journal pages | `data/text.json` |
 | Season colours and light | `LOOKS` in `scripts/world.gd` |
+| Music tracks, and which act opens each | `TRACKS` in `scripts/sfx.gd` |
+| Version name | `BUILD` in `scripts/game.gd`, `config/version` in `project.godot`, `export_presets.cfg` |
 
 ## Conversations
 
@@ -35,7 +37,9 @@ The spec is `docs/new-game.md`. The arrival talks, Ledger prompts and Tempo note
 - `scripts/ui_kit.gd`: fonts, plates and buttons shared by the menus and the HUD.
 - `scripts/world.gd`, `clock_tree.gd`, `pim.gd`, `meshes.gd`: the 3D scene, all built in code.
 - `scripts/hud.gd`, `dials.gd`, `icons.gd`: the interface.
-- `scripts/sfx.gd`: placeholder sound, made at start-up.
+- `scripts/sfx.gd`: sound effects made at start-up, the music tracks and their crossfade. The music files are in `audio/music` (copies of `../assets/audio/music`).
+- `scripts/chime_clock.gd`: the 3D Chime Clock in the top-left corner.
+- `scripts/pim.gd`, `shaders/feather.gdshader`: Pim's 3D body and feathers.
 
 ## Commands
 

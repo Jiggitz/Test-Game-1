@@ -3,6 +3,8 @@ extends Node
 ## Long Tick. See docs/saves.md for where everything is kept.
 
 const SLOTS := 3
+const BUILD := "Pre Release Beta 0.0.1.01"
+const DEMO := true                         ## every music track is open in the demo
 const OLD_FOLDER := "ClockworkOrchard"     ## where versions before the main menu saved
 
 signal saved
@@ -40,6 +42,8 @@ func _ready() -> void:
 		# Checks and screenshots never touch the player's own orchards.
 		home = OS.get_temp_dir().replace("\\", "/") + "/clockwork-orchard-check-%d/" % OS.get_process_id()
 	hold_window = args.has("test") and not args.has("kept")
+	OS.low_processor_usage_mode = false
+	get_window().title = "Clockwork Orchard - " + BUILD
 	_bring_old_save()
 	DirAccess.make_dir_recursive_absolute(_abs(home + "saves"))
 	opts.recall(home + "settings.cfg")
@@ -97,6 +101,7 @@ func showcase() -> void:
 	slot = 0
 	playing = false
 	paused = false
+	music()
 
 
 func start(state: Dictionary, in_slot := 0) -> void:
@@ -106,6 +111,7 @@ func start(state: Dictionary, in_slot := 0) -> void:
 	paused = false
 	report = {}
 	_save_t = 0.0
+	music()
 	var gone := Time.get_unix_time_from_system() - float(sim.s.saved_at)
 	if sim.begun() and float(sim.s.saved_at) > 0.0 and gone > 60.0:
 		report = sim.long_tick(gone, float(sim.tp.offline))
@@ -184,6 +190,7 @@ func save() -> bool:
 	if not playing or slot <= 0 or (not sim.s.ledger.signed and not sim.begun()):
 		return false
 	sim.s.saved_at = Time.get_unix_time_from_system()
+	sim.s.build = BUILD
 	var p := slot_path(slot)
 	if FileAccess.file_exists(p):
 		# Only a readable save may become the backup. An unreadable one is set aside.
@@ -265,6 +272,24 @@ func save_folder() -> String:
 	return _abs(home + "saves").replace("/", "\\")
 
 
+# --- Music ---------------------------------------------------------------------------------
+
+## A track opens when its act is reached. In the demo every one is open.
+func track_open(id: String) -> bool:
+	var t := Sfx.track(id)
+	return not t.is_empty() and (DEMO or int(t.act) <= (sim.act() if playing else 1))
+
+
+## Follow the story: the main menu plays Winding Up, an orchard plays its act's track.
+func music() -> void:
+	if sfx == null:
+		return
+	var pick: String = opts.read("audio", "music_track")
+	if pick == "story" or not track_open(pick):
+		pick = Sfx.track_for_act(sim.act() if playing else 1)
+	sfx.play_track(pick)
+
+
 # --- Settings that belong to the whole game ------------------------------------------
 
 func _apply(tab: String) -> void:
@@ -277,6 +302,7 @@ func _apply(tab: String) -> void:
 				if b[0] != "Master":
 					AudioServer.set_bus_mute(i, b[1] <= 0)
 			_cap()
+			music()
 		"video":
 			_apply_window()
 			_cap()
@@ -299,11 +325,8 @@ func _cap() -> void:
 	AudioServer.set_bus_mute(0, opts.read("audio", "master") <= 0 or (not focused and opts.read("audio", "mute_away")))
 	if args.has("shot"):
 		return
-	if focused:
-		Engine.max_fps = int(opts.read("video", "fps"))
-	else:
-		var tiny := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
-		Engine.max_fps = 4 if tiny else 10
+	# The same cap in front and behind: the game never slows down in the background.
+	Engine.max_fps = int(opts.read("video", "fps"))
 
 
 func screens() -> Array:

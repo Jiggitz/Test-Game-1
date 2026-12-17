@@ -131,7 +131,7 @@ func show_main() -> void:
 		v.add_child(b)
 	if last > 0:
 		go.tooltip_text = "%s, saved %s" % [_slot_name(Game.read_slot(last).state), _when(Game.read_slot(last).state)]
-	var ver := label("Act I prototype %s" % ProjectSettings.get_setting("application/config/version"), 14, SOFT)
+	var ver := label(Game.BUILD, 14, SOFT)
 	root.add_child(ver)
 	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -216,7 +216,7 @@ func _slots(replacing: bool) -> void:
 		else:
 			var s := Sim.new(Game.balance, got.state)
 			t.add_child(label("%d.  %s" % [n, _slot_name(got.state)], 21, CREAM, true))
-			t.add_child(label("Act I · Keeper Level %d · Tempo: %s (%s)" % [s.s.level, s.tp.name, s.tp.plain], 16, SOFT))
+			t.add_child(label("Act %s · Keeper Level %d · Tempo: %s (%s)" % [Sim.roman(s.act()), s.s.level, s.tp.name, s.tp.plain], 16, SOFT))
 			t.add_child(label("Played %s · Saved %s" % [_played(float(s.s.played)), _when(got.state)], 15, SOFT))
 			if got.rescued:
 				t.add_child(label("The last save was damaged. This is its backup.", 15, WARN))
@@ -435,6 +435,40 @@ func _tab_audio(b: VBoxContainer) -> void:
 	_slider(b, "Ambience", "audio", "ambience", "", "Wind and the ticking of the tree")
 	_slider(b, "Interface", "audio", "interface", "", "Button clicks")
 	_switch(b, "Mute in the background", "audio", "mute_away")
+	b.add_child(label("Music track", 19, TEAL, true))
+	b.add_child(para("Follow the story plays the theme of the act you're in, and Winding Up on the main menu. Each track opens when its act is reached. In this demo, all of them are open.", 820, 15))
+	var list := VBoxContainer.new()
+	list.name = "music_track"
+	list.add_theme_constant_override("separation", 6)
+	b.add_child(list)
+	for o: Array in Settings.CHOICES["audio.music_track"]:
+		var id: String = o[1]
+		var t := Sfx.track(id)
+		var open: bool = id == "story" or Game.track_open(id)
+		var text: String = o[0] if t.is_empty() else "%s  ·  %s  ·  Act %s" % [o[0], t.mood, Sim.roman(t.act)]
+		var bt := _b(text if open else "        %s  ·  Reached in Act %s" % [o[0], Sim.roman(t.act)], func() -> void: Game.opts.change("audio", "music_track", id))
+		bt.name = id
+		bt.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bt.disabled = not open
+		if not open:
+			bt.add_child(_lock())
+		list.add_child(bt)
+		_refresh.append(func() -> void: _mark(bt, Game.opts.read("audio", "music_track") == id))
+
+
+## A small padlock, drawn, for tracks not reached yet.
+func _lock() -> Control:
+	var c := Control.new()
+	c.position = Vector2(14, 9)
+	c.size = Vector2(18, 22)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		c.draw_arc(Vector2(9, 9), 5.5, PI, TAU, 12, SOFT, 2.5, true)
+		c.draw_line(Vector2(3.5, 9), Vector2(3.5, 11), SOFT, 2.5)
+		c.draw_line(Vector2(14.5, 9), Vector2(14.5, 11), SOFT, 2.5)
+		c.draw_rect(Rect2(1, 11, 16, 10), SOFT)
+		c.draw_circle(Vector2(9, 15.5), 1.8, INK))
+	return c
 
 
 func _tab_video(b: VBoxContainer) -> void:
@@ -464,7 +498,7 @@ func _tab_gameplay(b: VBoxContainer) -> void:
 		var led: Dictionary = Game.sim.s.ledger
 		_line(b, "Name", _pair(Ledger.called(led), "ledger_name"))
 		_line(b, "I identify as", _pair(led.identity, "ledger_name"))
-		_line(b, "Tempo", _pair("%s (%s)" % [Game.sim.tp.name, Game.sim.tp.plain], "ledger_tempo"), "Lower it any time. Raise it just after a Prune.")
+		_line(b, "Tempo", _pair("%s (%s)" % [Game.sim.tp.name, Game.sim.tp.plain], "ledger_tempo"), "A Tempo can only be eased, never hastened.")
 		_line(b, "Pim's Lessons", _pair("Hear any lesson again", "lessons", "Open"))
 	else:
 		b.add_child(para("Name, identity, Tempo and Pim's Lessons belong to each orchard. Open one, sign its Ledger, and they appear here.", 820, 16))

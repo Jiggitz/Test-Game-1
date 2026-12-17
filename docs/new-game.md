@@ -76,7 +76,7 @@ Chosen on the last ledger page: **"How should the seasons turn?"** Each tempo ha
 - **Story and endings are the same on every tempo.** All six endings, every romance and every journal page are reachable on Sunday Garden.
 - **Hard Winter pays for its pain** (core rule): more Craft, better Music Boxes, and Hard-only cosmetic **Finishes** (Frosted Brass tree, Winter Pim). No gameplay power is locked to Hard, so Casual players miss nothing they need.
 - **Blight Trials** keep their own fixed rules on every tempo, so their rewards mean the same thing for everyone.
-- **Changing tempo:** you can lower it any time from the Ledger. Raising it is allowed at a Prune. Hard-only Finishes are earned only while on Hard.
+- **Changing tempo:** once chosen, a tempo can only be eased, never hastened. You can lower it any time from the Ledger (or Settings > Gameplay), but it can never be raised again, not even after a Prune. Faster tempos show as locked with "A Tempo can only be eased, never hastened." Hard-only Finishes are earned only while on Hard. (Changed in Pre Release Beta 0.0.1.01; before that, raising was allowed at a Prune.)
 - Prices in the Music Box exchange and Workbench scale with the cost lever, so nothing becomes free or out of reach.
 - Pim's Report shows the current tempo, and achievements (later, for Steam) note the tempo they were earned on.
 

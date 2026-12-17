@@ -1,6 +1,6 @@
 class_name Sim
 extends RefCounted
-## All Act I rules, with no rendering. The game, the Long Tick and the pacing
+## All rules so far (Act I), with no rendering. The game, the Long Tick and the pacing
 ## test in tests/bot.gd all run through this one class.
 
 signal event(kind: String, data: Dictionary)
@@ -42,7 +42,7 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 
 func fresh_state() -> Dictionary:
 	var st := {
-		"v": 3, "time": 0.0, "played": 0.0, "yield": {}, "made": {}, "total": {}, "rings": {},
+		"v": 3, "time": 0.0, "played": 0.0, "act": 1, "build": "", "yield": {}, "made": {}, "total": {}, "rings": {},
 		"fittings": [], "schematics": [], "traits": [], "offer": [],
 		"grafts": 0, "prunes": 0, "season": 0, "season_t": 0.0, "seasons_seen": 0,
 		"frost": {}, "ward": 0, "boosts": [], "items": {}, "boxes": {"tin": 0, "copper": 0},
@@ -780,11 +780,10 @@ func sign_ledger(who: String, identity: String, pro := "they", tempo_id := "") -
 	return true
 
 
-## Lower whenever you like. Raise only on a fresh cut: after a Prune, before the first Ring.
+## Once chosen, a Tempo can be eased (lowered), never hastened (raised).
 func can_set_tempo(id: String) -> bool:
 	var to := tempo_index(id)
-	var now := tempo_index(s.tempo)
-	return to >= 0 and to != now and (to < now or bool(s.fresh_cut))
+	return to >= 0 and to < tempo_index(s.tempo)
 
 
 func set_tempo(id: String) -> bool:
@@ -915,6 +914,14 @@ static func fmt(n: float) -> String:
 		n /= 1000.0
 		i += 1
 	return ("%.2f" if n < 10.0 else "%.1f" if n < 100.0 else "%.0f") % n + units[i]
+
+
+func act() -> int:
+	return clampi(int(s.get("act", 1)), 1, 5)
+
+
+static func roman(n: int) -> String:
+	return ["I", "II", "III", "IV", "V"][clampi(n, 1, 5) - 1]
 
 
 static func clock(sec: float) -> String:

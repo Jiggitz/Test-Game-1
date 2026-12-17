@@ -7,8 +7,10 @@ Everything is in `%APPDATA%\Clockwork Orchard`. Paste that into the address bar 
 | `saves\slot1.save`, `slot2.save`, `slot3.save` | One orchard each |
 | `saves\slot1.save.bak` (and 2, 3) | The save before the latest one |
 | `saves\slot1.save.broken` | A damaged save that was set aside |
-| `settings.cfg` | All settings except the Ledger, which belongs to each orchard |
+| `settings.cfg` | All settings except the Ledger, which belongs to each orchard. Includes the chosen music track |
 | `logs\` | The last few runs, for finding faults |
+
+Each save also notes the build that wrote it (for example "Pre Release Beta 0.0.1.01") and the act it has reached.
 
 ## When the game saves
 
