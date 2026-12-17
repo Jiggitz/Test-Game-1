@@ -207,3 +207,21 @@ func _hill(dir: String, sim: Sim, hud: Hud) -> void:
 	hud.root.visible = true
 	await get_tree().create_timer(3.0).timeout
 	await _shot(dir, "h3-harvest-clocks")
+	# The Camera Obscura: moonlight over the hillside, from low beside the glass.
+	main._open_menu("pause")
+	await get_tree().create_timer(0.5).timeout
+	await _shot(dir, "h7-esc-menu")
+	main._on_chosen("photo", 0)
+	var ph: PhotoMode = main.photo
+	ph.world.photo_turn(Vector2(-260, -60))
+	ph.world.photo_zoom(1.6)
+	ph._dusk = 0.9
+	ph.world.dusk_goal = 0.9
+	ph.world.dusk = 0.9
+	await get_tree().create_timer(2.0).timeout
+	await _shot(dir, "h8-camera-obscura")
+	await ph.snap()
+	print("photo saved: ", ph.last_path, " ", FileAccess.file_exists(ph.last_path))
+	ph.close()
+	await get_tree().create_timer(0.5).timeout
+	print("photo closed, menu page: ", main.menu.page, " world.photo: ", main.world.photo)

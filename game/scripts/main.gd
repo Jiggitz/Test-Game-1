@@ -5,6 +5,7 @@ var world: World
 var hud: Hud                    ## null behind the main menu
 var hands_view: HandsView       ## active play's props and dials; null with hud
 var skies_view: SkiesView       ## the sky, petals, Golden Hour, Pocket Tools bar
+var photo: PhotoMode            ## the Camera Obscura, while it is open
 var orchard_view: OrchardView   ## the Graft Sapling in its pot
 var menu: Menu
 var sim: Sim
@@ -131,6 +132,20 @@ func _open_menu(page: String) -> void:
 		menu.show_settings("gameplay")
 
 
+## The Camera Obscura: the menu and the HUD step aside, the orchard stays paused, and
+## the world keeps breathing for the picture.
+func _photo() -> void:
+	menu.shut()
+	hud.root.visible = false
+	photo = PhotoMode.new()
+	add_child(photo)
+	photo.open(world, sim)
+	photo.done.connect(func() -> void:
+		photo = null
+		hud.root.visible = true
+		_open_menu("pause"))
+
+
 func _resume() -> void:
 	menu.shut()
 	Game.paused = false
@@ -153,6 +168,8 @@ func _on_chosen(what: String, slot: int) -> void:
 			_enter()
 		"resume":
 			_resume()
+		"photo":
+			_photo()
 		"leave":
 			Game.save()
 			_to_menu()

@@ -44,6 +44,11 @@ var goal: Dictionary = {}
 var yaw := 0.57
 var pitch := 0.15
 var zoom := 1.0
+var photo := false              ## the Camera Obscura's free camera is in charge
+var photo_target := Vector3.ZERO
+var photo_yaw := 0.0
+var photo_pitch := 0.2
+var photo_dist := 12.0
 var turn_speed := 1.0
 var invert := false
 var drifting := false           ## the slow camera behind the main menu
@@ -1025,11 +1030,47 @@ func _advance_cam(dt: float) -> void:
 		var from := look_at + ((hd * cos(swing) + side * sin(swing)) * 14.0 + side * 8.0 + Vector3(0, 14.5, 0)) * zoom
 		pos = pos.lerp(from, hk)
 		target = target.lerp(look_at, hk)
-	if close_up != Vector3.ZERO:
+	if photo:
+		target = photo_target
+		pos = target + Vector3(sin(photo_yaw) * cos(photo_pitch), sin(photo_pitch), cos(photo_yaw) * cos(photo_pitch)) * photo_dist
+		pos.y = maxf(pos.y, height(pos.x, pos.z) + 0.35)
+	elif close_up != Vector3.ZERO:
 		target = pim.global_position + Vector3(0, 0.05, 0)
 		pos = target + pim.global_basis * close_up
 	cam.position = pos
 	cam.look_at(target)
+
+
+## The Camera Obscura starts where the camera is now, looking at what it looks at.
+func photo_from_cam() -> void:
+	var fwd := -cam.global_basis.z
+	photo_dist = clampf(cam.global_position.y / maxf(0.15, -fwd.y), 4.0, 22.0) if fwd.y < -0.05 else 12.0
+	photo_target = cam.global_position + fwd * photo_dist
+	var back := -fwd
+	photo_yaw = atan2(back.x, back.z)
+	photo_pitch = asin(clampf(back.y, -1.0, 1.0))
+
+
+func photo_turn(rel: Vector2) -> void:
+	photo_yaw -= rel.x * 0.005
+	photo_pitch = clampf(photo_pitch + rel.y * 0.004, -0.25, 1.45)
+
+
+func photo_slide(rel: Vector2) -> void:
+	var k := photo_dist * 0.0016
+	var right := cam.global_basis.x
+	var fwd := Vector3(-sin(photo_yaw), 0, -cos(photo_yaw))
+	photo_target += (-right * rel.x + fwd * rel.y) * k
+	photo_target.y = clampf(photo_target.y, -8.0, 14.0)
+	var flat := Vector2(photo_target.x, photo_target.z)
+	if flat.length() > 60.0:
+		flat = flat.normalized() * 60.0
+		photo_target.x = flat.x
+		photo_target.z = flat.y
+
+
+func photo_zoom(f: float) -> void:
+	photo_dist = clampf(photo_dist * f, 1.6, 48.0)
 
 
 func snap_cam() -> void:

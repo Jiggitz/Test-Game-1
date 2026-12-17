@@ -170,6 +170,7 @@ func show_pause() -> void:
 	var first := _big("Resume", _back)
 	v.add_child(first)
 	v.add_child(_big("Settings", show_settings))
+	v.add_child(_big("Camera Obscura", func() -> void: chosen.emit("photo", 0)))
 	var note := para("", 320, 15, TEAL)
 	v.add_child(_big("Save", func() -> void:
 		if Game.save():
