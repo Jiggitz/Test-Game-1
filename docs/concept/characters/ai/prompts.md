@@ -29,7 +29,7 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 
 ## Expression checklist (ready to paste)
 
-The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 19 images.
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 21 images.
 
 ### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
 
@@ -79,7 +79,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, scowling, bushy brows lowered, grumbling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Bell (2): argues with Bram, trades blueprints
+### Bell (4): argues with Bram, trades blueprints
 
 - [ ] **Bell, Happy**
 
@@ -88,6 +88,14 @@ The portraits already made are each character's **neutral** look. These are the 
 - [ ] **Bell, Annoyed**
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, rolling her eyes, arms flung wide in exasperation, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bell, Eager**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, bright eager excited expression, leaning forward, eyes wide and sparkling, big open smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bell, Smitten** (a cozy crush)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, smitten shy expression, soft rosy blush across her freckles, small bashful smile, eyes glancing away, twirling a loose curl around one finger, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 ### Bram (2): argues with Bell, the dry one
 
