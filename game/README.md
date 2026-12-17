@@ -1,4 +1,4 @@
-# Clockwork Orchard, Pre Release Beta 0.0.1.02 (Godot 4.8)
+# Clockwork Orchard, Pre Release Beta 0.0.1.03 (Godot 4.8)
 
 Open this folder in Godot 4.8, or use the portable copy in `../tools/godot` (not in git).
 
@@ -26,6 +26,8 @@ The spec is `docs/new-game.md`. The arrival talks, Ledger prompts and Tempo note
 
 - Never write a gender for the player. Use `{name}` `{they}` `{them}` `{their}` `{theirs}` `{themself}` `{theyre}` `{theyve}` `{lad}` `{young}` `{title}`, and `{is|are}` for verbs (he or she first, then they). `{They}` starts a sentence.
 - `teach: true` marks a talk or line that is left out when the player skips the lessons. `title` lets it be heard again from the Satchel.
+- `look`: a thing to ring in gold while the line is read (`watch`, `year`, `limb:<branch>`, `medal:<id>`).
+- `do`: steps the player must take before Pim goes on; the screen dims and only the ringed thing can be clicked. Each step has `at` (what to ring: `limb:<branch>`, `grow:<branch>`, `fit:<branch>`, `oil`, `frosted`, `wind`, `schematic`, `dial`, `medal:<id>`), optional `also` (more things that may be clicked), `hint` (the gold line), and when it is done: `stat` with `more` (rises by) or `reach` (gets to), or `until` (`selected:<branch>`, `panel:<id>`). A step whose target no longer exists is passed over. Trigger such lessons on an `afford:<branch>`, `afford_fit:<branch>`, `afford_oil` or `afford_schematic` stat, so the step can always be done.
 
 ## Code
 
@@ -36,7 +38,7 @@ The spec is `docs/new-game.md`. The arrival talks, Ledger prompts and Tempo note
 - `scripts/menu.gd`: main menu, pause menu, Load Game and Settings.
 - `scripts/ui_kit.gd`: fonts, plates and buttons shared by the menus and the HUD.
 - `scripts/world.gd`, `clock_tree.gd`, `pim.gd`, `meshes.gd`: the 3D scene, all built in code.
-- `scripts/hud.gd`, `dials.gd`, `icons.gd`: the interface.
+- `scripts/hud.gd`, `dials.gd`, `icons.gd`: the interface. `guide.gd`: Pim's gold ring and the lesson lock.
 - `scripts/sfx.gd`: sound effects made at start-up, the music tracks and their crossfade. The music files are in `audio/music` (copies of `../assets/audio/music`).
 - `scripts/chime_clock.gd`: the 3D Chime Clock in the top-left corner.
 - `scripts/pim.gd`, `shaders/feather.gdshader`: Pim's 3D body and feathers.

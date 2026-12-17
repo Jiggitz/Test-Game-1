@@ -47,7 +47,7 @@ func fresh_state() -> Dictionary:
 		"grafts": 0, "prunes": 0, "season": 0, "season_t": 0.0, "seasons_seen": 0,
 		"frost": {}, "ward": 0, "boosts": [], "items": {}, "boxes": {"tin": 0, "copper": 0},
 		"craft": 0.0, "level": 1, "jewels": 0, "skills": {}, "chime": 0, "endless": 0,
-		"tends": 0, "oilings": 0, "boxes_got": 0, "golden_miss": 0, "frost_max": 0.0,
+		"tends": 0, "oilings": 0, "boxes_got": 0, "boxes_wound": 0, "brushes": 0, "golden_miss": 0, "frost_max": 0.0,
 		"hatch_clicks": 0, "lessons": [], "pages": ["note"], "warmth": 0.0, "thaw": 0,
 		"season_oil": 0.0, "season_blossoms": 0.0, "favors": [], "saved_at": 0.0,
 		"roots": {}, "answers": {}, "read": {"note": 1},
@@ -164,6 +164,16 @@ func potential(b: String) -> float:
 		v *= minf(1.0, _season_fx("all_out") * stat("winter_out"))
 	v *= 1.0 - minf(0.9, float(s.frost[b]) * float(bal.frost.slow_at_full) * float(tp.frost))
 	return v * float(tp.out) * _share
+
+
+## How much more a branch would make per tick with one more Ring, as things stand.
+func ring_gain(b: String) -> float:
+	var r := int(s.rings[b])
+	if r <= 0:
+		return 0.0
+	var e := int(bal.ring_bonus_every)
+	var m := float(bal.ring_bonus_mul)
+	return potential(b) * ((r + 1) * pow(m, (r + 1) / e) / (r * pow(m, r / e)) - 1.0)
 
 
 func speed() -> float:
@@ -461,6 +471,7 @@ func brush(b: String) -> bool:
 	if float(s.frost[b]) <= 0.02:
 		return false
 	s.frost[b] = 0.0
+	s.brushes = int(s.get("brushes", 0)) + 1
 	event.emit("brushed", {"branch": b})
 	return true
 
@@ -572,15 +583,16 @@ func add_craft(n: float) -> void:
 	while s.craft >= craft_needed():
 		s.craft -= craft_needed()
 		s.level = int(s.level) + 1
-		s.jewels = int(s.jewels) + 1
+		s.jewels = int(s.jewels) + int(bal.keeper.get("jewels_per_level", 1))
 		event.emit("level", {"level": s.level})
 		if int(s.level) % 5 == 0:
 			give_box("tin" if int(s.level) < 10 else "copper")
 
 
-## The Movement. Each of its four paths gets dearer the further you take it: the
-## first few Jewels on a path cost 1 each, and after that each Jewel costs 1.6x as
-## much for every two ranks already set on that path, so the deep ones are a choice.
+## The Movement. Every wheel gets dearer as it fills: the first two Jewels in a
+## wheel cost 1 each, the third 2, the fourth and fifth 3 (skill_rank_costs). The
+## outer ring of wheels costs 1 more per Jewel (skill_ring_extra), since they sit
+## furthest from the arbor. Spreading out stays cheap; going deep is a choice.
 func skill(id: String) -> Dictionary:
 	for k: Dictionary in bal.skills:
 		if k.id == id:
@@ -596,12 +608,26 @@ func path_ranks(path: String) -> int:
 	return n
 
 
+## 0 for the inner wheels, 1 for the wheels that fork from them, 2 for the outer ring.
+func skill_ring(id: String) -> int:
+	var k := skill(id)
+	var n := 0
+	while k.has("needs") and n < 8:
+		k = skill(k.needs)
+		n += 1
+	return n
+
+
+## What the next Jewel in this wheel costs.
 func skill_cost(id: String) -> int:
 	var k := skill(id)
 	if k.is_empty():
 		return 0
-	var past := maxi(0, path_ranks(k.branch) - int(bal.skill_cost_flat) + 1)
-	return maxi(1, roundi(pow(float(bal.skill_cost_growth), past / 2.0)))
+	var table: Array = bal.skill_rank_costs
+	var extra: Array = bal.skill_ring_extra
+	var have := int(s.skills.get(id, 0))
+	var ring := skill_ring(id)
+	return int(table[mini(have, table.size() - 1)]) + int(extra[mini(ring, extra.size() - 1)])
 
 
 ## A skill further out on a path opens once the skill it grows from has enough ranks.
@@ -639,6 +665,7 @@ func wind_box(tier: String) -> Array:
 	if int(s.boxes.get(tier, 0)) <= 0:
 		return []
 	s.boxes[tier] = int(s.boxes[tier]) - 1
+	s.boxes_wound = int(s.get("boxes_wound", 0)) + 1
 	var d: Dictionary = bal.boxes[tier]
 	var gears := ceilf(maxf(50.0, potential("trunk") * float(d.gear_ticks)))
 	gain("gears", gears)
@@ -712,6 +739,25 @@ func long_tick(seconds: float, share := 1.0) -> Dictionary:
 # --- Chimes, the Thaw, Favors, pages ----------------------------------------
 
 func stat_of(k: String) -> float:
+	# "Can it be paid for now?" checks, so Pim only asks for what the player can do.
+	if k.begins_with("afford:"):
+		var b := k.trim_prefix("afford:")
+		return 1.0 if bud_open(b) and can_pay(ring_cost(b)) else 0.0
+	if k.begins_with("afford_fit:"):
+		var f := next_fitting(k.trim_prefix("afford_fit:"))
+		return 1.0 if not f.is_empty() and int(s.rings[f.branch]) >= int(f.ring) and can_pay(fitting_cost(f)) else 0.0
+	match k:
+		"afford_oil": return 1.0 if oiled_left() <= 0.0 and can_pay({"oil": oiling_cost()}) else 0.0
+		"afford_schematic":
+			for f: Dictionary in bal.schematics:
+				if not f.id in s.schematics and schematic_known(f) and can_pay(schematic_cost(f)):
+					return 1.0
+			return 0.0
+		"jewels_set":
+			var n := 0
+			for id: String in s.skills:
+				n += int(s.skills[id])
+			return n
 	if k.contains(":"):
 		var p := k.split(":")
 		return float(s[p[0]].get(p[1], 0.0))

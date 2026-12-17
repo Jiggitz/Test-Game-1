@@ -25,7 +25,15 @@ var res: Dictionary = {}
 var medals: Dictionary = {}
 var medal_strip: HBoxContainer
 var card: PanelContainer
-var card_w: Dictionary = {}
+var card_w: Dictionary = {}     ## the branch card's buttons, for Pim's guiding ring
+var targets: Dictionary = {}    ## buttons in the open panel that a lesson can point at
+var guide: GuideLayer
+var lesson_hint: Label
+var _steps: Array = []          ## what this line of the lesson asks the player to do
+var _step: Dictionary = {}
+var _step_base := 0.0
+var _step_stuck := 0.0
+var _look := ""                 ## a thing the line points at, with no lock
 var panel: PanelContainer
 var panel_body: VBoxContainer
 var panel_title: Label
@@ -84,6 +92,7 @@ func setup(w: World) -> void:
 	_build_bark()
 	_build_lesson()
 	_build_toasts()
+	_build_guide()
 	_build_modal()
 	sim.event.connect(_on_event)
 	for id: String in sim.s.pages:
@@ -265,6 +274,7 @@ func _rebuild_card() -> void:
 		c.queue_free()
 	_live_card.clear()
 	card.visible = selected != ""
+	card_w = {}
 	if selected == "":
 		return
 	var id := selected
@@ -286,6 +296,7 @@ func _rebuild_card() -> void:
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	var grow := button("", func() -> void: _grow(id))
+	card_w = {"grow": grow}
 	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(grow)
 	var amt := ghost(button("", func() -> void:
@@ -301,6 +312,7 @@ func _rebuild_card() -> void:
 
 	if id == "trunk":
 		var oil := button("", func() -> void: sim.oil_gears())
+		card_w["oil"] = oil
 		oil.tooltip_text = "Everything makes twice as much for a minute."
 		v.add_child(oil)
 		_live_card.append(func() -> void:
@@ -318,6 +330,7 @@ func _rebuild_card() -> void:
 	var fit_text := para("", 310, 15)
 	v.add_child(fit_text)
 	var fit := button("", func() -> void: sim.add_fitting(id))
+	card_w["fit"] = fit
 	v.add_child(fit)
 
 	_live_card.append(func() -> void:
@@ -331,8 +344,7 @@ func _rebuild_card() -> void:
 			note.text = "Slowest link: needs more %s" % txt.yield[wait]
 			note.add_theme_color_override("font_color", WARN)
 		else:
-			var e := int(sim.bal.ring_bonus_every)
-			note.text = txt.branch_notes[id] if r < 3 else "Ring %d makes this branch %s× as strong." % [(r / e + 1) * e, str(snappedf(float(sim.bal.ring_bonus_mul), 0.01))]
+			note.text = branch_note(id)
 		brush.visible = float(sim.s.frost[id]) > 0.1
 		var n := _want(id)
 		grow.text = "Grow" if r == 0 else ("Grow" if n == 1 else "Graft on %d" % n)
@@ -356,6 +368,17 @@ func _rebuild_card() -> void:
 				fit.text = "Add · " + cost_text(fc)
 				fit.disabled = not sim.can_pay(fc))
 	_refresh_card()
+
+
+## What growing this branch does, in its own words: what the next Ring adds, and
+## the next milestone Ring that multiplies the whole branch.
+func branch_note(id: String) -> String:
+	var r := int(sim.s.rings[id])
+	var e := int(sim.bal.ring_bonus_every)
+	var mul := str(snappedf(float(sim.bal.ring_bonus_mul), 0.01))
+	var gain := sim.ring_gain(id)
+	var first: String = txt.branch_notes[id] if r < 3 or gain <= 0.0 else str(txt.ring_next[id]).replace("{n}", Sim.fmt(gain) if gain >= 1.0 else "%.2f" % gain)
+	return first + "\n" + str(txt.ring_bonus[id]).replace("{ring}", str((r / e + 1) * e)).replace("{mul}", mul)
 
 
 func _want(id: String) -> int:
@@ -427,6 +450,7 @@ func _fill_panel() -> void:
 		panel_body.remove_child(c)
 		c.queue_free()
 	_live.clear()
+	targets.clear()
 	match panel_open:
 		"workbench": _panel_workbench()
 		"movement": _panel_movement()
@@ -468,6 +492,8 @@ func _panel_workbench() -> void:
 			continue
 		var b := button(cost_text(sim.schematic_cost(f)), func() -> void: sim.draw_schematic(id))
 		_row(f.name, f.text, b)
+		if not targets.has("schematic") and sim.can_pay(sim.schematic_cost(f)):
+			targets["schematic"] = b
 		_live.append(func() -> void: b.disabled = not sim.can_pay(sim.schematic_cost(f)))
 
 
@@ -475,13 +501,14 @@ func _panel_movement() -> void:
 	panel_title.text = "The Movement"
 	var l := label("", 17, TEAL, true)
 	panel_body.add_child(l)
-	panel_body.add_child(para("Set Jewels and the wheels turn, for good. A path costs more the further it goes, and new wheels open as it grows.", 420))
+	panel_body.add_child(para("Set Jewels and the wheels turn, for good. Each wheel costs more as it fills (1, 1, 2, 3, 3 Jewels), and the outer ring costs a little more again. Two Jewels in a wheel open the wheels beyond it.", 420))
 	var d := MovementDial.new()
 	d.name = "Movement"
 	d.sim = sim
-	d.custom_minimum_size = Vector2(420, 420)
+	d.custom_minimum_size = Vector2(450, 450)
 	d.size = d.custom_minimum_size
 	panel_body.add_child(d)
+	targets["dial"] = d
 	var key := HBoxContainer.new()
 	key.alignment = BoxContainer.ALIGNMENT_CENTER
 	key.add_theme_constant_override("separation", 18)
@@ -501,7 +528,7 @@ func _panel_movement() -> void:
 		elif not sim.skill_open(id):
 			info.text = "%s opens when %s has %d Jewels." % [k.name, sim.skill(k.needs).name, int(k.at)]
 		else:
-			info.text = "%s needs %d Jewels; you have %d." % [k.name, sim.skill_cost(id), int(sim.s.jewels)])
+			info.text = "%s needs %d Jewel%s; you have %d." % [k.name, sim.skill_cost(id), "" if sim.skill_cost(id) == 1 else "s", int(sim.s.jewels)])
 	if Game.args.has("tip"):
 		d.hovered = str(Game.args.tip)
 	_live.append(func() -> void: l.text = "Keeper Level %d, %s · %d Jewel%s to set" % [sim.s.level, sim.rank(), sim.s.jewels, "" if sim.s.jewels == 1 else "s"])
@@ -514,7 +541,10 @@ func _panel_satchel() -> void:
 		var n := int(sim.s.boxes.get(tier, 0))
 		if n > 0:
 			any = true
-			_row("%s x%d" % [sim.bal.boxes[tier].name, n], "Wind the key, hear its tune, see what's inside.", button("Wind", func() -> void: open_box(tier)))
+			var wb := button("Wind", func() -> void: open_box(tier))
+			_row("%s x%d" % [sim.bal.boxes[tier].name, n], "Wind the key, hear its tune, see what's inside.", wb)
+			if not targets.has("wind"):
+				targets["wind"] = wb
 	for id: String in sim.bal.items:
 		var n := int(sim.s.items.get(id, 0))
 		if n > 0:
@@ -628,6 +658,7 @@ func _panel_prune() -> void:
 	panel_body.add_child(l)
 	var go := button("Prune the tree", func() -> void: _confirm_prune())
 	panel_body.add_child(go)
+	targets["prune"] = go
 	_live.append(func() -> void:
 		var n := sim.grafts_pending()
 		go.disabled = not sim.can_prune()
@@ -952,6 +983,11 @@ func _build_lesson() -> void:
 	lesson_text.custom_minimum_size.y = 92
 	lesson_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(lesson_text)
+	lesson_hint = label("", 16, Color(1.0, 0.84, 0.42), true)
+	lesson_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lesson_hint.custom_minimum_size.x = 340
+	lesson_hint.visible = false
+	v.add_child(lesson_hint)
 	lesson_more = button("Next", _next_line)
 	lesson_more.size_flags_horizontal = Control.SIZE_SHRINK_END
 	v.add_child(lesson_more)
@@ -997,6 +1033,8 @@ func _next_line() -> void:
 		lesson_text.visible_ratio = 1.0
 		_offer_replies()
 		return
+	if not _step.is_empty():
+		return
 	if _lines.is_empty():
 		if _replies.is_empty():
 			_end_talk()
@@ -1011,6 +1049,9 @@ func _next_line() -> void:
 	_type = 0.0
 	lesson_more.visible = true
 	lesson_more.text = "Right" if _lines.is_empty() and _replies.is_empty() else "Next"
+	_look = "" if _replay else str(line.get("look", ""))
+	_steps = [] if _replay else line.get("do", []).duplicate()
+	_next_step()
 	if who == "pim":
 		if mood in ["happy", "determined"]:
 			world.pim.cheer()
@@ -1039,6 +1080,8 @@ func _set_face(tex: Texture2D) -> void:
 
 ## Once the last line is read, the Next button gives way to the replies.
 func _offer_replies() -> void:
+	if not _step.is_empty():
+		return
 	if not _lines.is_empty() or _replies.is_empty() or reply_box.visible:
 		return
 	for c in reply_box.get_children():
@@ -1071,6 +1114,11 @@ func _reply(r: Dictionary) -> void:
 
 
 func _end_talk() -> void:
+	_steps = []
+	_step = {}
+	_look = ""
+	lesson_hint.visible = false
+	guide.clear()
 	if not _replay and not _talk.id in sim.s.lessons:
 		sim.s.lessons.append(_talk.id)
 	lesson.visible = false
@@ -1275,7 +1323,8 @@ func _on_event(kind: String, d: Dictionary) -> void:
 			toast("Chime! " + d.text)
 			Game.sfx.tune([12, 16, 19, 24], 0.11, 0.4)
 		"level":
-			toast("Keeper Level %d. A Jewel for the Movement." % d.level, TEAL)
+			var got := int(sim.bal.keeper.get("jewels_per_level", 1))
+			toast("Keeper Level %d. %s for the Movement." % [d.level, "A Jewel" if got == 1 else "%d Jewels" % got], TEAL)
 		"box":
 			toast("%s, in Pim's Satchel" % sim.bal.boxes[d.tier].name, SOFT)
 		"page":
@@ -1347,6 +1396,7 @@ func advance(dt: float) -> void:
 		lesson_text.visible_ratio = minf(1.0, _type * Game.opts.text_speed() / maxf(1.0, lesson_text.text.length()))
 		if lesson_text.visible_ratio >= 1.0:
 			_offer_replies()
+	_guide_tick(dt)
 	if lesson.visible:
 		lesson.size = lesson.get_combined_minimum_size()
 		lesson.position = Vector2(20.0, root.size.y - 100.0 - lesson.size.y)
@@ -1438,3 +1488,163 @@ func _medal(id: String, on: bool, n: int, mark := false) -> void:
 
 func blocks_world() -> bool:
 	return veil.visible
+
+
+# --- Pim's guiding ring ------------------------------------------------------------------------
+# A lesson line can carry "look": a thing to ring while it is read, and "do": steps
+# the player must take before the lesson goes on. Each step names what to ring
+# ("at"), what else may be clicked meanwhile ("also"), and when it is done: a Yield
+# or count rising by "more", reaching "reach", or "until" a card or panel is open.
+
+func _build_guide() -> void:
+	guide = GuideLayer.new()
+	guide.name = "Guide"
+	guide.visible = false
+	root.add_child(guide)
+	root.move_child(guide, lesson.get_index())
+
+
+func _next_step() -> void:
+	_step = {}
+	_step_stuck = 0.0
+	while not _steps.is_empty():
+		var st: Dictionary = _steps.pop_front()
+		if _step_done(st, _stat_now(st)):
+			continue
+		_step = st
+		_step_base = _stat_now(st)
+		break
+	lesson_hint.visible = not _step.is_empty()
+	lesson_hint.text = tx(str(_step.get("hint", "")))
+	if not _step.is_empty():
+		lesson_more.visible = false
+		Game.sfx.note(16, 0.12)
+
+
+func _stat_now(st: Dictionary) -> float:
+	return sim.stat_of(st.stat) if st.has("stat") else 0.0
+
+
+func _step_done(st: Dictionary, base: float) -> bool:
+	if st.has("until"):
+		var u: String = st.until
+		if u.begins_with("selected:"):
+			return selected == u.trim_prefix("selected:")
+		if u.begins_with("panel:"):
+			return panel_open == u.trim_prefix("panel:")
+	if st.has("reach"):
+		return sim.stat_of(st.stat) >= float(st.reach)
+	if st.has("more"):
+		return sim.stat_of(st.stat) >= base + float(st.more)
+	return false
+
+
+func _guide_tick(dt: float) -> void:
+	if not lesson.visible or (_step.is_empty() and _look == ""):
+		guide.clear()
+		return
+	if not _step.is_empty():
+		var at := _resolve(str(_step.at))
+		if _step_done(_step, _step_base) or at.has("gone"):
+			_next_step()
+			if _step.is_empty():
+				guide.clear()
+				# Done: Pim carries on without waiting for a click.
+				lesson_more.visible = true
+				lesson_text.visible_ratio = 1.0
+				if _lines.is_empty() and not _replies.is_empty():
+					_offer_replies()
+				else:
+					_next_line()
+			return
+		# A step that can't be taken yet (a greyed-out button) lets go after a while,
+		# so nobody is ever stuck; the ring stays until it's done.
+		var btn: Control = at.get("node")
+		_step_stuck = _step_stuck + dt if btn is Button and (btn as Button).disabled else 0.0
+		guide.also.clear()
+		for a: String in _step.get("also", []):
+			var r := _resolve(a)
+			if r.has("shape"):
+				guide.also.append(_bounds(r.shape))
+		guide.open = [_local(lesson.get_global_rect())]
+		guide.show_at(at.get("shape", {}), not veil.visible and _step_stuck < 15.0)
+		guide.visible = guide.visible and not veil.visible
+		lesson_hint.text = tx(str(_step.get("hint", ""))) + _count_text()
+		return
+	var lk := _resolve(_look)
+	guide.show_at(lk.get("shape", {}), false)
+	guide.visible = guide.visible and not veil.visible
+
+
+## "(2 of 5)" after a hint, for steps that count up.
+func _count_text() -> String:
+	if not _step.has("more") or float(_step.more) < 2.0:
+		return ""
+	var done := clampi(int(sim.stat_of(_step.stat) - _step_base), 0, int(_step.more))
+	return "  (%d of %d)" % [done, int(_step.more)]
+
+
+func _local(r: Rect2) -> Rect2:
+	return guide.get_global_transform().affine_inverse() * r
+
+
+func _bounds(sh: Dictionary) -> Rect2:
+	if sh.has("c"):
+		return Rect2(sh.c - Vector2.ONE * float(sh.r), Vector2.ONE * float(sh.r) * 2.0)
+	return sh.rect
+
+
+func _ctl(c: Control) -> Dictionary:
+	if c == null or not is_instance_valid(c) or not c.is_visible_in_tree():
+		return {}
+	return {"shape": {"rect": _local(c.get_global_rect())}, "node": c}
+
+
+## Where a guide target is on screen now. {} when it is out of sight for the moment,
+## {"gone": true} when it no longer exists (so the step is passed over).
+func _resolve(at: String) -> Dictionary:
+	var p := at.split(":")
+	match p[0]:
+		"limb":
+			var b := p[1]
+			if not sim.bud_open(b):
+				return {"gone": true}
+			var pos := world.tree.gear_pos(b)
+			if world.cam.is_position_behind(pos):
+				return {}
+			return {"shape": {"c": world.cam.unproject_position(pos), "r": maxf(26.0, _pixel_radius(pos, world.tree.gear_radius(b)) + 8.0)}}
+		"frosted":
+			var worst := ""
+			for b: String in sim.bal.branch_order:
+				if float(sim.s.frost[b]) > 0.1 and (worst == "" or float(sim.s.frost[b]) > float(sim.s.frost[worst])):
+					worst = b
+			return {"gone": true} if worst == "" else _resolve("limb:" + worst)
+		"grow", "fit", "oil":
+			var b := "trunk" if p[0] == "oil" else p[1]
+			if p[0] == "fit" and sim.next_fitting(b).is_empty():
+				return {"gone": true}
+			if selected != b or not card_w.has(p[0]):
+				return _resolve("limb:" + b)
+			return _ctl(card_w[p[0]])
+		"medal":
+			return _ctl(medals[p[1]].b) if medals[p[1]].b.visible else {"gone": true}
+		"wind", "schematic", "dial", "prune":
+			var home: String = {"wind": "satchel", "schematic": "workbench", "dial": "movement", "prune": "shears"}[p[0]]
+			if p[0] == "dial" and int(sim.s.jewels) <= 0:
+				return {"gone": true}
+			if panel_open != home:
+				return _resolve("medal:" + home)
+			if not targets.has(p[0]):
+				return {"gone": true}
+			var c: Control = targets[p[0]]
+			if p[0] == "dial" and is_instance_valid(c):
+				var r := _local(c.get_global_rect())
+				return {"shape": {"c": r.get_center(), "r": minf(r.size.x, r.size.y) * 0.49}, "node": c}
+			return _ctl(c)
+		"watch":
+			return _ctl(watch_panel)
+		"year":
+			return _ctl(year_panel)
+		"ribbon":
+			return _ctl(res.gears.cell.get_parent().get_parent())
+	return {}

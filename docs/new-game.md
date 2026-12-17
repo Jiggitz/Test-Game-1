@@ -46,6 +46,7 @@ Pim asks: **"Have you tended a clockwork tree before?"**
 
 - **"I know my way around"**: skips the lessons. The player still gets **every lesson reward at once**, so skipping never costs anything. The story beats in the lessons (meeting Pim, Ottilie's note, the locked hatch) still play, just shorter.
 - Lessons can be replayed from Pim's Satchel at any time (no rewards the second time).
+- **Guided steps (Rob, 0.0.1.03):** in "Teach me", every lesson that asks for an action holds the player to it. A gold ring turns round the thing Pim means (the trunk's gear, a bud, the Grow button, a Fitting, a Music Box, a Schematic, the Movement, the shears), the rest of the screen dims, and only the ringed thing can be clicked until the step is done. A gold line under Pim's words says what to do. The ring walks the player there: it rings the bud first, then the Grow button once the card is open. Pim only asks once the step can be paid for, so nobody is locked to a button they can't use, and if a ringed button stays greyed out for 15 seconds the lock lifts (the ring stays). Pruning is never forced; Pim only asks the player to open the shears. Lines that only point at something (the Chime watch, the Year dial) ring it without a lock. In data: a lesson line's `look` and `do` fields in `game/data/text.json`; the ring is `scripts/guide.gd`. Replayed lessons don't guide.
 - A save with a finished main story offers the skip by default on new slots.
 
 ## 4. Difficulty (the Tempo)
