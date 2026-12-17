@@ -140,6 +140,7 @@ func _fit_docks() -> void:
 	if medal_strip and tight != (medal_strip.offset_bottom < -30.0):
 		medal_strip.offset_top = -104.0 if tight else -18.0
 		medal_strip.offset_bottom = -104.0 if tight else -18.0
+		_place_panel()
 
 
 ## A bottom strip that keeps its content aligned as parts appear and vanish.
@@ -451,7 +452,9 @@ func toggle_panel(id: String) -> void:
 
 func _place_panel() -> void:
 	var w := 500.0
-	panel.size = Vector2(w, root.size.y - (260.0 if root.size.x >= 1400.0 else 330.0))
+	# Clear of the medallions, which move up a row when the window is narrow.
+	var raised := medal_strip != null and medal_strip.offset_bottom < -30.0
+	panel.size = Vector2(w, root.size.y - (330.0 if raised else 260.0))
 	panel.position.y = 148.0
 
 
@@ -1339,7 +1342,7 @@ func _on_event(kind: String, d: Dictionary) -> void:
 			toast("Chime! " + d.text)
 			Game.sfx.tune([12, 16, 19, 24], 0.11, 0.4)
 		"level":
-			var got := int(sim.bal.keeper.get("jewels_per_level", 1))
+			var got := int(d.get("jewels", 1))
 			toast("Keeper Level %d. %s for the Movement." % [d.level, "A Jewel" if got == 1 else "%d Jewels" % got], TEAL)
 		"box":
 			toast("%s, in Pim's Satchel" % sim.bal.boxes[d.tier].name, SOFT)

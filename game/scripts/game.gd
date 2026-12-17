@@ -3,6 +3,8 @@ extends Node
 ## Long Tick. See docs/saves.md for where everything is kept.
 
 const SLOTS := 3
+const STORY_SLOT := 9               ## the dev code 2026storyonly saves here, apart from the real slots
+const DEV_CODES := {"2026storyonly": "Story check: the story, beat by beat, with no gameplay. It has its own save."}
 ## The build name shown everywhere (window title, menus, saves, the Ledger). Only the
 ## number changes from build to build, and it lives in one place: project.godot,
 ## application/config/version. export_presets.cfg carries the same number for Windows.
@@ -26,6 +28,7 @@ var args: Dictionary = {}       ## --key=value after "--", for tests and screens
 var home := "user://"           ## saves/ and settings.cfg live here
 var slot := 0                   ## 1 to 3 while an orchard is open
 var playing := false
+var dev_codes: Array[String] = []   ## on until the game closes, never saved
 var paused := false
 var rescued := false            ## the last load came from the backup
 
@@ -137,7 +140,23 @@ func new_orchard(n: int) -> void:
 
 
 func slot_path(n: int) -> String:
+	if n == STORY_SLOT:
+		return home + "saves/story-check.save"
 	return home + "saves/slot%d.save" % n
+
+
+## Turns on a developer code for this run of the game. Returns its description, or "".
+func dev_code(code: String) -> String:
+	code = code.strip_edges().to_lower()
+	if not DEV_CODES.has(code):
+		return ""
+	if not code in dev_codes:
+		dev_codes.append(code)
+	return DEV_CODES[code]
+
+
+func story_only() -> bool:
+	return "2026storyonly" in dev_codes or slot == STORY_SLOT
 
 
 ## {} for an empty slot, {"broken": true} if neither the save nor its backup can be

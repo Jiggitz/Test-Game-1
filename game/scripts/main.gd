@@ -89,6 +89,11 @@ func _enter() -> void:
 	add_child(skies_view)
 	skies_view.setup(sim, world, hud)
 	_hands_options()
+	if Game.slot == Game.STORY_SLOT:
+		var sc := StoryCheck.new()
+		add_child(sc)
+		sc.setup(sim, hud, world)
+		hud.tree_exiting.connect(sc.queue_free)
 	sim.event.connect(_on_event)
 	if Game.rescued:
 		hud.toast("The last save was damaged, so this is its backup", UiKit.WARN)
@@ -132,6 +137,11 @@ func _on_chosen(what: String, slot: int) -> void:
 				_enter()
 			else:
 				menu.show_load()
+		"story":
+			# Dev code 2026storyonly: its own save, never one of the real slots.
+			if not Game.open_slot(Game.STORY_SLOT):
+				Game.new_orchard(Game.STORY_SLOT)
+			_enter()
 		"resume":
 			_resume()
 		"leave":

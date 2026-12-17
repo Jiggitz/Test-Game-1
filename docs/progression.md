@@ -134,7 +134,7 @@ Grafts belong to one tree and leave with it when it matures. Your own skill as a
 - You earn **Craft** (experience) from almost everything: Chimes, prunes, plantings, villager Favors, journal pages, Still Pools and Trials. **Harder content gives more Craft**, following the core design rule.
 - Levels **never reset**. The outer ring of the Pocket Watch fills with Craft and chimes on level up, and Pim celebrates.
 - **Pace:** fast at first, then steadier. About level 10 in the first 3 hours, level 30 at the end of the main story, level 75 at the true ending, and a cap of 100. After that, endless **Perennial levels** give small bonuses.
-- **Every level:** 7 **Jewels** (skill points). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
+- **Every level:** **Jewels** (skill points), more the higher you go: 2 at level 2, rising to 12 by level 29, and level 30 tops it up to exactly 203. **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
 - **Ranks:** Apprentice, Journeyman, Artisan, Tinkerer, Clockwright, Master Clockmaker, Horologist, Keeper of Hours, Grand Horologist, Heartwood Keeper. Villagers greet you by your rank, and each rank unlocks a Finish for the workshop.
 
 ### The Movement (skill tree)
@@ -158,7 +158,7 @@ Four paths. Each will have about 20 skills when the full game is done, with a bi
 
 **Cost (Rob, 0.0.1.03 playtest):** each wheel costs more as it fills: ranks 1 to 5 cost 1, 1, 2, 3, 3 Jewels. The outer ring costs 1 more per Jewel (2, 2). A full inner wheel is 10 Jewels, a middle wheel 4, an outer wheel 4: 52 a path, 208 for the whole Movement. Spreading out is cheap and going deep is a choice.
 
-**Jewels (Rob, 2026-12-17):** 7 per Keeper Level, so about 203 Jewels by level 30, the end of the main story: nearly all four paths. To be tuned later. Act I runs faster with this (tests/bot.gd, True Seasons: first Prune 18.4 min, was 20.8; first Thaw ring 30.2 min, was 42.5; Keeper Level 10 at 32 min).
+**Jewels (Rob, 2026-12-17):** Keeper Levels pay more Jewels as they climb: `round(2 + 0.357 x (level - 2))`, so 2 at level 2, 5 at level 10, 8 at level 20, 12 at level 29, and level 30 (the end of the main story) tops the total up to exactly **203**, enough for about all four paths. The climb carries on after level 30 for keystones and the postgame. Replaces the flat 7 of 0.0.1.03, so the early game is no longer rushed (game/scripts/sim.gd `jewels_for`).
 
 | Path | Inner wheel (ranks, per rank) | Middle wheel | Outer wheel |
 |---|---|---|---|

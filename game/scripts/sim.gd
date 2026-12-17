@@ -60,7 +60,7 @@ func fresh_state() -> Dictionary:
 		"ledger": Ledger.blank(), "tempo": "true_seasons", "fresh_cut": false,
 		"lessons_mode": "", "learned": [], "trinkets": [], "gifted": [],
 		"free_ring": 0, "extra_choice": 0, "scarf": false,
-		"hands": {}, "easy_hands": false, "beat_on": true, "skies": {}, "town": {},
+		"hands": {}, "easy_hands": false, "beat_on": true, "skies": {}, "town": {}, "story_beat": 0,
 	}
 	for y in YIELDS:
 		st["yield"][y] = 0.0
@@ -603,10 +603,27 @@ func add_craft(n: float) -> void:
 	while s.craft >= craft_needed():
 		s.craft -= craft_needed()
 		s.level = int(s.level) + 1
-		s.jewels = int(s.jewels) + int(bal.keeper.get("jewels_per_level", 1))
-		event.emit("level", {"level": s.level})
+		var got := jewels_for(int(s.level))
+		s.jewels = int(s.jewels) + got
+		event.emit("level", {"level": s.level, "jewels": got})
 		if int(s.level) % 5 == 0:
 			give_box("tin" if int(s.level) < 10 else "copper")
+
+
+## Jewels for reaching a Keeper Level. They rise with level (Rob, 2026-12-17):
+## 2 at level 2, climbing to 12 by level 29, and the end of the main story (level 30)
+## tops the total up to exactly 203, enough for all four paths. The climb carries on after.
+func jewels_for(level: int) -> int:
+	var k: Dictionary = bal.keeper
+	if level <= 1:
+		return 0
+	var story := int(k.jewels_story_level)
+	if level == story:
+		var before := 0
+		for l in range(2, story):
+			before += jewels_for(l)
+		return int(k.jewels_story_total) - before
+	return roundi(float(k.jewels_first) + float(k.jewels_step) * (level - 2))
 
 
 ## The Movement. Every wheel gets dearer as it fills: the first two Jewels in a

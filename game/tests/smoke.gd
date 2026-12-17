@@ -71,7 +71,14 @@ func do_step() -> void:
 	var at := hud.guide.get_global_transform() * hud.guide._centre()
 	if str(hud._step.at) == "dial" and hud.panel_open == "movement":
 		var dial: MovementDial = hud.targets.dial
-		at = dial.get_global_transform() * dial.node_pos("torque")
+		# The first wheel that can take a Jewel now.
+		var sim: Sim = Game.sim
+		var pick := "torque"
+		for k: Dictionary in sim.bal.skills:
+			if sim.skill_open(k.id) and int(sim.s.skills.get(k.id, 0)) < int(k.ranks) and sim.skill_cost(k.id) <= int(sim.s.jewels):
+				pick = k.id
+				break
+		at = dial.get_global_transform() * dial.node_pos(pick)
 	if str(hud._step.get("stat", "")) == "hands:strikes":
 		# A Clean Strike is a hold, let go in the gold.
 		await hold(at, float(main.sim.hands.cfg.wind_seconds) * 0.9)
@@ -661,6 +668,50 @@ func check_main_menu() -> void:
 	check("a gamepad moves the focus too", get_viewport().gui_get_focus_owner().text == "Load Game")
 
 
+## The developer menu: F1 three times, a code, and the story check in its own save.
+func check_dev() -> void:
+	var menu: Menu = main.menu
+	await tap(KEY_F1)
+	await tap(KEY_F1)
+	check("two presses of F1 do nothing", menu.dev_box == null)
+	await tap(KEY_F1)
+	check("the third opens the developer menu", menu.dev_box != null)
+	var line: LineEdit = menu.dev_box.find_children("*", "LineEdit", true, false)[0]
+	line.text = "nonsense"
+	line.text_submitted.emit(line.text)
+	check("an unknown code does nothing", Game.dev_codes.is_empty() and menu.dev_box != null)
+	line.text = "2026storyonly"
+	line.text_submitted.emit(line.text)
+	await wait(0.2)
+	check("2026storyonly turns on, and the menu offers the story check", "2026storyonly" in Game.dev_codes and in_menu("Story check (dev)") != null)
+	await press(in_menu("Story check (dev)"))
+	await wait(0.5)
+	check("the story check opens in its own save", Game.slot == Game.STORY_SLOT and Game.slot_path(Game.slot).ends_with("story-check.save") and main.hud != null)
+	var sc: StoryCheck = main.find_children("*", "StoryCheck", true, false)[0] if not main.find_children("*", "StoryCheck", true, false).is_empty() else null
+	check("with its beat bar", sc != null)
+	var sim: Sim = Game.sim
+	sim.sign_ledger("Tamsin", "Other", "they", "true_seasons")
+	var hud: Hud = main.hud
+	var played: Array = []
+	for i in sc.beats.size():
+		var g := 0
+		while (hud.lesson.visible or hud.veil.visible) and g < 60:
+			g += 1
+			await step()
+			await wait(0.05)
+		sc.next_beat()
+		played.append(hud._talk.get("id", "") if hud.lesson.visible else "")
+		await wait(0.2)
+	check("every story beat plays with no gameplay (%s)" % [played], int(sim.s.story_beat) == sc.beats.size() and "marrow3" in played and int(sim.s.thaw) >= 2 and (not sim.hands.visitor.is_empty() or "frost_print" in sim.s.pages))
+	main._to_menu()
+	Game.dev_codes.clear()
+	Game.slot = 0
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.slot_path(Game.STORY_SLOT)))
+	await wait(0.3)
+	menu.show_main()
+	check("back on the main menu, with no story save in the real slots", menu.page == "main" and Game.latest_slot() == 0 and in_menu("Story check (dev)") == null)
+
+
 func check_slots() -> void:
 	var menu: Menu = main.menu
 	var now := Time.get_unix_time_from_system()
@@ -949,6 +1000,7 @@ func _run() -> void:
 		done()
 		return
 	await check_main_menu()
+	await check_dev()
 	await check_slots()
 	await check_settings()
 	await press(in_menu("New Game"))

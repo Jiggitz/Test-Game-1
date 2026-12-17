@@ -10,6 +10,8 @@ const TAB_NAMES := {"audio": "Audio", "video": "Video", "graphics": "Graphics", 
 var page := ""                  ## "", "main", "pause", "load", "new", "settings" or "confirm"
 var tab := "audio"
 var in_orchard := false         ## opened over a running orchard
+var _f1: Array[int] = []        ## when F1 was last pressed on the main menu, for the dev menu
+var dev_box: Control            ## the developer code box, while it is open
 var root: Control
 var _refresh: Array[Callable] = []
 var _catching := ""             ## the action waiting for its new key
@@ -127,7 +129,14 @@ func show_main() -> void:
 	var go := _big("Continue", func() -> void: chosen.emit("load", last))
 	go.disabled = last == 0
 	go.focus_mode = Control.FOCUS_NONE if last == 0 else Control.FOCUS_ALL
-	for b: Button in [fresh, go, _big("Load Game", show_load), _big("Settings", show_settings), _big("Quit", func() -> void: chosen.emit("quit", 0))]:
+	var list: Array[Button] = [fresh, go, _big("Load Game", show_load), _big("Settings", show_settings)]
+	if "2026storyonly" in Game.dev_codes:
+		var sc := _big("Story check (dev)", func() -> void: chosen.emit("story", Game.STORY_SLOT))
+		sc.add_theme_color_override("font_color", Color(1.0, 0.6, 0.5))
+		sc.tooltip_text = "The story beat by beat, in its own save. Off again when the game closes."
+		list.append(sc)
+	list.append(_big("Quit", func() -> void: chosen.emit("quit", 0)))
+	for b: Button in list:
 		v.add_child(b)
 	if last > 0:
 		go.tooltip_text = "%s, saved %s" % [_slot_name(Game.read_slot(last).state), _when(Game.read_slot(last).state)]
@@ -569,6 +578,10 @@ static func key_name(k: int) -> String:
 # --- Keys ------------------------------------------------------------------------------------
 
 func _input(e: InputEvent) -> void:
+	if page == "main" and e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F1:
+		_f1_pressed()
+		get_viewport().set_input_as_handled()
+		return
 	if _catching == "" or not e is InputEventKey or not e.pressed or e.echo:
 		return
 	get_viewport().set_input_as_handled()
@@ -587,3 +600,56 @@ func _unhandled_input(e: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if _back.is_valid():
 		_back.call()
+
+
+# --- The developer menu ------------------------------------------------------------------
+# F1 three times on the main menu opens a box for a code. Codes stay on until the game
+# closes, and are never saved, so every launch starts normal.
+
+func _f1_pressed() -> void:
+	var now := Time.get_ticks_msec()
+	_f1 = _f1.filter(func(t: int) -> bool: return now - t < 1500)
+	_f1.append(now)
+	if _f1.size() >= 3 and dev_box == null:
+		_f1.clear()
+		_open_dev_box()
+
+
+func _open_dev_box() -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", plate(16))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	v.add_child(title("Developer menu", 22))
+	v.add_child(para("Type a code and press Enter. Codes stay on until the game closes.", 420, 15))
+	var line := LineEdit.new()
+	line.placeholder_text = "Code"
+	line.custom_minimum_size = Vector2(420, 40)
+	v.add_child(line)
+	var note := para("", 420, 15, TEAL)
+	v.add_child(note)
+	if not Game.dev_codes.is_empty():
+		note.text = "On now: " + ", ".join(Game.dev_codes)
+	var row := HBoxContainer.new()
+	v.add_child(row)
+	var close := func() -> void:
+		p.queue_free()
+		dev_box = null
+	var submit := func(code: String) -> void:
+		var said := Game.dev_code(code)
+		if said == "":
+			note.text = "That code does nothing."
+			note.add_theme_color_override("font_color", WARN)
+			return
+		close.call()
+		show_main()
+	line.text_submitted.connect(submit)
+	row.add_child(_b("Enter", func() -> void: submit.call(line.text), 120))
+	row.add_child(ghost(_b("Close", close, 120)))
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BOTH
+	root.add_child(p)
+	dev_box = p
+	line.grab_focus.call_deferred()
