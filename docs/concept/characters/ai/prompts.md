@@ -51,11 +51,11 @@ The portraits already made are each character's **neutral** look. These are the 
 
 - [x] **Ottilie, Pleading** (Act V "Ottilie's Plea"; done: ottilie-pleading-transparent.png). Prompt: same base as above with "tearful pleading expression, eyes glistening with tears, hands clasped together at her chest".
 
-- [ ] **Ottilie, Flustered** (added for: Postgame romance)
+- [x] **Ottilie, Flustered** (added for: Postgame romance) (done: ottilie-flustered-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, flustered rosy blush, surprised shy smile, glancing aside, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, one gloved hand tucking a curl behind her ear, the other holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Ottilie, Tender** (added for: Postgame romance, "Come and See It With Me" ending)
+- [x] **Ottilie, Tender** (added for: Postgame romance, "Come and See It With Me" ending) (done: ottilie-tender-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, soft tender smile, warm glistening eyes, a few snowflakes on her hat, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, both gloved hands cupped together around the gold pocket watch pendant, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
