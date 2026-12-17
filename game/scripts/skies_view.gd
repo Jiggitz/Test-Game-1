@@ -138,8 +138,8 @@ func advance(dt: float) -> void:
 	_wet = move_toward(_wet, 1.0 if sky in ["rain", "storm", "fog"] else 0.0, dt * 0.4)
 	_gold = move_toward(_gold, 1.0 if sk.golden() else 0.0, dt * 0.6)
 	if not world.look.is_empty():
-		world.sun.light_energy = float(world.look.sun_e) * (1.0 - 0.35 * _wet) * (1.0 + 0.25 * _gold)
-		world.sun.light_color = (world.look.sun as Color).lerp(Color(1.0, 0.72, 0.38), 0.45 * _gold)
+		world.sun.light_energy = world.sun_e_now * (1.0 - 0.35 * _wet) * (1.0 + 0.25 * _gold)
+		world.sun.light_color = world.sun_col_now.lerp(Color(1.0, 0.72, 0.38), 0.45 * _gold)
 	_glow.light_energy = 3.0 * _gold * (1.0 + 0.15 * sin(_t * 3.0))
 	_glow.position = world.tree.gear_pos("trunk") + Vector3(0, 0.6, 0.4)
 	for i in _petals.size():

@@ -28,6 +28,14 @@ var heart: OmniLight3D
 var core_mat: StandardMaterial3D
 var ring: MeshInstance3D
 var hatch_pos := Vector3(3.2, 0.1, 4.6)
+var hillside: Hillside           ## the terraced plots below the glasshouse (0.0.1.07)
+var hill_view := false          ## the Orchard view: the camera out over the hillside
+var dusk := 0.0                 ## 0 day, 1 night: evening light, lanterns brighter
+var dusk_goal := 0.0
+var sun_col_now := Color.WHITE
+var sun_e_now := 1.0             ## the sun's strength after dusk, for SkiesView
+var _hill := 0.0
+var _dusk_shown := -1.0
 var falling: Array = []
 var look: Dictionary = {}
 var goal: Dictionary = {}
@@ -86,6 +94,9 @@ func _ready() -> void:
 	_build_planter()
 	_build_props()
 	_build_valley()
+	hillside = Hillside.new()
+	add_child(hillside)
+	hillside.build(self)
 	tree = ClockTree.new()
 	add_child(tree)
 	pim = PimBody.new()
@@ -454,6 +465,35 @@ func _build_props() -> void:
 
 # --- Valley ----------------------------------------------------------------------
 
+## The hillside: three terraces of three plots on the slope below the glasshouse.
+const HILL_A := -0.985                       ## its direction round the dome, in radians
+const HILL_ROWS: Array[float] = [21.25, 26.75, 32.25]   ## middle of each terrace, from the centre
+const HILL_HALF_D := 2.25                    ## half a terrace's depth
+const HILL_HALF_A := 0.42                    ## half its width, in radians
+
+
+static func hill_dir() -> Vector3:
+	return Vector3(cos(HILL_A), 0.0, sin(HILL_A))
+
+
+static func _slope_y(d: float) -> float:
+	return lerpf(-1.2, -9.0, smoothstep(17.0, 46.0, d))
+
+
+## How much a point belongs to a terrace (0 to 1) and which one.
+static func terrace_at(x: float, z: float) -> Vector2:
+	var d := Vector2(x, z).length()
+	var da := absf(wrapf(atan2(z, x) - HILL_A, -PI, PI))
+	var side := 1.0 - smoothstep(HILL_HALF_A, HILL_HALF_A + 0.12, da)
+	if side <= 0.0:
+		return Vector2(-1, 0)
+	for r in HILL_ROWS.size():
+		var off := absf(d - HILL_ROWS[r])
+		if off < HILL_HALF_D + 0.6:
+			return Vector2(r, side * (1.0 - smoothstep(HILL_HALF_D, HILL_HALF_D + 0.6, off)))
+	return Vector2(-1, 0)
+
+
 func _river_x(z: float) -> float:
 	return -34.0 + sin(z * 0.045) * 13.0 + sin(z * 0.11) * 3.0
 
@@ -467,6 +507,9 @@ func height(x: float, z: float) -> float:
 	y += hills * lerpf(0.0, 1.0, calm) - (1.0 - smoothstep(1.5, 5.0, w)) * 0.8 * smoothstep(22.0, 34.0, d)
 	var m := smoothstep(105.0, 215.0, d)
 	y += m * (16.0 + absf(_noise.get_noise_2d(x * 0.7 + 90.0, z * 0.7)) * 70.0)
+	var t := terrace_at(x, z)
+	if t.x >= 0.0:
+		y = lerpf(y, _slope_y(HILL_ROWS[int(t.x)]), t.y)
 	return y
 
 
@@ -525,7 +568,7 @@ func _build_valley() -> void:
 		var a := _rng.randf() * TAU
 		var d := _rng.randf_range(21.0, 135.0)
 		var p := Vector3(cos(a) * d, 0, sin(a) * d)
-		if _noise.get_noise_2d(p.x * 2.2 + 300.0, p.z * 2.2) < (0.04 if d > 45.0 else 0.2) or absf(p.x - _river_x(p.z)) < 6.0 or p.distance_to(Vector3(-13, 0, -42)) < 13.0:
+		if _noise.get_noise_2d(p.x * 2.2 + 300.0, p.z * 2.2) < (0.04 if d > 45.0 else 0.2) or absf(p.x - _river_x(p.z)) < 6.0 or p.distance_to(Vector3(-13, 0, -42)) < 13.0 or _near_hill(p):
 			continue
 		p.y = height(p.x, p.z)
 		var s := _rng.randf_range(0.8, 1.6)
@@ -557,6 +600,8 @@ func _build_valley() -> void:
 			p = Vector3(cos(a), 0, sin(a)) * _rng.randf_range(34.0, 70.0)
 		if absf(p.x - _river_x(p.z)) < 6.5:
 			p.x += 14.0
+		if _near_hill(p):
+			continue
 		var ok := true
 		for h: Transform3D in homes:
 			ok = ok and Vector2(h.origin.x - p.x, h.origin.z - p.z).length() > 3.6
@@ -579,6 +624,12 @@ func _build_valley() -> void:
 	_mesh(Meshes.lathe([Vector2(2.2, 10.0), Vector2(0.9, 12.0), Vector2(0.0, 15.5)], 8, false), _valley_mat(Color(0.26, 0.42, 0.38)), tp, false)
 	var face := _mesh(Meshes.lathe([Vector2(1.05, 0.0), Vector2(1.0, 0.06), Vector2(0, 0.06)], 28), _flat(Color(0.95, 0.88, 0.70)), tp + Vector3(0, 8.8, 1.46), false)
 	face.rotation.x = PI / 2
+
+
+func _near_hill(p: Vector3) -> bool:
+	var d := Vector2(p.x, p.z).length()
+	var da := absf(wrapf(atan2(p.z, p.x) - HILL_A, -PI, PI))
+	return d < 38.0 and da < HILL_HALF_A + 0.25
 
 
 func _scatter(mesh: Mesh, at: Array, mat: Material) -> void:
@@ -813,6 +864,9 @@ func settle(s: Sim) -> void:
 	falling.clear()
 	show_ring("")
 	at_desk = false
+	hill_view = false
+	dusk = 0.0
+	dusk_goal = 0.0
 	yaw = 0.57
 	_yaw_v = 0.0
 	_pitch_goal = 0.15
@@ -823,12 +877,14 @@ func settle(s: Sim) -> void:
 
 
 func _apply_look() -> void:
-	var l := look
+	var l := _dusked(look)
 	for k: String in ["top", "mid", "bot", "clouds"]:
 		_sky.set_shader_parameter(k, l[k])
 	_sky.set_shader_parameter("sun_col", l.sun)
 	sun.light_color = l.sun
 	sun.light_energy = l.sun_e
+	sun_e_now = l.sun_e
+	sun_col_now = l.sun
 	env.ambient_light_energy = l.amb
 	env.tonemap_exposure = l.exp
 	env.fog_light_color = l.fog
@@ -846,11 +902,39 @@ func _apply_look() -> void:
 	for o in _lamps:
 		o.light_energy = l.lamp
 	tree.set_leaf_look(l.lit, l.mix)
+	if hillside:
+		hillside.set_lamp(float(l.lamp), dusk)
 	((_motes.process_material) as ParticleProcessMaterial).color = l.mote
+
+
+## Evening over a look: the sky deepens to violet and blue, the sun sinks and warms,
+## and every lantern brightens.
+func _dusked(l: Dictionary) -> Dictionary:
+	if dusk <= 0.001:
+		return l
+	var d := dusk
+	var o := l.duplicate()
+	o.top = (l.top as Color).lerp(Color(0.025, 0.04, 0.12), d)
+	o.mid = (l.mid as Color).lerp(Color(0.34, 0.20, 0.32), d * 0.92)
+	o.bot = (l.bot as Color).lerp(Color(0.05, 0.05, 0.09), d)
+	# Low gold at first, then the cool blue of moonlight.
+	o.sun = (l.sun as Color).lerp(Color(1.0, 0.52, 0.30), minf(1.0, d * 1.6)).lerp(Color(0.55, 0.65, 1.0), smoothstep(0.55, 1.0, d))
+	o.sun_e = float(l.sun_e) * (1.0 - 0.9 * d)
+	o.amb = float(l.amb) * (1.0 - 0.68 * d)
+	o.exp = float(l.exp) * (1.0 + 0.05 * d)
+	o.heart = float(l.heart) * (1.0 + 0.6 * d)
+	o.fog = (l.fog as Color).lerp(Color(0.14, 0.13, 0.24), d)
+	o.lamp = float(l.lamp) + 2.4 * d
+	o.clouds = lerpf(float(l.clouds), 0.5, d)
+	return o
 
 
 func advance(dt: float) -> void:
 	_t += dt
+	dusk = move_toward(dusk, dusk_goal, dt * 0.25)
+	if absf(dusk - _dusk_shown) > 0.004 and not look.is_empty():
+		_dusk_shown = dusk
+		_apply_look()
 	if look != goal and not goal.is_empty():
 		var k := 1.0 - exp(-dt * 1.1)
 		var done := true
@@ -875,6 +959,8 @@ func advance(dt: float) -> void:
 	_petals.position = tree.fork + Vector3(0, 2.6 * tree.size(), 0)
 	_petals.amount_ratio = clampf(tree.size() * 1.2 - 0.3, 0.0, 1.0) * _petal_share
 	_advance_fruit(dt)
+	hillside.advance(dt)
+	hillside.sway(dt)
 	_advance_cam(dt)
 	pim.advance(dt, cam.global_position)
 
@@ -919,6 +1005,17 @@ func _advance_cam(dt: float) -> void:
 	if d > 0.0:
 		pos = pos.lerp(Vector3(-6.0, 3.3, -3.4), d)
 		target = target.lerp(Vector3(-7.4, 1.5, -6.6), d)
+	_hill = move_toward(_hill, 1.0 if hill_view else 0.0, dt * 0.55)
+	var hk := smoothstep(0.0, 1.0, _hill)
+	if hk > 0.0:
+		# The Orchard view: out past the glass, over the terraces, turning a little with a drag.
+		var hd := hill_dir()
+		var side := Vector3(-hd.z, 0, hd.x)
+		var swing := clampf((yaw - 0.57) * 0.6, -0.7, 0.7)
+		var look_at := hd * 25.0 + Vector3(0, -3.6, 0)
+		var from := look_at + ((hd * cos(swing) + side * sin(swing)) * 14.0 + side * 8.0 + Vector3(0, 14.5, 0)) * zoom
+		pos = pos.lerp(from, hk)
+		target = target.lerp(look_at, hk)
 	if close_up != Vector3.ZERO:
 		target = pim.global_position + Vector3(0, 0.05, 0)
 		pos = target + pim.global_basis * close_up
