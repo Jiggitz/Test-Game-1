@@ -80,6 +80,7 @@ Matured trees can be **replanted** in the postgame for Blight Trials.
 The valley around the hill starts grey and frozen. As you produce, total **Warmth** rises and the thaw spreads outward in rings, visibly greening the background: fields, river, cottages, the town square.
 - Each ring brings back a **villager** and lets you **restore buildings** (the apiary, the twins' workshop, the ferry, the archive). Each building gives a permanent perk or a new feature.
 - **Villager Favors** are small goals ("make 500 Oil in one season") with rewards, and each villager's Favors tell their personal story.
+- **Roots:** replies, Favors and Fruit gifts grow each villager's Roots (Budding, Rooted, Entwined). Every tier gives a gameplay reward, listed in story.md, so talking to people always pays off.
 - This is "rebuilding Hollowmere," running through the whole game, so the background itself is a record of progress.
 
 ## Persistent layer: The Underworks (opens around hour 30)
