@@ -65,7 +65,7 @@
       { "teach": true, "mood": "determined", "text": "Click a frosted branch's gear to brush it clean. And look at the Fittings: they cost less in winter.",
         "do": [{ "at": "frosted", "stat": "brushes", "more": 1, "hint": "Click the frosted branch's gear to brush it" }] }] },
     { "id": "jewel",     "title": "Jewels and the Movement", "teach": true, "who": "pim", "stat": "level", "target": 2, "lines": [
-      { "mood": "happy", "text": "You reached Keeper Level 2! That's two Jewels. Set one in the Movement, and that skill is yours for good.",
+      { "mood": "happy", "text": "You reached Keeper Level 2! That's a handful of Jewels. Set one in the Movement, and that skill is yours for good.",
         "do": [{ "at": "dial", "stat": "jewels_set", "more": 1, "hint": "Open the Movement and click a wheel to set a Jewel" }] }] },
     { "id": "star",      "teach": true, "title": "Pim's Gold Star", "who": "pim", "stat": "gold_star", "target": 1, "lines": [
       { "mood": "happy", "text": "That's every lesson, {name}! I made you a Gold Star. It's only brass, but I polished it." }] },

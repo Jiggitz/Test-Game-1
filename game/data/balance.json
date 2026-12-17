@@ -17,7 +17,7 @@
   "frost": { "seconds_to_freeze": 75, "slow_at_full": 0.5, "spring_melt_seconds": 120 },
   "falling_fruit": { "every": 11, "ticks_worth": 8, "golden_chance": 0.08, "golden_guarantee": 12 },
   "graft": { "fruit_per_graft": 70, "power": 0.5, "min_first": 3, "min_later": 2 },
-  "keeper": { "jewels_per_level": 2, "craft_base": 60, "craft_growth": 1.24, "prune_craft": 120, "favor_craft": 90, "page_craft": 25 },
+  "keeper": { "jewels_per_level": 7, "craft_base": 60, "craft_growth": 1.24, "prune_craft": 120, "favor_craft": 90, "page_craft": 25 },
   "ranks": ["Apprentice", "Journeyman", "Artisan", "Tinkerer", "Clockwright", "Master Clockmaker", "Horologist", "Keeper of Hours", "Grand Horologist", "Heartwood Keeper"],
   "mainspring_hold_hours": 8,
   "dilation_cap": 8,

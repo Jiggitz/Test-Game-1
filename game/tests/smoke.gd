@@ -987,7 +987,9 @@ func _run() -> void:
 	for id: String in hud.medals:
 		check("medallion shows: " + id, hud.medals[id].b.visible)
 		await finish_guiding()
-		await press(hud.medals[id].b)
+		# A guided step may have opened this panel already.
+		if hud.panel_open != id:
+			await press(hud.medals[id].b)
 		await wait(0.5)
 		check("panel opens: " + id, hud.panel_open == id)
 		await shot("3-" + id)
