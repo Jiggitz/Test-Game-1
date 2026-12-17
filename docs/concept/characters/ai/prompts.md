@@ -129,7 +129,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, grave serious stare, warning, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Wren (2): keeps the story log, reacts to journal pages
+### Wren (7): keeps the story log, reacts to journal pages, romanceable
 
 - [ ] **Wren, Worried**
 
@@ -139,3 +139,22 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, wide-eyed amazed gasp, mouth open in wonder, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
+- [ ] **Wren, Laughing**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, laughing brightly, eyes crinkled with joy, one ink-stained hand half covering her mouth, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Wren, Teasing**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held in one arm, playful teasing smirk, one eyebrow raised, peeking over the top of her glasses, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Wren, Flustered**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, rosy blushing cheeks, shy flustered smile, glancing away, pushing her glasses up her nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Wren, Tender**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, holding a single pressed flower in both hands, soft tender smile, warm gentle eyes, head tilted slightly, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Wren, Tearful**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a single journal page held in both hands, teary eyes, quietly crying, lips pressed together, a tear on her cheek, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background

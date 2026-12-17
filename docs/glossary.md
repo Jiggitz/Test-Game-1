@@ -80,6 +80,7 @@ The grammar comes from three places: **clockmaking** (springs, jewels, movements
 | Enemy or debuff | **The Stillness** | Frost on branches; **Still Pools** below. |
 | Quests | **Favors** | Villagers ask favors. |
 | Tutorial | **Pim's Lessons** | |
+| Relationship level | **Roots** | Tiers: **Budding**, **Rooted**, **Entwined** (romance). |
 | Collectible lore | **Journal pages** | Kept in **Wren's Archive**. |
 | Second map | **The Underworks** | Strata: Cellars, Gear Halls, Furnace Deep, Heartwood. |
 | Challenge runs | **Blight Trials** | Bronze, Silver, Gold, Brass Heart. |

@@ -34,7 +34,7 @@ The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns
   - **Marrow**, a gruff beekeeper who builds clockwork bees (fruit auto-collection).
   - **The Tinker twins, Bell and Bram**, fraternal twins (sister and brother) who share the family copper-red hair and freckles. They argue constantly and trade blueprints for new branch types.
   - **Old Hesk**, the ferryman, who remembers the valley before the Regulator and drops hints about Ottilie's past.
-  - **Wren**, the town's young archivist, who collects journal pages and keeps the story log.
+  - **Wren**, the town's archivist, a bright young adult, who collects journal pages and keeps the story log.
   Each villager has a small personal story told through their Favors.
 - **The Stillness.** No face, but it reacts to you: frost patterns shaped like gears, a grey that leans toward the tree, a sound like a clock stopping when it advances.
 
@@ -45,12 +45,50 @@ The emotional peak of the main story, and the moment the theme (letting go of co
 1. The wedding seed is planted and the Regulator's great spring unwinds. Ottilie wakes, stiff and confused, beside it.
 2. The first snowflake in twenty years drifts down through a crack in the Heartwood ceiling. She sees it and panics. She lost Aldous to winter.
 3. **She pleads** (portrait: *pleading*, tearful, hands clasped): "Please. Wind it back. Just one more turn of the key. I can't lose anything else to the cold. Please, I'm begging you."
-4. Pim, who carries her memories, answers for both of you: he plays back her own journal line about Aldous loving the first snow. The player's only choice is how to say no: *"Let it fall"* or *"Come and see it with me."* Both lead to the same ending.
+4. Pim, who carries her memories, answers for both of you: he plays back her own journal line about Aldous loving the first snow. The player chooses how to say no: *"Let it fall"* or *"Come and see it with me."* That choice, together with your Roots and the choices you made across the story, decides which ending plays (see **Dialogue choices, Roots and endings** below).
 5. She lets go of the key. Soft snow falls over the orchard, then spring. Main ending.
 
 **Why it works for the core rule:** the hardest challenge of the main story (the Regulator fighting back) is rewarded with the biggest emotional payoff, Ottilie restored and the valley's real seasons returned, plus the Second Spring postgame unlocking.
 
 **Gameplay hook:** the Plea scene is the one time the Pocket Watch stops. Its hands freeze while she speaks and start again when she lets go, the first natural tick in twenty years.
+
+## Dialogue choices, Roots and endings
+
+Rob's direction (December 2026): the player answers villagers in conversation, and those answers build the story, open romances and lead to different endings.
+
+### How conversations work
+- Key conversations (Favors, journal-page reactions, act turning points) end on **two or three replies**, clicked with the mouse. Small talk stays one line.
+- Replies have a tone (kind, teasing, honest, guarded) rather than "good" or "bad" answers. Every reply is worth picking.
+- The game remembers your answers. Villagers bring them up later, and some unlock Favors that only exist on that path.
+
+### Roots (relationships)
+Each villager has **Roots**, how deeply they have grown toward you. Roots grow from replies they like, finishing their Favors and gifts of Fruit.
+
+| Tier | Name | Reward (core rule: every tier pays off) |
+|---|---|---|
+| 1 | **Budding** | Their personal Favor chain opens. |
+| 2 | **Rooted** | A unique Fitting or Schematic tied to their craft (Marrow: rare bees, the twins: a branch blueprint, Hesk: an Underworks shortcut, Wren: journal-page hints). |
+| 3 | **Entwined** | Romance, for romanceable characters only. A personal scene, a keepsake for the tree, and they appear in your ending. |
+
+Non-romance characters cap at **Rooted+**, a close friendship with its own final scene and reward.
+
+### Romance
+- **Romanceable in the main story:** Wren, Bell and Bram (all adults). The player can pursue one at a time; turning down a confession is always possible and kind.
+- **Ottilie in Second Spring:** a slow, optional arc after she wakes. It respects her grief for Aldous: she must first make peace with him (her postgame Favors) before Entwined can open.
+- Tone: warm and cozy. Romance is shown through shared moments (stargazing from the Crown, a hand held at the first snow, a kiss at most), never anything explicit.
+
+### Endings
+No ending is a failure; each one is a reward for how you played.
+
+| Ending | How you reach it | What you get |
+|---|---|---|
+| **First Snow** (main) | Default. | Ottilie lets go and stays in Hollowmere. Second Spring opens. |
+| **Come and See It With Me** | "Come and see it with me" at the Plea, plus Ottilie's journal reactions answered with warmth. | Ottilie walks out into the snow with you; she starts Second Spring already Budding toward you. |
+| **Hearth Light** | Entwined with a villager before the Plea. | They are waiting at the hatch with a lantern; a shared epilogue scene, and their keepsake blooms on the tree. |
+| **The Quiet Keeper** | Kept everyone at arm's length (few Roots). | A bittersweet, lonely-but-hopeful ending with Pim; Pim gains a unique Second Spring upgrade. |
+| **True ending** (postgame) | All four valleys restored. | Plays out differently by who you are Entwined with and how Ottilie's arc ended. |
+
+Wren's Archive tracks which endings you have seen, which gives a reason to replay (and fits the 50 to 250 hour goal).
 
 ## Story structure (mapped to playtime)
 
