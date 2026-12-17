@@ -75,6 +75,40 @@ func reply_with(flag: String) -> void:
 			return
 
 
+## The Movement: dearer the further a path goes, wheels that open from others,
+## every skill doing something real, and a tooltip that says so.
+func check_movement(sim: Sim, dial: MovementDial) -> void:
+	var paths := {}
+	for k: Dictionary in sim.bal.skills:
+		paths[k.branch] = int(paths.get(k.branch, 0)) + 1
+	check("24 skills, six on each of four paths %s" % [paths], sim.bal.skills.size() == 24 and paths.values().all(func(n: int) -> bool: return n == 6))
+	var a := Sim.new(Game.balance)
+	a.s.jewels = 500
+	var paid: Array[int] = []
+	for i in 8:
+		var id := "torque" if i < 5 else "escapement"
+		paid.append(a.skill_cost(id))
+		a.set_jewel(id)
+	check("the first Jewels on a path cost 1, the deeper ones more %s" % [paid], paid.slice(0, 5).all(func(c: int) -> bool: return c == 1) and paid[-1] > paid[4] and paid[-1] >= paid[-2])
+	var b := Sim.new(Game.balance)
+	b.s.jewels = 50
+	check("a branching wheel stays shut until its parent has 2 Jewels", not b.set_jewel("escapement") and b.set_jewel("torque") and b.set_jewel("torque") and b.set_jewel("escapement"))
+	var dead: Array[String] = []
+	for k: Dictionary in sim.bal.skills:
+		var c := Sim.new(Game.balance)
+		var before := c.stat(k.stat)
+		c.s.skills[k.id] = 1
+		c.recalc()
+		if is_equal_approx(c.stat(k.stat), before) or not str(k.say).contains("{p}"):
+			dead.append(k.id)
+	check("every skill changes the orchard %s" % [dead], dead.is_empty())
+	dial.hovered = "escapement"
+	var tip := "\n".join(dial.tip_lines("escapement"))
+	check("the tooltip shows now, next and the cost or what opens it: " + tip.replace("\n", " | "), tip.contains("Now:") and tip.contains("Next:") and (tip.contains("Costs") or tip.contains("Opens when")))
+	await shot("3-movement-tip")
+	dial.hovered = ""
+
+
 func check_data() -> void:
 	var missing: Array = []
 	var flags: Array = []
@@ -486,7 +520,12 @@ func check_main_menu() -> void:
 		check("button: " + s, in_menu(s) != null and in_menu(s).text == s)
 	check("Continue is greyed out with no saves", in_menu("Continue").disabled and Game.latest_slot() == 0)
 	check("the main menu plays Winding Up", Game.sfx.now_playing == "winding_up")
-	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.01" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
+	var ver := str(ProjectSettings.get_setting("application/config/version"))
+	var presets := ConfigFile.new()
+	presets.load("res://export_presets.cfg")
+	var win := ".".join(Array(ver.split(".")).map(func(p: String) -> String: return str(int(p))))
+	check("the build name comes from project.godot (%s), and Windows says the same" % ver, Game.BUILD == Game.CHANNEL + " " + ver and str(presets.get_value("preset.0.options", "application/file_version", "")) == win)
+	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.02" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
 	check("Pim has feathers to ruffle (%d)" % main.world.pim._fluff.size(), main.world.pim._fluff.size() > 60)
 	var from: Vector3 = main.world.cam.position
 	await wait(0.5)
@@ -710,6 +749,8 @@ func check_pause() -> void:
 	check("Esc opens the pause menu", menu.page == "pause" and Game.paused)
 	for s: String in ["Resume", "Settings", "Save", "Main Menu", "Quit"]:
 		check("pause button: " + s, in_menu(s) != null)
+	var ver: Label = menu.root.find_child("Version", true, false)
+	check("the pause menu shows the build name in its top-left corner", ver != null and ver.text == Game.BUILD and ver.get_global_rect().position.x < 40 and ver.get_global_rect().position.y < 40)
 	await shot("m-pause")
 	var t: float = Game.sim.s.time
 	var tends := int(Game.sim.s.tends)
@@ -901,9 +942,16 @@ func _run() -> void:
 			await press(find("25 Blossoms", hud.panel))
 			check("Schematic drawn", "self_winder" in sim.s.schematics)
 		if id == "movement":
+			var dial: MovementDial = hud.panel_body.find_child("Movement", true, false)
+			sim.s.jewels = maxi(int(sim.s.jewels), 3)
 			var before := int(sim.s.jewels)
-			await press(hud.panel_body.find_children("*", "Button", true, false)[0])
-			check("Jewel set", before > 0 and int(sim.s.jewels) == before - 1)
+			var cost := sim.skill_cost("torque")
+			var had := int(sim.s.skills.get("torque", 0))
+			await click(dial.get_global_transform() * dial.node_pos("torque"))
+			check("Jewel set, %d for this rank" % cost, int(sim.s.jewels) == before - cost and int(sim.s.skills.torque) == had + 1)
+			await get_tree().process_frame
+			check("the panel shows the new rank at once", hud.panel_body.find_child("Movement", true, false) != null)
+			await check_movement(sim, hud.panel_body.find_child("Movement", true, false))
 		if id == "satchel":
 			var gold: int = sim.s.learned.size()
 			hud.hear_again(talk("grow"))

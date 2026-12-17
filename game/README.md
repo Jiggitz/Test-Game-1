@@ -1,4 +1,4 @@
-# Clockwork Orchard, Pre Release Beta 0.0.1.01 (Godot 4.8)
+# Clockwork Orchard, Pre Release Beta 0.0.1.02 (Godot 4.8)
 
 Open this folder in Godot 4.8, or use the portable copy in `../tools/godot` (not in git).
 

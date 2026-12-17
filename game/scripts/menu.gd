@@ -131,11 +131,19 @@ func show_main() -> void:
 		v.add_child(b)
 	if last > 0:
 		go.tooltip_text = "%s, saved %s" % [_slot_name(Game.read_slot(last).state), _when(Game.read_slot(last).state)]
-	var ver := label(Game.BUILD, 14, SOFT)
-	root.add_child(ver)
+	var ver := _version()
 	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_focus(go if last > 0 else fresh)
+
+
+## The build name, small, in a corner. Every build shows it, read from Game.BUILD.
+func _version() -> Label:
+	var ver := label(Game.BUILD, 14, SOFT)
+	ver.name = "Version"
+	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ver)
+	return ver
 
 
 func _big(s: String, f: Callable) -> Button:
@@ -168,6 +176,10 @@ func show_pause() -> void:
 	note.custom_minimum_size.y = 40
 	note.text = "Your orchard is saved when you leave."
 	v.add_child(note)
+	# Tucked into the very corner, above the Pocket Watch panel.
+	var ver := _version()
+	ver.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 2)
+	ver.position.x = 14
 	_focus(first)
 
 

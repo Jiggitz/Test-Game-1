@@ -1,5 +1,20 @@
 # Releases
 
+The build name has one source: `application/config/version` in game/project.godot, shown as "Pre Release Beta <version>" (Game.CHANNEL). The window title, the main menu, the pause menu, saves and the Ledger all read it. The Windows file version in export_presets.cfg must match it with plain numbers (0.0.1.02 becomes 0.0.1.2); the smoke test checks that.
+
+## Pre Release Beta 0.0.1.02
+
+Windows file version 0.0.1.2.
+
+- **Music:** the five act tracks were remade. The old ones were distorted. The new ones use the Original Theme's music-box note and catchier tunes: Winding Up (a lilting waltz), The Thaw (bright and bouncy), Deep Roots (a wistful waltz), Beneath (low and mysterious) and Heartwood (tender, with falling snow). They are mastered clean, with no clipping or limiting.
+- **Original Theme:** the music-box note is now made at 44.1 kHz, so it stays clean when it is pitched up. The theme has four voices of its own, so notes can't pile up and distort. It plays at the same loudness as the act tracks.
+- **Loudness:** effects were turned down to sit under the music. A new test, tests/loudness.gd, plays every track and a pile of effects at once with every slider on full. The loudest peak on Master is -3.4 dBFS, so nothing reaches the top. It reads the game's own mix, so it works with the computer muted.
+- **Tree growth:** growing a branch no longer stutters. The tree used to redraw in 25 steps a second; now it grows smoothly every frame and only moves the parts that are growing. A new test, tests/perf.gd, grows the tree about four times a second for 24 seconds and fails if any frame takes over 20 ms. Worst frame before: 15.1 ms (uncapped) and 18.4 ms (60 fps cap). After: 11.2 ms and 18.1 ms. The 99th percentile fell from 10.0 to 8.8 ms.
+- **The Movement:** 24 skills, up from 8. Each path starts with two wheels. Each wheel forks into two more once it has 2 Jewels. The new wheels give bigger steps than the ones they grow from. Each path costs more the further you take it. The first five Jewels on a path cost 1 each; after that, each costs 1.6x as much for every two more ranks on that path (1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 7, 8, 10 ...). The early ranks stay cheap, so Act I pacing is unchanged: the bot still prunes at 20.8 min and thaws at 42.5 min on True Seasons. The panel is redrawn as an open watch movement. It has brass gear wheels with an engraved mark for each path, glowing jewel sockets for set ranks, and brass rods that light up when the wheel past them turns. Locked wheels hang on loose chains. Clock parts drift behind, set a Jewel and the wheel flares, and pointing at a wheel shows what it does now, what the next Jewel adds and what it costs.
+- **Branch notes:** "Ring 10 makes this branch 1.5× as strong." replaces "half as strong again". The strength is still 1.5x every 10 Rings.
+- **Portraits:** every expression of Pim, Marrow and Ottilie is re-cropped from colour-balanced art, so the expressions of each character match in brightness and saturation.
+- **Pause menu:** the build name is shown, small, in the top-left corner.
+
 ## Pre Release Beta 0.0.1.01
 
 The first named build. Windows file version 0.0.1.1, because Windows wants plain numbers.

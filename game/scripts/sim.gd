@@ -578,10 +578,43 @@ func add_craft(n: float) -> void:
 			give_box("tin" if int(s.level) < 10 else "copper")
 
 
+## The Movement. Each of its four paths gets dearer the further you take it: the
+## first few Jewels on a path cost 1 each, and after that each Jewel costs 1.6x as
+## much for every two ranks already set on that path, so the deep ones are a choice.
+func skill(id: String) -> Dictionary:
+	for k: Dictionary in bal.skills:
+		if k.id == id:
+			return k
+	return {}
+
+
+func path_ranks(path: String) -> int:
+	var n := 0
+	for k: Dictionary in bal.skills:
+		if k.branch == path:
+			n += int(s.skills.get(k.id, 0))
+	return n
+
+
+func skill_cost(id: String) -> int:
+	var k := skill(id)
+	if k.is_empty():
+		return 0
+	var past := maxi(0, path_ranks(k.branch) - int(bal.skill_cost_flat) + 1)
+	return maxi(1, roundi(pow(float(bal.skill_cost_growth), past / 2.0)))
+
+
+## A skill further out on a path opens once the skill it grows from has enough ranks.
+func skill_open(id: String) -> bool:
+	var k := skill(id)
+	return not k.is_empty() and (not k.has("needs") or int(s.skills.get(k.needs, 0)) >= int(k.get("at", 1)))
+
+
 func set_jewel(id: String) -> bool:
 	for k: Dictionary in bal.skills:
-		if k.id == id and int(s.jewels) > 0 and int(s.skills.get(id, 0)) < int(k.ranks):
-			s.jewels = int(s.jewels) - 1
+		var cost := skill_cost(id)
+		if k.id == id and skill_open(id) and int(s.jewels) >= cost and int(s.skills.get(id, 0)) < int(k.ranks):
+			s.jewels = int(s.jewels) - cost
 			s.skills[id] = int(s.skills.get(id, 0)) + 1
 			recalc()
 			event.emit("jewel", {"name": k.name})

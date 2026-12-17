@@ -332,7 +332,7 @@ func _rebuild_card() -> void:
 			note.add_theme_color_override("font_color", WARN)
 		else:
 			var e := int(sim.bal.ring_bonus_every)
-			note.text = txt.branch_notes[id] if r < 3 else "Ring %d makes this branch half as strong again." % ((r / e + 1) * e)
+			note.text = txt.branch_notes[id] if r < 3 else "Ring %d makes this branch %s× as strong." % [(r / e + 1) * e, str(snappedf(float(sim.bal.ring_bonus_mul), 0.01))]
 		brush.visible = float(sim.s.frost[id]) > 0.1
 		var n := _want(id)
 		grow.text = "Grow" if r == 0 else ("Grow" if n == 1 else "Graft on %d" % n)
@@ -475,35 +475,35 @@ func _panel_movement() -> void:
 	panel_title.text = "The Movement"
 	var l := label("", 17, TEAL, true)
 	panel_body.add_child(l)
-	panel_body.add_child(para("Set a Jewel in a wheel and it starts to turn. These skills are yours for good.", 420))
-	var d := Dial.new()
-	d.mode = "movement"
-	d.skills = sim.bal.skills
-	d.ranks = sim.s.skills
-	d.custom_minimum_size = Vector2(440, 440)
+	panel_body.add_child(para("Set Jewels and the wheels turn, for good. A path costs more the further it goes, and new wheels open as it grows.", 420))
+	var d := MovementDial.new()
+	d.name = "Movement"
+	d.sim = sim
+	d.custom_minimum_size = Vector2(420, 420)
 	d.size = d.custom_minimum_size
 	panel_body.add_child(d)
-	var info := para("Point at a wheel to see its skill. Click to set a Jewel.", 420, 16, CREAM)
-	info.custom_minimum_size.y = 74
+	var key := HBoxContainer.new()
+	key.alignment = BoxContainer.ALIGNMENT_CENTER
+	key.add_theme_constant_override("separation", 18)
+	for q in MovementDial.PATHS.size():
+		key.add_child(label("● " + MovementDial.PATHS[q], 15, MovementDial.PATH_COLS[q]))
+	panel_body.add_child(key)
+	var info := para("Point at a wheel to read it. Click to set a Jewel.", 420, 15, CREAM)
 	panel_body.add_child(info)
-	for i in sim.bal.skills.size():
-		var k: Dictionary = sim.bal.skills[i]
-		var b := Button.new()
-		b.flat = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		for st: String in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-		b.custom_minimum_size = Vector2(72, 72)
-		b.position = d.slot_pos(i) - Vector2(36, 36)
-		var say := func() -> void:
-			var n := int(sim.s.skills.get(k.id, 0))
-			info.text = "%s (%s), %d of %d\n%s" % [k.name, k.branch, n, int(k.ranks), k.text]
-		b.mouse_entered.connect(say)
-		b.pressed.connect(func() -> void:
-			sim.set_jewel(k.id)
-			say.call())
-		d.add_child(b)
+	d.chosen.connect(func(id: String) -> void:
+		var k := sim.skill(id)
+		if sim.set_jewel(id):
+			d.pop(id)
+			Game.sfx.note(12 + 2 * int(sim.s.skills.get(id, 0)), 0.3)
+			info.text = "%s turns. %s" % [k.name, d.effect_text(k, int(sim.s.skills.get(id, 0)))]
+		elif int(sim.s.skills.get(id, 0)) >= int(k.ranks):
+			info.text = "Every Jewel slot in %s is set." % k.name
+		elif not sim.skill_open(id):
+			info.text = "%s opens when %s has %d Jewels." % [k.name, sim.skill(k.needs).name, int(k.at)]
+		else:
+			info.text = "%s needs %d Jewels; you have %d." % [k.name, sim.skill_cost(id), int(sim.s.jewels)])
+	if Game.args.has("tip"):
+		d.hovered = str(Game.args.tip)
 	_live.append(func() -> void: l.text = "Keeper Level %d, %s · %d Jewel%s to set" % [sim.s.level, sim.rank(), sim.s.jewels, "" if sim.s.jewels == 1 else "s"])
 
 

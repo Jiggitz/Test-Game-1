@@ -41,6 +41,11 @@ class Limb:
 	var pulse := 0.0
 	var phase := 0.0
 	var life := 1.0              ## 1 turning, 0 stopped by frost
+	var node: Node3D             ## sits at the fork; everything on the limb is laid out from here
+	var seg_leaves: Array = []   ## per seg, the leaves that hang on it
+	var moved := PackedByteArray()
+	var q_shown := -1.0          ## the growth and trunk size the thickness was last worked out for
+	var q_trunk := -1.0
 
 var limbs: Dictionary = {}
 var trunk_shown := 0.0
@@ -62,7 +67,6 @@ var season_life := 1.0
 var spin := 1.0
 
 var _rng := RandomNumberGenerator.new()
-var _since := 0.0
 var _trunk_dirty := true
 var _hang_dirty := true
 var _spin_seed := 1.0
@@ -112,14 +116,17 @@ func _ready() -> void:
 	for id in LIMBS:
 		var p: Dictionary = plan[id]
 		var l := Limb.new()
+		l.node = Node3D.new()
+		add_child(l.node)
 		var d := Vector3(cos(p.az) * sin(p.tilt), cos(p.tilt), sin(p.az) * sin(p.tilt)).normalized()
 		_branch(l, -1, d, p.len, 0.33, 0)
 		var lb := metal(BRONZE, 0.36, 0.7)
 		var lg := metal(BRASS, 0.24, 0.35, 1.4)
 		var lc := metal(COPPER, 0.28, 0.4, 1.4)
 		l.mats = [lb, lg, lc]
-		l.bark = _multi(bough, l.segs.size(), lb)
-		l.bands = _multi(band, l.segs.size(), lg)
+		l.bark = _multi(bough, l.segs.size(), lb, false, l.node)
+		l.bands = _multi(band, l.segs.size(), lg, false, l.node)
+		l.moved.resize(l.segs.size())
 		_make_leaves(l, leaf, p.leaf)
 		_make_gears(l, gear_meshes, d)
 		_make_bud(l)
@@ -148,7 +155,7 @@ func _ready() -> void:
 	blossom_mm = _multi(Meshes.blossom(), hang.filter(func(h: Array) -> bool: return h[4] == 1).size(), petal)
 
 
-func _multi(mesh: Mesh, n: int, mat: Material, custom := false) -> MultiMesh:
+func _multi(mesh: Mesh, n: int, mat: Material, custom := false, parent: Node3D = null) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = custom
@@ -157,8 +164,8 @@ func _multi(mesh: Mesh, n: int, mat: Material, custom := false) -> MultiMesh:
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
-	node.custom_aabb = AABB(Vector3(-9, 0, -9), Vector3(18, 14, 18))
-	add_child(node)
+	node.custom_aabb = AABB(Vector3(-9, -4, -9), Vector3(18, 14, 18))
+	(parent if parent else self).add_child(node)
 	return mm
 
 
@@ -205,7 +212,12 @@ func _make_leaves(l: Limb, mesh: Mesh, cols: Array) -> void:
 	l.leaf_mat.shader = LEAF
 	l.leaf_mat.set_shader_parameter("col_a", cols[0])
 	l.leaf_mat.set_shader_parameter("col_b", cols[1])
-	l.leaves = _multi(mesh, l.leaf_slots.size(), l.leaf_mat, true)
+	l.leaves = _multi(mesh, l.leaf_slots.size(), l.leaf_mat, true, l.node)
+	l.seg_leaves.resize(l.segs.size())
+	for i in l.segs.size():
+		l.seg_leaves[i] = []
+	for i in l.leaf_slots.size():
+		(l.seg_leaves[l.leaf_slots[i][0]] as Array).append(i)
 	for i in l.leaf_slots.size():
 		l.leaves.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf(), _rng.randf(), _rng.randf()))
 
@@ -216,7 +228,7 @@ func _make_gears(l: Limb, meshes: Array, dir: Vector3) -> void:
 	l.gear = MeshInstance3D.new()
 	l.gear.mesh = meshes[1]
 	l.gear.material_override = l.mats[1].duplicate()
-	add_child(l.gear)
+	l.node.add_child(l.gear)
 	l.gears.append({"seg": 0, "side": l.gear_side, "r": 0.46, "node": l.gear, "speed": 1.0, "rot": 0.0})
 	for i in l.segs.size():
 		var sg := l.segs[i]
@@ -226,7 +238,7 @@ func _make_gears(l: Limb, meshes: Array, dir: Vector3) -> void:
 		var n := MeshInstance3D.new()
 		n.mesh = meshes[_rng.randi() % 3]
 		n.material_override = l.mats[2 if _rng.randf() < 0.35 else 1]
-		add_child(n)
+		l.node.add_child(n)
 		var r := clampf(sg.rad * _rng.randf_range(1.25, 1.8), 0.1, 0.36)
 		l.gears.append({"seg": i, "side": side, "r": r, "node": n, "speed": (0.42 / r) * (1.0 if _rng.randf() < 0.5 else -1.0), "rot": _rng.randf() * TAU})
 
@@ -323,7 +335,7 @@ func canopy_point() -> Vector3:
 	if pool.is_empty():
 		return fork + Vector3(0, 1, 0.4)
 	var h: Array = pool[randi() % pool.size()]
-	return h[0].segs[h[1]].end + h[2]
+	return (h[0] as Limb).node.transform * (h[0] as Limb).segs[h[1]].end + h[2]
 
 
 func set_frost(id: String, f: float) -> void:
@@ -345,32 +357,43 @@ func set_leaf_look(lit: float, mix_b: float) -> void:
 		limbs[id].leaf_mat.set_shader_parameter("mix_b", mix_b)
 
 
+## Growth is worked out every frame so it moves smoothly, but only for the parts
+## that are actually growing: a limb sits on a node at the fork, so the trunk
+## growing just moves that node, and within a limb only the boughs still unfolding
+## (and whatever hangs on them) are touched. The whole limb is redone only when
+## its thickness has changed enough to see, and never more than one limb a frame.
 func advance(dt: float, t: float) -> void:
-	_since += dt
-	var step := _since >= 0.04
-	var sdt := _since
-	if step:
-		_since = 0.0
-		if absf(trunk_shown - trunk_target) > 0.0005:
-			trunk_shown = lerpf(trunk_shown, trunk_target, 1.0 - exp(-sdt * 2.2))
-			_trunk_dirty = true
-		if _trunk_dirty:
-			_layout_trunk()
-		for id in LIMBS:
-			var l: Limb = limbs[id]
-			if absf(l.shown - l.target) > 0.0005:
-				l.shown = lerpf(l.shown, l.target, 1.0 - exp(-sdt * 2.2))
-				l.dirty = true
-			if l.dirty or _trunk_dirty:
-				_layout_limb(l)
-				_hang_dirty = true
-		if absf(fruit_amt - fruit_goal) > 0.002 or absf(blossom_amt - blossom_goal) > 0.002:
-			fruit_amt = move_toward(fruit_amt, fruit_goal, sdt * 0.4)
-			blossom_amt = move_toward(blossom_amt, blossom_goal, sdt * 0.4)
+	if absf(trunk_shown - trunk_target) > 0.0005:
+		trunk_shown = lerpf(trunk_shown, trunk_target, 1.0 - exp(-dt * 2.2))
+		_trunk_dirty = true
+	if _trunk_dirty:
+		_layout_trunk()
+		_hang_dirty = true
+	var qt := snappedf(trunk_shown, 0.025)
+	var full_left := 1
+	for id in LIMBS:
+		var l: Limb = limbs[id]
+		var grew := false
+		if absf(l.shown - l.target) > 0.0005:
+			l.shown = lerpf(l.shown, l.target, 1.0 - exp(-dt * 2.2))
+			grew = true
+		var qs := snappedf(l.shown, 0.025)
+		var full := l.dirty or ((qs != l.q_shown or qt != l.q_trunk) and full_left > 0)
+		if full and not l.dirty:
+			full_left -= 1
+		if full or grew:
+			if full:
+				l.q_shown = qs
+				l.q_trunk = qt
+			_layout_limb(l, full)
 			_hang_dirty = true
-		if _hang_dirty:
-			_layout_hang()
-		_trunk_dirty = false
+	if absf(fruit_amt - fruit_goal) > 0.002 or absf(blossom_amt - blossom_goal) > 0.002:
+		fruit_amt = move_toward(fruit_amt, fruit_goal, dt * 0.4)
+		blossom_amt = move_toward(blossom_amt, blossom_goal, dt * 0.4)
+		_hang_dirty = true
+	if _hang_dirty:
+		_layout_hang()
+	_trunk_dirty = false
 	# Gears never stop unless frost stops them.
 	trunk_pulse = maxf(0.0, trunk_pulse - dt * 2.5)
 	for g: Dictionary in trunk_gears:
@@ -435,6 +458,10 @@ func _layout_trunk() -> void:
 	fork = p
 	trunk_bands.set_instance_transform(3, Transform3D(Basis.from_scale(Vector3(r, r * 0.6, r)), p))
 	trunk_bands.set_instance_transform(4, Transform3D(Basis.from_scale(Vector3.ONE * trunk_rad() * 1.15), BASE + Vector3(0, 0.06, 0)))
+	for id in LIMBS:
+		var l: Limb = limbs[id]
+		l.node.position = fork
+		l.bud.position = fork + l.segs[0].dir * lerpf(0.3, 0.75, trunk_shown)
 	var rs := lerpf(0.5, 1.0, trunk_shown)
 	roots.scale = Vector3(lerpf(0.75, 1.0, trunk_shown), rs, lerpf(0.75, 1.0, trunk_shown))
 	var gs := trunk_gear_scale()
@@ -448,59 +475,73 @@ func _layout_trunk() -> void:
 		g.face = _facing(FRONT)
 
 
-func _layout_limb(l: Limb) -> void:
-	var ls := lerpf(0.5, 1.0, trunk_shown)
-	var rs := lerpf(0.42, 1.0, trunk_shown)
+func _layout_limb(l: Limb, full: bool) -> void:
+	var ls := lerpf(0.5, 1.0, l.q_trunk)
+	var rs := lerpf(0.42, 1.0, l.q_trunk)
+	var thick := lerpf(0.55, 1.0, l.q_shown)
+	var leafk := lerpf(0.7, 1.0, l.q_shown)
+	var tiny := Basis.from_scale(Vector3.ONE * 0.0001)
 	for i in l.segs.size():
 		var sg := l.segs[i]
-		sg.s = smoothstep(sg.b0, sg.b1, l.shown)
-		var start: Vector3 = fork - Vector3(0, 0.06, 0) if sg.parent < 0 else l.segs[sg.parent].end
-		var ln := sg.length * sg.s * ls
-		sg.end = start + sg.dir * ln
-		var r := sg.rad * rs * lerpf(0.35, 1.0, sg.s) * lerpf(0.55, 1.0, l.shown)
-		if sg.s < 0.01:
-			l.bark.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), start))
-			l.bands.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), start))
+		var s := smoothstep(sg.b0, sg.b1, l.shown)
+		if not full and s == sg.s and (sg.parent < 0 or l.moved[sg.parent] == 0):
+			l.moved[i] = 0
 			continue
+		l.moved[i] = 1
+		sg.s = s
+		var start: Vector3 = Vector3(0, -0.06, 0) if sg.parent < 0 else l.segs[sg.parent].end
+		var ln := sg.length * s * ls
+		sg.end = start + sg.dir * ln
+		if s < 0.01:
+			l.bark.set_instance_transform(i, Transform3D(tiny, start))
+			l.bands.set_instance_transform(i, Transform3D(tiny, start))
+			continue
+		var r := sg.rad * rs * lerpf(0.35, 1.0, s) * thick
 		var b := _along(sg.dir)
 		l.bark.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(r, ln * 1.04, r)), start))
 		var br := r if sg.rad > 0.05 else r * 0.9
 		l.bands.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(br, br * 0.7, br)), start + sg.dir * ln * 0.04))
-	for i in l.leaf_slots.size():
-		var q: Array = l.leaf_slots[i]
-		var sg := l.segs[q[0]]
+	for i in l.segs.size():
+		var sg := l.segs[i]
+		var kid_moved := not sg.kids.is_empty() and l.moved[sg.kids[0]] == 1
+		if not full and l.moved[i] == 0 and not kid_moved:
+			continue
 		var open := sg.s
 		if sg.depth < 3 and not sg.kids.is_empty():
 			open *= 1.0 - 0.9 * l.segs[sg.kids[0]].s
-		var size: float = maxf(open, 0.0001) * q[3] * lerpf(0.7, 1.0, l.shown)
-		l.leaves.set_instance_transform(i, Transform3D(q[2] * Basis.from_scale(Vector3.ONE * size), sg.end + q[1] * maxf(open, 0.05)))
+		for li: int in l.seg_leaves[i]:
+			var q: Array = l.leaf_slots[li]
+			var size: float = maxf(open, 0.0001) * q[3] * leafk
+			l.leaves.set_instance_transform(li, Transform3D(q[2] * Basis.from_scale(Vector3.ONE * size), sg.end + q[1] * maxf(open, 0.05)))
 	for g: Dictionary in l.gears:
+		if not full and l.moved[g.seg] == 0:
+			continue
 		var sg := l.segs[g.seg]
 		g.size_now = g.r * rs * lerpf(0.5, 1.0, sg.s)
 		g.node.visible = sg.s > 0.04
 		g.face = _facing(g.side)
 		g.node.position = sg.end + g.side * (sg.rad * rs * 0.82 + 0.07)
-	l.bud.position = fork + l.segs[0].dir * lerpf(0.3, 0.75, trunk_shown)
 	l.bud.basis = _along(l.segs[0].dir)
 	if l.shown >= 0.05:
 		l.bud.visible = false
 	l.dirty = false
 
-
 func _layout_hang() -> void:
 	var nf := 0
 	var nb := 0
 	for h: Array in hang:
-		var sg: Seg = h[0].segs[h[1]]
+		var l: Limb = h[0]
+		var sg: Seg = l.segs[h[1]]
+		var at: Vector3 = l.node.transform * sg.end + h[2]
 		var amt := fruit_amt if h[4] == 0 else blossom_amt
 		# Things appear one by one rather than all at once.
 		var s := smoothstep(h[5] * 0.6, h[5] * 0.6 + 0.4, amt) * smoothstep(0.4, 0.9, sg.s) * float(h[3])
 		s = maxf(s, 0.0001)
 		if h[4] == 0:
-			fruit_mm.set_instance_transform(nf, Transform3D(Basis.from_scale(Vector3(s, s, s)), sg.end + h[2]))
+			fruit_mm.set_instance_transform(nf, Transform3D(Basis.from_scale(Vector3(s, s, s)), at))
 			nf += 1
 		else:
 			var b := Basis.from_euler(Vector3(h[5] * 2.0 - 1.2, h[5] * 40.0, 0)) * Basis.from_scale(Vector3(s, s, s))
-			blossom_mm.set_instance_transform(nb, Transform3D(b, sg.end + h[2]))
+			blossom_mm.set_instance_transform(nb, Transform3D(b, at))
 			nb += 1
 	_hang_dirty = false

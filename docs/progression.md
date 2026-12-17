@@ -110,7 +110,7 @@ Grafts belong to one tree and are lost when you plant the next. Your own skill a
 
 A watch's inner mechanism is called its *movement*, and the jewels in it are what let it run smoothly. Your skill tree is drawn as a big open watch movement: each skill is a gear or jewel slot, and setting a Jewel in it makes that part start turning. A filled-in Movement is beautiful to look at in its own right.
 
-Four branches, about 20 skills each, with a big **keystone** skill at the end of each:
+Four paths. Each will have about 20 skills when the full game is done, with a big **keystone** skill at the end of each:
 
 | Branch | Focus | Example skills | Keystone |
 |---|---|---|---|
@@ -120,6 +120,25 @@ Four branches, about 20 skills each, with a big **keystone** skill at the end of
 | **Wardcraft** | The Stillness and the Underworks | Frost spreads slower; roots grow faster below; Still Pools are easier | **Living Warmth:** frozen branches still produce at half speed |
 
 - Skills come in small steps (several ranks of +5%) and bigger single unlocks, so every Jewel feels useful.
+
+#### Built so far (Pre Release Beta 0.0.1.02)
+
+24 skills, six on each path. Each path starts with two wheels on the inner ring. Each of those forks into two wheels on the outer ring once it has **2 Jewels**. An outer wheel gives a bigger step per rank than the wheel it grows from, because it costs more to reach. All the numbers are in `game/data/balance.json` (`skills`, `skill_cost_growth`).
+
+**Cost:** with `n` ranks already set on a path, the next Jewel there costs `round(1.6 ^ (max(0, n - 3) / 2))`, at least 1 (`skill_cost_growth` 1.6, `skill_cost_flat` 4). Along one path that is 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 7, 8, 10 ... The first choices are cheap, so Act I pacing does not change (tests/bot.gd: first Prune at 20.8 min, first Thaw ring at 42.5 min on True Seasons). Going deep on one path costs more than spreading out, so players choose early and fill everything late (about 25 Jewels a path by level 100).
+
+| Path | Inner wheel (ranks, per rank) | Forks into (ranks, per rank) |
+|---|---|---|
+| Tinkering | Steady Hands (5, +10% Torque) | Escapement Tuning (3, +25% Sap), Fine Regulator (3, Refinery uses 10% less Sap) |
+| | Strong Wrist (5, +30% from winding) | Click Spring (3, oiled gears last +50%), Ratchet Wheel (3, +60% from winding) |
+| Gardening | Green Thumb (5, +8% Fruit) | Grafting Knife (3, +20% Blossoms), Harvest Moon (3, autumn +15% longer) |
+| | Sunward (5, Thaw +12% faster) | Cold Frame (3, winter 10% shorter), Pruning Shears (3, Rings cost 6% less) |
+| Timekeeping | Slow Pour (4, Dilations and Tonics +25% longer) | Chronometer (2, a further +40%), Pendulum Swing (3, +15% Gears) |
+| | Longer Spring (4, mainspring holds +25%) | Mainspring Barrel (2, a further +50%), Balance Wheel (3, +12% Torque) |
+| Wardcraft | Warm Gloves (4, frost 15% slower) | Ward Lantern (2, a further 20% slower), Copper Kettle (3, +20% Oil) |
+| | Hearthlight (4, winter slows 8% less) | Stove Bellows (2, a further 15% less), Ember Sap (3, Thaw +20% faster) |
+
+The keystones, Recalibrating and the story-taught skills are still to come.
 - **Keystones** need many Jewels in their branch, giving long-term goals.
 - Jewels are enough for roughly two full branches by the end of the main story, and for all four by about level 100, so players make real choices early and complete everything late.
 - **Recalibrating** is free once per act, and costs a small amount of Orchard Lore after that, so experimenting is encouraged.

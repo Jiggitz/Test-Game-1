@@ -3,7 +3,11 @@ extends Node
 ## Long Tick. See docs/saves.md for where everything is kept.
 
 const SLOTS := 3
-const BUILD := "Pre Release Beta 0.0.1.01"
+## The build name shown everywhere (window title, menus, saves, the Ledger). Only the
+## number changes from build to build, and it lives in one place: project.godot,
+## application/config/version. export_presets.cfg carries the same number for Windows.
+const CHANNEL := "Pre Release Beta"
+static var BUILD: String = "%s %s" % [CHANNEL, ProjectSettings.get_setting("application/config/version", "0")]
 const DEMO := true                         ## every music track is open in the demo
 const OLD_FOLDER := "ClockworkOrchard"     ## where versions before the main menu saved
 
@@ -224,7 +228,7 @@ func _bring_old_save() -> void:
 
 
 func _checking() -> bool:
-	return args.has("test") or args.has("shot")
+	return args.has("test") or args.has("shot") or args.has("perf") or args.has("loudness")
 
 
 ## Clears the throwaway folder that checks and screenshots save in.

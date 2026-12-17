@@ -10,12 +10,16 @@ const SCALES := {
 
 const BUSES: Array[String] = ["Music", "Effects", "Ambience", "Interface"]
 const FADE := 2.0
+## Effects are made loud and then brought down here, so that a pile of them at once
+## (a bell, a Ring, a run of notes) still sits under the music with room to spare,
+## even with every slider on full. tests/loudness.gd checks that it does.
+const EFFECT_GAIN := 0.4
 ## One track per act, and the first music the game had. Files are in audio/music.
 const TRACKS: Array[Dictionary] = [
-	{"id": "winding_up", "name": "Winding Up", "act": 1, "file": "res://audio/music/act1-winding-up.ogg", "mood": "A curious music-box waltz"},
-	{"id": "the_thaw", "name": "The Thaw", "act": 2, "file": "res://audio/music/act2-the-thaw.ogg", "mood": "Bright, flowing and hopeful"},
-	{"id": "deep_roots", "name": "Deep Roots", "act": 3, "file": "res://audio/music/act3-deep-roots.ogg", "mood": "Wistful, with a cello"},
-	{"id": "beneath", "name": "Beneath", "act": 4, "file": "res://audio/music/act4-beneath.ogg", "mood": "The underworks: steam and clockwork"},
+	{"id": "winding_up", "name": "Winding Up", "act": 1, "file": "res://audio/music/act1-winding-up.ogg", "mood": "A lilting music-box waltz"},
+	{"id": "the_thaw", "name": "The Thaw", "act": 2, "file": "res://audio/music/act2-the-thaw.ogg", "mood": "Bright and bouncy"},
+	{"id": "deep_roots", "name": "Deep Roots", "act": 3, "file": "res://audio/music/act3-deep-roots.ogg", "mood": "A wistful waltz"},
+	{"id": "beneath", "name": "Beneath", "act": 4, "file": "res://audio/music/act4-beneath.ogg", "mood": "Low and mysterious"},
 	{"id": "heartwood", "name": "Heartwood", "act": 5, "file": "res://audio/music/act5-heartwood.ogg", "mood": "Tender, with falling snow"},
 	{"id": "original", "name": "Original Theme", "act": 1, "file": "", "mood": "The first music box, made note by note"},
 ]
@@ -31,6 +35,10 @@ var _orig_goal := 0.0
 
 var _pool: Array[AudioStreamPlayer] = []
 var _i := 0
+## The Original Theme has its own four voices: a fifth note takes the oldest one's
+## place, so the notes can never pile up past the headroom.
+var _voices: Array[AudioStreamPlayer] = []
+var _v := 0
 var _clips: Dictionary = {}
 var _next := 2.0
 var _step := 0
@@ -48,13 +56,20 @@ func _ready() -> void:
 		m.volume_db = -80.0
 		add_child(m)
 		_music.append(m)
-	for k in 14:
+	for k in 10:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_pool.append(p)
+	for k in 4:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Music"
+		add_child(p)
+		_voices.append(p)
 	_clips.tick = _make(0.05, func(t: float) -> float: return sin(t * TAU * 2300.0) * exp(-t * 130.0) * 0.5 + randf_range(-1, 1) * exp(-t * 400.0) * 0.4)
 	_clips.wind = _make(0.16, func(t: float) -> float: return (sin(t * TAU * 900.0) + randf_range(-0.6, 0.6)) * exp(-fmod(t, 0.04) * 120.0) * exp(-t * 12.0) * 0.5)
-	_clips.note = _make(1.8, func(t: float) -> float: return (sin(t * TAU * 523.25) + 0.45 * sin(t * TAU * 523.25 * 3.01) * exp(-t * 7.0) + 0.2 * sin(t * TAU * 523.25 * 5.4) * exp(-t * 14.0)) * exp(-t * 3.2) * 0.4)
+	# The music-box note is made at the full 44.1 kHz so it stays clean when it is
+	# pitched up, and it peaks near 0.6, well clear of the top.
+	_clips.note = _make(1.8, func(t: float) -> float: return (sin(t * TAU * 523.25) + 0.45 * sin(t * TAU * 523.25 * 3.01) * exp(-t * 7.0) + 0.2 * sin(t * TAU * 523.25 * 5.4) * exp(-t * 14.0)) * exp(-t * 3.2) * minf(1.0, t * 2000.0) * 0.4, 44100)
 	_clips.thud = _make(0.3, func(t: float) -> float: return sin(t * TAU * (150.0 - t * 200.0)) * exp(-t * 16.0) * 0.8)
 	_clips.brush = _make(0.4, func(t: float) -> float: return randf_range(-1, 1) * sin(t / 0.4 * PI) * 0.22)
 	_clips.bell = _make(2.4, func(t: float) -> float:
@@ -99,8 +114,7 @@ func _wind() -> void:
 	p.play()
 
 
-func _make(sec: float, f: Callable) -> AudioStreamWAV:
-	var rate := 22050
+func _make(sec: float, f: Callable, rate := 22050) -> AudioStreamWAV:
 	var n := int(sec * rate)
 	var data := PackedByteArray()
 	data.resize(n * 2)
@@ -166,14 +180,22 @@ func play(clip: String, gain := 1.0, pitch := 1.0, bus := "Effects") -> void:
 	var p := _pool[_i]
 	_i = (_i + 1) % _pool.size()
 	p.stream = _clips[clip]
-	p.volume_db = linear_to_db(gain)
+	p.volume_db = linear_to_db(gain * (1.0 if bus == "Music" else EFFECT_GAIN))
 	p.bus = bus
 	p.pitch_scale = pitch
 	p.play()
 
 
 func note(semi: int, gain := 0.5, bus := "Effects") -> void:
-	play("note", gain, pow(2.0, semi / 12.0), bus)
+	if bus != "Music":
+		play("note", gain, pow(2.0, semi / 12.0), bus)
+		return
+	var p := _voices[_v]
+	_v = (_v + 1) % _voices.size()
+	p.stream = _clips.note
+	p.volume_db = linear_to_db(gain)
+	p.pitch_scale = pow(2.0, semi / 12.0)
+	p.play()
 
 
 func tune(semis: Array, gap := 0.13, gain := 0.5) -> void:
@@ -193,9 +215,11 @@ func _process(dt: float) -> void:
 	var sc: Array = SCALES[season]
 	_last = clampi(_last + [-2, -1, -1, 1, 1, 2].pick_random(), 0, sc.size() - 1)
 	var slow := 1.5 if season == "winter" else 1.0
+	# Four voices at most, each note peaking under 0.66 x 0.26, so even all four
+	# together stay under -3 dBFS.
 	if _step % 8 == 0:
-		note(sc[[0, 3, 2, 3][(_step / 8) % 4]] - 12, 0.16 * _orig, "Music")
+		note(sc[[0, 3, 2, 3][(_step / 8) % 4]] - 12, 0.26 * _orig, "Music")
 	if randf() < 0.72:
-		note(sc[_last], randf_range(0.07, 0.15) * _orig, "Music")
+		note(sc[_last], randf_range(0.12, 0.26) * _orig, "Music")
 	_step += 1
 	_next = 0.48 * slow * (1.0 if randf() < 0.85 else 2.0)

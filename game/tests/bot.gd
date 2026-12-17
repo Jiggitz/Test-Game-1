@@ -5,6 +5,9 @@ extends SceneTree
 const SimScript := preload("res://scripts/sim.gd")
 
 
+## The skills a keen player takes first: Torque, winding, then the Thaw.
+const SKILL_PLAN: Array[String] = ["torque", "tend", "ratchet", "escapement", "warmth", "balance_wheel", "ember_sap", "pendulum"]
+
 func _init() -> void:
 	for seed_n in 2:
 		_run(seed_n + 1)
@@ -77,8 +80,14 @@ func _spend(sim) -> void:
 	for tier in sim.s.boxes:
 		while int(sim.s.boxes[tier]) > 0:
 			sim.wind_box(tier)
-	for k in sim.bal.skills:
-		sim.set_jewel(k.id)
+	# A keen player saves Jewels for the skills that make things, in this order, and
+	# only then spreads out. Skills that are full or not open yet are passed over.
+	for id: String in SKILL_PLAN + sim.bal.skills.map(func(k: Dictionary) -> String: return k.id):
+		var k: Dictionary = sim.skill(id)
+		if int(sim.s.skills.get(id, 0)) >= int(k.ranks) or not sim.skill_open(id):
+			continue
+		if not sim.set_jewel(id):
+			break
 	if sim.s.oilings == 0:
 		sim.oil_gears()
 	for b in sim.bal.branch_order:
