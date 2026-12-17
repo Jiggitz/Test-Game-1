@@ -29,7 +29,7 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 
 ## Expression checklist (ready to paste)
 
-The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 24 images.
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 29 images.
 
 ### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
 
