@@ -66,6 +66,12 @@ func _draw() -> void:
 			draw_polyline(p, tint, w, true)
 			draw_arc(Vector2(s * 0.5, s * 0.4), s * 0.2, PI, TAU, 14, tint, w, true)
 			draw_circle(Vector2(s * 0.5, s * 0.6), s * 0.06, tint)
+		"town":
+			# A little house with a pointed roof and a coin.
+			draw_polyline(PackedVector2Array([Vector2(s * 0.14, s * 0.48), Vector2(s * 0.5, s * 0.14), Vector2(s * 0.86, s * 0.48)]), tint, w, true)
+			draw_rect(Rect2(s * 0.22, s * 0.46, s * 0.56, s * 0.4), tint, false, w)
+			draw_rect(Rect2(s * 0.43, s * 0.62, s * 0.14, s * 0.24), tint)
+			draw_circle(Vector2(s * 0.78, s * 0.78), s * 0.13, Color(0.93, 0.62, 0.38))
 		"board":
 			# A notice board on two legs, with two pinned papers.
 			draw_rect(Rect2(s * 0.12, s * 0.14, s * 0.76, s * 0.56), tint, false, w)

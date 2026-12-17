@@ -602,6 +602,14 @@ func lesson_gift(id: String) -> void:
 			if not h.orders.is_empty():
 				var o: Dictionary = h.orders[0]
 				o.start = float(o.start) - float(o.target) * 0.5
+		"skies":
+			sim.town.add_fruit(["rain"])
+		"tools":
+			sim.skies.k.swaps = int(sim.skies.k.swaps) + 1
+		"town":
+			sim.town.add_pennies(25)
+		"cart":
+			sim.give_item("wax_seal")
 		"gilded", "squeak", "mites", "surge":
 			if not h.event_gift:
 				h.event_gift = true

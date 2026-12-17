@@ -4,6 +4,7 @@ extends Node3D
 var world: World
 var hud: Hud                    ## null behind the main menu
 var hands_view: HandsView       ## active play's props and dials; null with hud
+var skies_view: SkiesView       ## the sky, petals, Golden Hour, Pocket Tools bar
 var menu: Menu
 var sim: Sim
 var _down := Vector2.ZERO
@@ -24,7 +25,7 @@ func _ready() -> void:
 	menu = Menu.new()
 	add_child(menu)
 	menu.chosen.connect(_on_chosen)
-	for k: String in ["perf", "loudness"]:
+	for k: String in ["perf", "loudness", "screens"]:
 		if Game.args.has(k) and ResourceLoader.exists("res://tests/%s.gd" % k):
 			Game.start({})
 			_stage()
@@ -55,6 +56,9 @@ func _to_menu() -> void:
 	if hands_view:
 		hands_view.queue_free()
 		hands_view = null
+	if skies_view:
+		skies_view.queue_free()
+		skies_view = null
 	Game.showcase()
 	sim = Game.sim
 	world.drifting = true
@@ -69,6 +73,8 @@ func _enter() -> void:
 		hud.queue_free()
 	if hands_view:
 		hands_view.queue_free()
+	if skies_view:
+		skies_view.queue_free()
 	sim = Game.sim
 	world.drifting = false
 	_set_the_stage()
@@ -79,6 +85,9 @@ func _enter() -> void:
 	hands_view = HandsView.new()
 	add_child(hands_view)
 	hands_view.setup(sim, world, hud)
+	skies_view = SkiesView.new()
+	add_child(skies_view)
+	skies_view.setup(sim, world, hud)
 	_hands_options()
 	sim.event.connect(_on_event)
 	if Game.rescued:
@@ -164,6 +173,7 @@ func _process(dt: float) -> void:
 		return
 	hud.advance(dt)
 	hands_view.advance(dt)
+	skies_view.advance(dt)
 	if not _busy():
 		_steer(dt)
 	elif hands_view.winding:
@@ -254,6 +264,9 @@ func _pick(mouse: Vector2) -> String:
 	var h := hands_view.pick(mouse) if hands_view else ""
 	if h != "":
 		return "h:" + h
+	var k := skies_view.pick(mouse) if skies_view else ""
+	if k != "":
+		return "s:" + k
 	for i in world.falling.size():
 		if _hits(world.falling[i].node.global_position, 0.2, mouse, 18.0) < INF:
 			return "fruit:%d" % i
@@ -283,6 +296,8 @@ func _click(mouse: Vector2) -> void:
 		sim.hands.not_pim()
 	if hit.begins_with("h:"):
 		hands_view.click(hit.trim_prefix("h:"))
+	elif hit.begins_with("s:"):
+		skies_view.click(hit.trim_prefix("s:"))
 	elif hit.begins_with("fruit:"):
 		world.catch_at(int(hit.trim_prefix("fruit:")))
 	elif hit == "trunk":

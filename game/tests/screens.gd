@@ -1,0 +1,76 @@
+extends Node
+## Screenshots of the active-play features, for checking the look.
+## Run (needs a real renderer): godot --path game --rendering-driver opengl3 -- --screens=out_dir
+
+var main: Node
+
+
+func _shot(dir: String, n: String) -> void:
+	await get_tree().create_timer(0.4).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, n])
+	print("shot ", n)
+
+
+func _ready() -> void:
+	main = get_parent()
+	get_window().mode = Window.MODE_WINDOWED
+	get_window().size = Vector2i(1600, 900)
+	var dir: String = Game.args.get("screens", "user://screens")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var sim: Sim = Game.sim
+	var hud: Hud = main.hud
+	sim.s.lessons_mode = "skip"
+	for l: Dictionary in Game.text.lessons:
+		if not l.id in sim.s.lessons:
+			sim.s.lessons.append(l.id)
+	sim.s.thaw = 1
+	sim.s.prunes = 1
+	sim.s.favors = ["marrow_oil"]
+	sim.s.fittings = ["trunk_1"] if sim.s.fittings.is_empty() else sim.s.fittings
+	for y: String in Sim.YIELDS:
+		sim.gain(y, 50000.0)
+	sim.town.add_pennies(64)
+	await get_tree().create_timer(2.0).timeout
+	# Rain over the glasshouse, with the sky's label.
+	sim.skies.start_sky("rain", 300.0)
+	await get_tree().create_timer(2.5).timeout
+	await _shot(dir, "1-rain")
+	# Wind, with petals blowing past.
+	sim.skies.start_sky("wind", 300.0)
+	for i in 4:
+		sim.skies.petals.append({"left": 2.0 + i * 1.2, "seed": 0.15 + i * 0.22})
+	await _shot(dir, "2-wind-petals")
+	sim.skies.start_sky("clear", 0.0)
+	sim.skies.petals.clear()
+	# Golden Hour: autumn, a Tonic and the Tuning Fork.
+	sim.s.season = 2
+	sim.event.emit("season", {"season": "autumn"})
+	sim.s.boosts.append({"name": "Sap Tonic", "stat": "sap", "mul": 2.0, "left": 300.0})
+	sim.s.boosts.append({"name": "Tuning Fork", "stat": "gears", "mul": 2.0, "left": 300.0})
+	await get_tree().create_timer(3.0).timeout
+	await _shot(dir, "3-golden-hour")
+	sim.s.boosts.clear()
+	# Marked Fruit and the Pocket Tools in Pim's Satchel.
+	sim.town.add_fruit(["rain"])
+	sim.town.add_fruit(["rain", "gilded"])
+	sim.town.add_fruit(["frost"])
+	sim.give_item("wax_seal")
+	hud.toggle_panel("satchel")
+	await _shot(dir, "4-satchel-marked-fruit")
+	# Hollowmere: market, Honey Cart, Errands, Trial, Fair.
+	for i in 6:
+		sim.town.t.prices.append(snappedf(randf_range(0.6, 1.6), 0.01))
+	hud.toggle_panel("town")
+	await _shot(dir, "5-hollowmere")
+	hud.panel_body.get_parent().scroll_vertical = 2000
+	await _shot(dir, "6-hollowmere-lower")
+	hud.toggle_panel("board")
+	await _shot(dir, "7-commission-board")
+	hud.toggle_panel("")
+	# Winding: the dial mid-hold.
+	main.hands_view.begin_wind()
+	await get_tree().create_timer(0.55).timeout
+	await _shot(dir, "8-winding-dial")
+	main.hands_view.cancel_wind()
+	get_tree().quit()

@@ -556,6 +556,38 @@ func check_hands(sim: Sim, world: World, view: HandsView) -> void:
 	await click(world.cam.unproject_position(view._gilded.global_position))
 	check("a Gilded Gear can be caught", hd.gilded < 0.0 and int(hd.h.gilded) >= 1)
 	await shot("5-hands")
+	# Skies and Stalls (0.0.1.05).
+	var hud: Hud = main.hud
+	sim.s.thaw = maxi(int(sim.s.thaw), 1)
+	sim.skies.start_sky("wind", 900.0)
+	await wait(0.3)
+	var g := 0
+	while (hud.lesson.visible or hud.veil.visible or not hud._queue.is_empty()) and g < 200:
+		g += 1
+		await step()
+		await wait(0.1)
+	check("Pim's Skies lesson plays and gives a Rain-kissed Fruit (%d steps)" % g, "skies" in sim.s.lessons and not sim.town.t.fruit.is_empty())
+	sim.skies.petals.clear()
+	sim.skies.petals.append({"left": 3.0, "seed": 0.3})
+	await wait(0.2)
+	var bl: float = sim.s.total.blossoms
+	# Straight to the scene's own click, since a lesson box may sit over the petal's path.
+	main._click(world.cam.unproject_position(main.skies_view._petals[0].global_position))
+	check("a petal on the wind can be caught", sim.s.total.blossoms > bl and sim.skies.petals.size() <= 1 and not sim.skies.petals.any(func(p: Dictionary) -> bool: return float(p.seed) == 0.3))
+	sim.skies.start_sky("rain", 60.0)
+	await wait(0.2)
+	await shot("5-rain")
+	sim.catch_fruit(false)
+	check("Fruit caught in the rain is Rain-kissed", sim.town.t.fruit.size() >= 2 and "rain" in sim.town.t.fruit[-1].marks)
+	sim.gain("fruit", sim.town.crate() * 3.0)
+	hud.toggle_panel("town")
+	await wait(0.5)
+	var pen := int(sim.town.t.pennies)
+	await press(find("Sell a crate", hud.panel))
+	check("Hollowmere sells a crate of Fruit for Pennies", int(sim.town.t.pennies) > pen)
+	await shot("5-town")
+	hud.toggle_panel("")
+	sim.skies.start_sky("clear", 0.0)
 
 func _ready() -> void:
 	main = get_parent()

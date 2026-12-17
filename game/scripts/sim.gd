@@ -792,6 +792,7 @@ func stat_of(k: String) -> float:
 		"gold_star": return 1.0 if "gold_star" in s.trinkets else 0.0
 		"favors": return s.favors.size()
 		"prune_ready": return 1.0 if can_prune() else 0.0
+		"skies_seen": return s.skies.seen.size() if s.has("skies") else 0.0
 	return float(s.get(k, 0.0))
 
 

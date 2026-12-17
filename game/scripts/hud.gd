@@ -24,11 +24,13 @@ var boosts_box: VBoxContainer
 var res: Dictionary = {}
 var medals: Dictionary = {}
 var medal_strip: HBoxContainer
+var ribbon: Control             ## the Yield ribbon at the bottom
 var card: PanelContainer
 var card_w: Dictionary = {}     ## the branch card's buttons, for Pim's guiding ring
 var targets: Dictionary = {}    ## buttons in the open panel that a lesson can point at
 var guide: GuideLayer
 var hands_view: HandsView        ## set by HandsView, for the guiding ring
+var skies_view: SkiesView        ## set by SkiesView
 var lesson_hint: Label
 var _steps: Array = []          ## what this line of the lesson asks the player to do
 var _step: Dictionary = {}
@@ -128,7 +130,13 @@ func _pin(c: Control, preset: Control.LayoutPreset, off: Vector2) -> void:
 
 ## The medallions move up a row when the window is too narrow to sit beside the ribbon.
 func _fit_docks() -> void:
-	var tight := root.size.x < 1400.0
+	# Too narrow when the medallions would reach the centred ribbon.
+	var medals_w := 0.0
+	for id: String in medals:
+		if medals[id].b.visible:
+			medals_w += 68.0
+	var ribbon_w := ribbon.size.x if ribbon else 760.0
+	var tight := root.size.x * 0.5 + ribbon_w * 0.5 + medals_w + 36.0 > root.size.x
 	if medal_strip and tight != (medal_strip.offset_bottom < -30.0):
 		medal_strip.offset_top = -104.0 if tight else -18.0
 		medal_strip.offset_bottom = -104.0 if tight else -18.0
@@ -223,13 +231,14 @@ func _build_ribbon() -> void:
 		v.add_child(r)
 		h.add_child(cell)
 		res[y] = {"cell": cell, "n": n, "r": r}
+	ribbon = p
 	_dock(p, BoxContainer.ALIGNMENT_CENTER)
 
 
 func _build_medals() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
+	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["town", "Hollowmere"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
 		var id: String = m[0]
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
@@ -455,6 +464,7 @@ func _fill_panel() -> void:
 	match panel_open:
 		"workbench": _panel_workbench()
 		"board": Board.fill(self)
+		"town": TownPanel.fill(self)
 		"movement": _panel_movement()
 		"satchel": _panel_satchel()
 		"archive": _panel_archive()
@@ -552,7 +562,10 @@ func _panel_satchel() -> void:
 		if n > 0:
 			any = true
 			var d: Dictionary = sim.bal.items[id]
-			_row("%s x%d" % [d.name, n], d.text, button("Use", func() -> void: sim.use_item(id)))
+			_row("%s x%d" % [d.name, n], d.text, null if id in ["wax_seal", "graft_cutting"] else button("Use", func() -> void: sim.use_item(id)))
+	any = any or not sim.town.t.fruit.is_empty() or sim.skies.tools_open()
+	TownPanel.fruit_section(self)
+	TownPanel.tools_section(self)
 	if not any:
 		panel_body.add_child(para("Empty for now. Chimes, Favors and golden Fruit bring Music Boxes.", 420))
 	panel_body.add_child(label("Pim's Lessons, %d of %d learned" % [sim.s.learned.size(), sim.bal.lesson_rewards.size()], 18, TEAL, true))
@@ -1462,6 +1475,7 @@ func refresh() -> void:
 			ready_n += 1
 	_medal("workbench", sim.s.total.blossoms > 0.0, ready_n)
 	_medal("board", sim.hands.board_open(), Board.ready_count(sim))
+	_medal("town", sim.town.market_open(), 0)
 	_medal("movement", int(sim.s.level) > 1, int(sim.s.jewels))
 	var boxes := 0
 	for t: String in sim.s.boxes:
@@ -1653,4 +1667,6 @@ func _resolve(at: String) -> Dictionary:
 			return _ctl(res.gears.cell.get_parent().get_parent())
 		"hand":
 			return hands_view.guide_target(p[1]) if hands_view else {"gone": true}
+		"tools":
+			return _ctl(skies_view._bar) if skies_view and skies_view._bar.visible else {"gone": true}
 	return {}

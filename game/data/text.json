@@ -126,36 +126,51 @@
       { "mood": "neutral", "text": "Brass bees. I built the first one when I couldn't face losing another hive." },
       { "mood": "neutral", "text": "I told them about you. Said {they} {has|have} steady hands, and {theyre} good to {their} tree." },
       { "mood": "happy", "text": "The Schematic's on your Workbench. Be gentle with them. They're soft on Blossoms." }] },
-    { "id": "strike",    "who": "pim", "teach": true, "stat": "tends", "target": 15, "lines": [
+    { "id": "strike",    "title": "Clean Strikes", "who": "pim", "teach": true, "stat": "tends", "target": 15, "lines": [
       { "mood": "happy", "text": "You've got the knack, {name}. Now try holding the mainspring down instead of tapping it." },
       { "mood": "neutral", "text": "A little dial fills while you hold. Let go in the gold, near the top, and the whole tree rings. That's a Clean Strike." },
       { "mood": "determined", "text": "Strike clean again and again and the run builds. Hold too long and it jams for a moment. Let go on the music's beat for a touch more.",
         "do": [{ "at": "limb:trunk", "stat": "hands:strikes", "more": 1, "hint": "Hold the Trunk's gear down, and let go in the gold" }] }] },
-    { "id": "drop",      "who": "pim", "teach": true, "stat": "rings:sap_tap", "target": 1, "lines": [
+    { "id": "drop",      "title": "The Sap drop", "who": "pim", "teach": true, "stat": "rings:sap_tap", "target": 1, "lines": [
       { "mood": "happy", "text": "See the drop swelling under the Sap Tap? When it glows, click it. A full drop is a good splash of Sap.",
         "do": [{ "at": "hand:drop", "stat": "hands:drops", "more": 1, "hint": "Click the drop when it glows" }] }] },
-    { "id": "valve",     "who": "pim", "teach": true, "stat": "rings:refinery", "target": 1, "lines": [
+    { "id": "valve",     "title": "The Refinery's gauge", "who": "pim", "teach": true, "stat": "rings:refinery", "target": 1, "lines": [
       { "mood": "neutral", "text": "The Refinery has a pressure gauge. When the needle drifts out of the green, click it back and the Oil runs faster for a while.",
         "do": [{ "at": "hand:valve", "stat": "hands:valves", "more": 1, "hint": "Click the Refinery's gauge" }] }] },
-    { "id": "blossom",   "who": "pim", "teach": true, "stat": "rings:bloom", "target": 1, "lines": [
+    { "id": "blossom",   "title": "Picking Blossoms", "who": "pim", "teach": true, "stat": "rings:bloom", "target": 1, "lines": [
       { "mood": "happy", "text": "Blossoms open on the Bloom branch now and then. Pick the pink ones before the next ones crowd in.",
         "do": [{ "at": "hand:bloom", "stat": "hands:picks", "more": 1, "hint": "Click a pink blossom when one opens" }] }] },
-    { "id": "board",     "who": "pim", "teach": true, "stat": "fittings", "target": 1, "lines": [
+    { "id": "board",     "title": "The Commission Board", "who": "pim", "teach": true, "stat": "fittings", "target": 1, "lines": [
       { "mood": "happy", "text": "Folk down in the valley have heard the tree ticking. They've started pinning requests to the Commission Board." },
       { "mood": "neutral", "text": "Finish one and hand it in for a Music Box. I half did the first for you. Don't tell anyone.",
         "do": [{ "at": "medal:board", "until": "panel:board", "hint": "Open the Commission Board" }] }] },
-    { "id": "gilded",    "who": "pim", "teach": true, "stat": "hands:gilded_seen", "target": 1, "lines": [
+    { "id": "gilded",    "title": "Gilded Gears", "who": "pim", "teach": true, "stat": "hands:gilded_seen", "target": 1, "lines": [
       { "mood": "happy", "text": "A Gilded Gear! The tree shakes one loose when it's running sweetly. Catch it before it hits the grass.", "look": "hand:gilded" }] },
-    { "id": "squeak",    "who": "pim", "teach": true, "stat": "hands:squeaks_seen", "target": 1, "lines": [
+    { "id": "squeak",    "title": "Squeaky joints", "who": "pim", "teach": true, "stat": "hands:squeaks_seen", "target": 1, "lines": [
       { "mood": "worried", "text": "Hear that squeak? A joint between two branches is running dry. Click it to oil it, and both branches pick up.", "look": "hand:joint" }] },
-    { "id": "mites",     "who": "pim", "teach": true, "stat": "hands:mites_seen", "target": 1, "lines": [
+    { "id": "mites",     "title": "Rust Mites", "who": "pim", "teach": true, "stat": "hands:mites_seen", "target": 1, "lines": [
       { "mood": "worried", "text": "Rust Mites! They chew on a branch and slow it right down. Flick them off. They never came before the pruning...",
         "do": [{ "at": "hand:mite", "stat": "hands:mites", "more": 1, "hint": "Click a Rust Mite to flick it off" }] },
       { "mood": "determined", "text": "Somebody let them in. Mites don't climb this high on their own." }] },
-    { "id": "surge",     "who": "pim", "teach": true, "stat": "hands:surges_seen", "target": 1, "lines": [
+    { "id": "surge",     "title": "The Stillness surges", "who": "pim", "teach": true, "stat": "hands:surges_seen", "target": 1, "lines": [
       { "mood": "worried", "text": "The cold is gathering on one branch. It wants back what the Thaw took." },
       { "mood": "determined", "text": "Click that branch before it lands and you'll drive it off. There's always something left behind when it goes.",
-        "do": [{ "at": "hand:surge", "stat": "hands:surges", "more": 1, "hint": "Click the branch the cold is gathering on" }] }] }
+        "do": [{ "at": "hand:surge", "stat": "hands:surges", "more": 1, "hint": "Click the branch the cold is gathering on" }] }] },
+    { "id": "skies",     "title": "Skies and Marks", "who": "pim", "teach": true, "stat": "skies_seen", "target": 1, "lines": [
+      { "mood": "happy", "text": "The sky's changing! Weather hasn't come over the glass since the Stillness. Each spell changes one thing for a while." },
+      { "mood": "neutral", "text": "Fruit caught under a special sky gets a Mark, and Marks make it worth far more. Marked Fruit goes in my Satchel. Here's one to start you off." }] },
+    { "id": "tools",     "title": "Pocket Tools", "who": "pim", "teach": true, "stat": "prunes", "target": 1, "lines": [
+      { "mood": "happy", "text": "Ottilie's Pocket Tools! The Tuning Fork and the Bellows were in her coat. They sit down in the corner, ready when you are.",
+        "look": "tools" },
+      { "mood": "neutral", "text": "Each one rests a while after use. You can swap what you carry in my Satchel, but swaps take tokens. Here's a spare." }] },
+    { "id": "town",      "title": "Hollowmere", "who": "pim", "teach": true, "stat": "thaw", "target": 1, "lines": [
+      { "mood": "happy", "text": "The road to Hollowmere is clear! There's a market. Sell crates of Fruit for Pennies, and watch the price. It drifts every season." },
+      { "mood": "neutral", "text": "I can run errands too, even while you're away. And there's a Seasonal Trial each Year, for medals that last.",
+        "do": [{ "at": "medal:town", "until": "panel:town", "hint": "Open Hollowmere" }] }] },
+    { "id": "cart",      "title": "Marrow's Honey Cart", "who": "pim", "teach": true, "stat": "favors", "target": 1, "lines": [
+      { "mood": "happy", "text": "Marrow's opened his Honey Cart for you. It's in Hollowmere: Wax Seals, Tonics, Frost Wards, and the Oil Can if you've the Pennies." }] },
+    { "id": "golden",    "title": "Golden Hour", "who": "pim", "teach": true, "stat": "skies:golden_seen", "target": 1, "lines": [
+      { "mood": "happy", "text": "Golden Hour! Three good things at once: autumn, a Tonic, a Time Dilation, the Tuning Fork, a Gilded boon or a storm. Everything grows faster while three overlap." }] }
   ],
   "arrival": {
     "greet": { "id": "greet", "who": "pim", "lines": [

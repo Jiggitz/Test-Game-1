@@ -220,11 +220,11 @@
     "_note": "Skies, Marks, Golden Hour and Pocket Tools, docs/active-play.md 4, 5 and 7. Seconds unless named.",
     "spell_chance": 0.6, "spell_len": [0.34, 1.0],
     "kinds": [
-      { "id": "rain",   "name": "Rain",   "act": 1, "need_thaw": 1, "fx": { "sap": 1.25 },        "mark": "rain",   "text": "Rain runs down the glass. Sap +25%." },
-      { "id": "wind",   "name": "Wind",   "act": 1, "need_thaw": 1, "fx": {},                     "mark": "",       "text": "Petals blow past the glass. Click them for Blossoms." },
-      { "id": "storm",  "name": "Storm",  "act": 2, "fx": {},                                     "mark": "storm",  "text": "Lightning finds the copper rod. Click a strike for 2x Gears." },
-      { "id": "fog",    "name": "Fog",    "act": 3, "fx": { "frost": 1.3 },                       "mark": "",       "text": "Fog. The Stillness creeps 30% faster." },
-      { "id": "aurora", "name": "Aurora", "act": 3, "fx": { "frost": 0.8 },                       "mark": "moon",   "text": "Night-blue light. Frost is slower." }
+      { "id": "rain",   "name": "Rain",   "act": 1, "need_thaw": 1, "fx": { "sap": 1.25 },        "mark": "rain",   "short": "Sap +25%", "text": "Rain runs down the glass. Sap +25%." },
+      { "id": "wind",   "name": "Wind",   "act": 1, "need_thaw": 1, "fx": {},                     "mark": "",       "short": "Click petals for Blossoms", "text": "Petals blow past the glass. Click them for Blossoms." },
+      { "id": "storm",  "name": "Storm",  "act": 2, "fx": {},                                     "mark": "storm",  "short": "Click the spark: 2x Gears", "text": "Lightning finds the copper rod. Click a strike for 2x Gears." },
+      { "id": "fog",    "name": "Fog",    "act": 3, "fx": { "frost": 1.3 },                       "mark": "",       "short": "The Stillness creeps faster", "text": "Fog. The Stillness creeps 30% faster." },
+      { "id": "aurora", "name": "Aurora", "act": 3, "fx": { "frost": 0.8 },                       "mark": "moon",   "short": "Frost is slower", "text": "Night-blue light. Frost is slower." }
     ],
     "petal_every": 4, "petal_max": 4, "petal_ticks": 1.5, "petal_life": 7,
     "bolt_every": 20, "bolt_life": 3, "bolt_mul": 2, "bolt_seconds": 30,
@@ -248,7 +248,7 @@
   },
   "town": {
     "_note": "Pennies, the market, the Honey Cart, Pim's Errands, Seasonal Trials, the Harvest Fair and the Fruit Almanac. Pennies are kept through every reset.",
-    "crate_min": 100, "crate_bloom_ticks": 120, "crate_pennies": 5, "price_min": 0.6, "price_max": 1.6, "price_step": 0.25,
+    "crate_min": 100, "crate_bloom_ticks": 600, "crate_pennies": 2, "price_min": 0.6, "price_max": 1.6, "price_step": 0.25,
     "marked_pennies": 4, "demand_mul": 1.5, "order_pennies": 8,
     "cart": [
       { "id": "frost_ward",    "price": 40, "kind": "item" },
