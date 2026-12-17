@@ -32,6 +32,10 @@ func _ready() -> void:
 		sim.gain(y, 50000.0)
 	sim.town.add_pennies(64)
 	await get_tree().create_timer(2.0).timeout
+	if Game.args.get("only", "") == "dev":
+		await _dev(dir, sim, hud)
+		get_tree().quit()
+		return
 	if Game.args.get("only", "") == "orchard":
 		await _orchard(dir, sim, hud)
 		get_tree().quit()
@@ -106,3 +110,38 @@ func _orchard(dir: String, sim: Sim, hud: Hud) -> void:
 	await _shot(dir, "4-fork-choice")
 	orc.choose_fork("bloom", "b")
 	await _shot(dir, "5-fork-taken")
+
+
+## Progressive Jewels and the developer menu with the 2026storyonly story check.
+func _dev(dir: String, sim: Sim, hud: Hud) -> void:
+	var lv := 12
+	sim.s.level = lv
+	sim.s.jewels = sim.jewels_for(lv)
+	sim.event.emit("level", {"level": lv, "jewels": sim.jewels_for(lv)})
+	hud.toggle_panel("movement")
+	await _shot(dir, "6-jewels-level-12")
+	hud.toggle_panel("")
+	main._to_menu()
+	await get_tree().create_timer(1.0).timeout
+	var menu: Menu = main.menu
+	menu._open_dev_box()
+	var line: LineEdit = menu.dev_box.find_children("*", "LineEdit", true, false)[0]
+	line.text = "2026storyonly"
+	await _shot(dir, "7-dev-menu")
+	line.text_submitted.emit(line.text)
+	await get_tree().create_timer(0.5).timeout
+	await _shot(dir, "8-story-check-button")
+	for b: Button in menu.root.find_children("*", "Button", true, false):
+		if b.text.begins_with("Story check"):
+			b.pressed.emit()
+			break
+	await get_tree().create_timer(1.5).timeout
+	var s2: Sim = Game.sim
+	s2.sign_ledger("Rowan", "Other", "they", "true_seasons")
+	var sc: StoryCheck = main.find_children("*", "StoryCheck", true, false)[0]
+	for i in 7:
+		main.hud.close_modal()
+		sc.next_beat()
+		await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(1.0).timeout
+	await _shot(dir, "9-story-check")

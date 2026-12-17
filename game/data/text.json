@@ -175,8 +175,8 @@
         { "mood": "happy", "text": "Before we cut, I saved a sprig. Look, it took! In Ottilie's old copper pot.", "look": "sapling" },
         { "mood": "neutral", "text": "It's ready already, see the bud? A Graft Bud swells every fifteen minutes. Pick it.", "do": [ { "at": "bud", "stat": "orchard:buds", "more": 1, "hint": "Pick the Graft Bud" } ] },
         { "mood": "neutral", "text": "Her notes say Aldous taught her to graft. Two cuttings, bound tight, and sometimes they grow into something neither one was." },
-        { "mood": "happy", "text": "I laid out a matching pair on the Bench. Join them.", "do": [ { "at": "medal:orchard", "until": "panel:orchard", "hint": "Open the Graft Sapling" }, { "at": "join", "stat": "orchard:joins", "more": 1, "hint": "Join the two cuttings" } ] },
-        { "mood": "happy", "text": "It took! A hybrid. That one stays through every Prune. One join per Prune, so choose your pairs well." }
+        { "mood": "happy", "text": "I laid out a pair on the Bench. Join them and see if they take.", "do": [ { "at": "medal:orchard", "until": "panel:orchard", "hint": "Open the Graft Sapling" }, { "at": "join", "stat": "orchard:joins", "more": 1, "hint": "Join the two cuttings" } ] },
+        { "mood": "happy", "text": "Whatever takes stays through every Prune: a hybrid trait, or each cutting a little stronger. One join per Prune, so choose your pairs well." }
       ]
     },
     {

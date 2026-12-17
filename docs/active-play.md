@@ -78,10 +78,12 @@ At **Ring 25** each branch forks into one of two forms, chosen on the branch's p
 
 | Branch | Fork A | Fork B |
 |---|---|---|
-| Sap Tap | **Deep Tap**: +60% Sap | **Wellspring**: Sap also adds 20% of its output as Gears |
-| Refinery | **Distillery**: +60% Oil | **Lubricator**: Oil also speeds neighbouring branches by 15% |
-| Bloom | **Hothouse**: +60% Blossoms | **Fruiting Bloom**: +40% Fruit in autumn |
-| Trunk | **Heavy Mainspring**: Clean Strikes +50% | **Escapement**: +25% Gears per tick |
+| Sap Tap | **Deep Tap**: 1.3× Sap | **Wellspring**: a tenth of its Sap also comes as Gears |
+| Refinery | **Distillery**: 1.3× Oil | **Lubricator**: Oil speeds neighbouring branches (Sap Tap and Bloom 1.1×) |
+| Bloom | **Hothouse**: 1.3× Blossoms | **Fruiting Bloom**: 1.25× Fruit in autumn |
+| Trunk | **Heavy Mainspring**: Clean Strike bonus 1.5× | **Escapement**: 1.12× Gears |
+
+Tuned in 0.0.1.06: at the first draft's +60% the second Thaw ring came about 20 minutes early in tests/bot.gd, so the forks are about half as strong.
 
 Branch notes on hover follow the 0.0.1.03 style and name the branch: "The Distillery makes 1.6× as much Oil."
 

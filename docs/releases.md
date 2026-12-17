@@ -2,6 +2,31 @@
 
 The build name has one source: `application/config/version` in game/project.godot, shown as "Pre Release Beta <version>" (Game.CHANNEL). The window title, the main menu, the pause menu, saves and the Ledger all read it. The Windows file version in export_presets.cfg must match it with plain numbers (0.0.1.02 becomes 0.0.1.2); the smoke test checks that.
 
+## Pre Release Beta 0.0.1.06: The Orchard
+
+Windows file version 0.0.1.6. The third active-play beta (docs/active-play.md), with Rob's three additions. It carries 0.0.1.05 Skies and Stalls (below), which was never built on its own.
+
+- **The Graft Sapling:** at the first Prune, Pim's saved cutting takes root in a copper pot beside the Brass Apple. It holds the second tending slot ("Tending slots 2 of 2" on its panel) and keeps it for good. A Graft Bud swells on it every 15 minutes and waits until picked: click the glowing bud (or Pick on the panel) for 1 Graft. Every third bud also brings a cutting. The Sapling fills out with each join.
+- **The Grafting Bench:** on the Sapling's panel (a new medallion). Six kinds of cutting (Copper Bark, Wellroot, Ember Twig, Bloomwood, Pippin Spur, Frostbitten Whip) come with each Prune (2), every third Graft Bud, and Pim's Errands to the old orchard. Each Prune readies one join (two can wait). Pick two cuttings and Join them: twelve pairs make a **hybrid trait** (Brass Sap, Forge Heart, Gilt Petal, Cold Iron, Pitch Pine, Dew Graft, Juice Root, Spiced Pippin, Hearth Bark, Orchard Queen, Snow Blossom, Ice Cider); any other pair, or a hybrid already found, strengthens what each cutting is good for by 2% (up to 1.2x). Nothing is wasted. Everything the Bench makes stays through every Prune. Found hybrids are listed, with grey "Not yet found" rows for the rest.
+- **Branch Forks:** at Ring 25 each branch's card offers two forms: Sap Tap (Deep Tap 1.3x Sap, or Wellspring: a tenth of its Sap also comes as Gears), Refinery (Distillery 1.3x Oil, or Lubricator: Sap Tap and Bloom 1.1x), Bloom (Hothouse 1.3x Blossoms, or Fruiting Bloom 1.25x Fruit in autumn), Trunk (Heavy Mainspring: Clean Strike bonus 1.5x, or Escapement 1.12x Gears). A Prune clears the fork, so you can try the other side. The spec said +60%; at that strength the second Thaw ring came 20 minutes early, so they were tuned down (docs/active-play.md updated).
+- **Progressive Jewels (Rob):** Keeper Levels pay more Jewels as they climb, 2 at level 2 up to 13 at level 30, 203 in all by the end of the story (about four full paths), the same total as before.
+- **Developer menu (Rob):** press F1 three times on the main menu for a code box. Codes last until the game closes; quitting turns every code off. The first code, **2026storyonly**, adds a "Story check (dev)" button: the story plays beat by beat with no prerequisites or gameplay, on its own save (saves/story-check.save), so real saves are never touched.
+- **Lessons:** Pim teaches the Sapling (pick the bud, then join a pair he lays out on the Bench, with Aldous's grafting lesson in his words) and Branch Forks (a Graft as the gift).
+- **Fixes:** the 0.0.1.04 and 0.0.1.05 props (Sap drop, mites, rain, petals, the spark) stayed in the glasshouse after going back to the main menu and stacked up on the next load; they now leave with the orchard. A tall branch card could cover the medallions when they sit in their upper row; it now stays above them. The side panel no longer covers raised medallions.
+- **Pacing (tests/bot.gd, True Seasons):** a keeper who never uses the active actions prunes at about 20 min, reaches the first Thaw ring at about 40 min and the second at 70 to 78 min (85 min before the orchard; the Sapling, Bench and forks are a reward of roughly 10%). A keeper who uses everything thaws at 16 min and reaches the second ring at 48 min. Hybrids: 6 or 7 of 12 found in the first two and a half hours on True Seasons, all 12 on Sunday Garden.
+- **Tests:** the smoke test plants the Sapling, clicks its Graft Bud, joins a pair on the Bench, takes a fork on the Trunk's card, checks a Prune clears forks but keeps hybrids, runs the dev menu (F1 twice does nothing, the third opens it, an unknown code does nothing, Story check opens its own save and plays every beat), and does every new lesson step by clicking in Pim's ring.
+
+## Pre Release Beta 0.0.1.05: Skies and Stalls
+
+Not built on its own; it ships inside 0.0.1.06.
+
+- **Skies:** from the first Thaw ring a season may bring a spell. Rain (Sap 1.25x, rain on the glass, Rain-kissed Fruit) and Wind (petals blow past; click them for Blossoms). Storm, Fog and Aurora wait for later acts. The sky's state shows under the Year dial.
+- **Marks:** Fruit caught under a sky can carry a Mark: Rain-kissed, Frosted (brush frost in winter), and later Storm-charged, Moonlit, Gilded, Prismatic. Marked Fruit sits in Pim's Satchel to sell, seal with a Wax Seal, gift or enter at the Fair. A Fruit Almanac records each one.
+- **Golden Hour:** when three of autumn, a speed boost, a Tonic, the Tuning Fork, a Gilded boon or a storm line up, the light turns gold and everything runs 1.5x.
+- **Pocket Tools:** Ottilie's Tuning Fork and Bellows (Snips and Oilcan later), in a bar at the bottom left after the first Prune. Each rests after use. Swaps cost tokens, refilled each Prune.
+- **Hollowmere:** a new medallion from the first Thaw ring. Pennies (kept through every reset), a market with prices that drift (0.6x to 1.6x) for crates of Blossoms and for marked Fruit, Marrow's Honey Cart (four items a season, a rare one in autumn), Pim's Errands (to the market, along the river, to the old orchard; they run while the game is closed), Seasonal Trials with medals that last, and the Harvest Fair judged after autumn, with ribbons that pay Music Boxes and Marrow's Roots.
+- **Lessons:** Pim introduces the skies, the Pocket Tools, Hollowmere, the Honey Cart and Golden Hour, each with a small gift.
+
 ## Pre Release Beta 0.0.1.04: Hands On
 
 Windows file version 0.0.1.4. The first of the three active-play betas Rob approved (docs/active-play.md), built on 0.0.1.03.

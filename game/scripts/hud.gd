@@ -1704,6 +1704,24 @@ func _resolve(at: String) -> Dictionary:
 			var home: String = {"wind": "satchel", "schematic": "workbench", "dial": "movement", "prune": "shears", "join": "orchard"}[p[0]]
 			if p[0] == "dial" and int(sim.s.jewels) <= 0:
 				return {"gone": true}
+			if p[0] == "join":
+				# Pim lays out a pair for you: his matched pair if it's still there, else any two.
+				var orc := sim.orchard
+				if int(orc.o.tries) <= 0 or orc.cuttings_total() < 2:
+					return {"gone": true}
+				var ch: Array = OrchardPanel.chosen
+				if ch.size() < 2 or not orc.can_join(ch[0], ch[1]):
+					var fp: Array = orc.cfg.first_pair
+					var pair: Array = fp.duplicate() if orc.can_join(fp[0], fp[1]) else []
+					if pair.is_empty():
+						var all: Array = []
+						for id in orc.o.cuttings:
+							for i in int(orc.o.cuttings[id]):
+								all.append(id)
+						pair = [all[0], all[1]]
+					OrchardPanel.chosen = pair
+					if panel_open == "orchard":
+						_fill_panel()
 			if panel_open != home:
 				return _resolve("medal:" + home)
 			if not targets.has(p[0]):

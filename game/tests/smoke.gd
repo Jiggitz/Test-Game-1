@@ -153,9 +153,6 @@ func finish_guiding() -> void:
 	var g := 0
 	while hud.lesson.visible and not hud._step.is_empty() and g < 40:
 		print("      (guided: %s, %s)" % [hud._talk.id, hud._step.at])
-		if str(hud._step.at) == "join" and hud.targets.has("join"):
-			var jb: Button = hud.targets.join
-			print("        join disabled %s text %s chosen %s tries %s cuts %s" % [jb.disabled, jb.text, OrchardPanel.chosen, Game.sim.orchard.o.tries, Game.sim.orchard.o.cuttings])
 		g += 1
 		await do_step()
 	check("Pim's guided steps can all be done by clicking in the ring", g < 40)
@@ -712,7 +709,7 @@ func check_main_menu() -> void:
 	presets.load("res://export_presets.cfg")
 	var win := ".".join(Array(ver.split(".")).map(func(p: String) -> String: return str(int(p))))
 	check("the build name comes from project.godot (%s), and Windows says the same" % ver, Game.BUILD == Game.CHANNEL + " " + ver and str(presets.get_value("preset.0.options", "application/file_version", "")) == win)
-	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.04" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
+	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.06" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
 	check("Pim has feathers to ruffle (%d)" % main.world.pim._fluff.size(), main.world.pim._fluff.size() > 60)
 	var from: Vector3 = main.world.cam.position
 	await wait(0.5)
@@ -1221,6 +1218,18 @@ func _run() -> void:
 				if hud.lesson.visible:
 					await press(hud.lesson_more)
 			check("with no second gift", sim.s.learned.size() == gold)
+			if find("Wind", hud.panel) == null:
+				sim.give_box("tin", false)
+				hud._fill_panel()
+				await wait(0.2)
+			# Let any talk that came up meanwhile (a new lesson) finish first.
+			var gl := 0
+			while hud.lesson.visible and gl < 40:
+				gl += 1
+				await step()
+			if hud.panel_open != "satchel":
+				hud.toggle_panel("satchel")
+				await wait(0.3)
 			await press(find("Wind", hud.panel))
 			await wait(1.4)
 			await shot("4-box")
