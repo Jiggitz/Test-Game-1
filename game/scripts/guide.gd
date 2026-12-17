@@ -17,7 +17,7 @@ var _nudge := 0.0                  ## a shake when a click lands outside the rin
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -86,27 +86,31 @@ func _centre() -> Vector2:
 	return shape.c if shape.has("c") else Rect2(shape.rect).get_center()
 
 
-## Dims the screen round the hole. A round hole is cut as two simple shapes, the
-## halves above and below its centre; a square one as four bands round it.
+## Dims the screen round the hole, without any shape that needs cutting up.
 func _dim(col: Color) -> void:
 	var w := size.x + 4.0
 	var h := size.y + 4.0
 	if shape.has("rect"):
-		var r: Rect2 = Rect2(shape.rect).grow(8.0)
-		draw_rect(Rect2(-2, -2, w, r.position.y + 2.0), col)
-		draw_rect(Rect2(-2, r.end.y, w, h - r.end.y), col)
-		draw_rect(Rect2(-2, r.position.y, r.position.x + 2.0, r.size.y), col)
-		draw_rect(Rect2(r.end.x, r.position.y, w - r.end.x, r.size.y), col)
+		_dim_round_rect(Rect2(shape.rect).grow(5.0), col, w, h)
 		return
+	# A round hole: four bands round its square, then the square's corners down to the circle.
 	var c: Vector2 = shape.c
 	var rad := float(shape.r) + 8.0
-	var top := PackedVector2Array([Vector2(w, c.y), Vector2(w, -2), Vector2(-2, -2), Vector2(-2, c.y)])
-	var bot := PackedVector2Array([Vector2(-2, c.y), Vector2(-2, h), Vector2(w, h), Vector2(w, c.y)])
-	for i in 33:
-		top.append(c + Vector2.from_angle(PI + PI * i / 32.0) * rad)
-		bot.append(c + Vector2.from_angle(PI * i / 32.0) * rad)
-	draw_colored_polygon(top, col)
-	draw_colored_polygon(bot, col)
+	_dim_round_rect(Rect2(c - Vector2.ONE * rad, Vector2.ONE * rad * 2.0), col, w, h)
+	for q in 4:
+		var a0 := PI * 0.5 * q
+		var corner := c + Vector2(signf(cos(a0 + PI / 4.0)), signf(sin(a0 + PI / 4.0))) * rad
+		var pts := PackedVector2Array([corner])
+		for i in 13:
+			pts.append(c + Vector2.from_angle(a0 + PI * 0.5 * i / 12.0) * rad)
+		draw_colored_polygon(pts, col)
+
+
+func _dim_round_rect(r: Rect2, col: Color, w: float, h: float) -> void:
+	draw_rect(Rect2(-2, -2, w, r.position.y + 2.0), col)
+	draw_rect(Rect2(-2, r.end.y, w, h - r.end.y), col)
+	draw_rect(Rect2(-2, r.position.y, r.position.x + 2.0, r.size.y), col)
+	draw_rect(Rect2(r.end.x, r.position.y, w - r.end.x, r.size.y), col)
 
 
 func _draw() -> void:
@@ -118,11 +122,11 @@ func _draw() -> void:
 		_dim(Color(0.03, 0.02, 0.01, 0.5))
 	# The ring: a soft glow, a bright band, and brass teeth turning round it.
 	var shake := Vector2(sin(_t * 60.0) * 6.0 * _nudge, 0.0)
-	var ring := _outline(10.0 + 3.0 * pulse + 6.0 * _nudge)
+	var ring := _outline((10.0 if shape.has("c") else 5.0) + 3.0 * pulse + 6.0 * _nudge)
 	for i in ring.size():
 		ring[i] += shake
 	ring.append(ring[0])
-	draw_polyline(ring, Color(GOLD, 0.18 + 0.12 * pulse), 14.0, true)
+	draw_polyline(ring, Color(GOLD, 0.18 + 0.12 * pulse), 14.0 if shape.has("c") else 8.0, true)
 	draw_polyline(ring, Color(GOLD, 0.95), 4.0, true)
 	draw_polyline(ring, Color(GOLD_HI, 0.55 + 0.4 * pulse), 1.5, true)
 	var n := ring.size() - 1
@@ -131,19 +135,29 @@ func _draw() -> void:
 		var p := ring[j]
 		var out := (p - c).normalized()
 		draw_line(p + out * 3.0, p + out * 9.0, Color(GOLD, 0.9), 3.0, true)
-	# A little arrow bobbing above the ring, pointing in.
+	# A little arrow bobbing beside the ring, pointing in: above a round one, to the
+	# left of a button (so it never sits on the text above or below it).
+	var bob := 6.0 + 5.0 * pulse
+	if shape.has("rect"):
+		var r: Rect2 = shape.rect
+		var tip := Vector2(r.position.x - 14.0 - bob, r.get_center().y)
+		var dirn := 1.0
+		if tip.x < 30.0:
+			tip = Vector2(r.end.x + 14.0 + bob, r.get_center().y)
+			dirn = -1.0
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-20 * dirn, -12), tip + Vector2(-20 * dirn, 12)]), GOLD)
+		return
 	var top := c
 	for p in ring:
 		if p.y < top.y:
 			top = p
-	var tip := top - Vector2(0, 10.0 + 6.0 * pulse)
+	var tip := top - Vector2(0, bob + 4.0)
 	if tip.y < 40.0:
 		var bot := c
 		for p in ring:
 			if p.y > bot.y:
 				bot = p
-		tip = bot + Vector2(0, 10.0 + 6.0 * pulse)
+		tip = bot + Vector2(0, bob + 4.0)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-12, 20), tip + Vector2(12, 20)]), GOLD)
 	else:
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-12, -20), tip + Vector2(12, -20)]), GOLD)
-
