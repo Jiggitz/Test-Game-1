@@ -14,63 +14,101 @@
   },
   "lessons": [
     { "id": "hello",     "who": "pim", "stat": "always", "target": 0, "lines": [
-      "Oh! You came. I'm Pim. Ottilie built me, and you must be her apprentice.",
-      "She left a note: keep it growing. The tree is barely ticking, so let's start there.",
-      "Click the big gear on the trunk. That winds the mainspring and shakes out a few Gears. We call that tending."] },
+      { "mood": "happy", "text": "Oh! You came. I'm Pim. Ottilie built me, and you must be her apprentice." },
+      { "mood": "worried", "text": "She left a note: keep it growing. The tree is barely ticking, so let's start there." },
+      { "mood": "neutral", "text": "Click the big gear on the trunk. That winds the mainspring and shakes out a few Gears. We call that tending." }] },
     { "id": "grow",      "who": "pim", "stat": "total:gears", "target": 10, "lines": [
-      "Lovely. Now spend Gears to grow the Trunk. Each time you grow it, it gains a Ring.",
-      "See the watch up in the corner? It was Ottilie's. Its hand sweeps round to your next Chime, and Chimes bring presents."] },
+      { "mood": "happy", "text": "Lovely. Now spend Gears to grow the Trunk. Each time you grow it, it gains a Ring." },
+      { "mood": "neutral", "text": "See the watch up in the corner? It was Ottilie's. Its hand sweeps round to your next Chime, and Chimes bring presents." }] },
     { "id": "sap",       "who": "pim", "stat": "total:gears", "target": 90, "lines": [
-      "There's a bud on the left of the fork. Click it and you can grow the Sap Tap, your first branch."] },
+      { "mood": "neutral", "text": "There's a bud on the left of the fork. Click it and you can grow the Sap Tap, your first branch." }] },
     { "id": "fitting",   "who": "pim", "stat": "rings:trunk", "target": 5, "lines": [
-      "The Trunk is thick enough to take a Fitting now. Fittings are permanent parts for this tree. Look on the Trunk's card."] },
+      { "mood": "determined", "text": "The Trunk is thick enough to take a Fitting now. Fittings are permanent parts for this tree. Look on the Trunk's card." }] },
     { "id": "refinery",  "who": "pim", "stat": "total:sap", "target": 60, "lines": [
-      "Sap's no use raw. The Refinery cooks it into Oil. Its bud is on the right.",
-      "Every branch feeds the next one, so watch for the slowest link."] },
+      { "mood": "neutral", "text": "Sap's no use raw. The Refinery cooks it into Oil. Its bud is on the right." },
+      { "mood": "determined", "text": "Every branch feeds the next one, so watch for the slowest link." }] },
     { "id": "oil",       "who": "pim", "stat": "total:oil", "target": 20, "lines": [
-      "Oil! Spend a little on the Trunk's card to oil the gears, and everything ticks twice as fast for a minute."] },
+      { "mood": "happy", "text": "Oil! Spend a little on the Trunk's card to oil the gears, and everything ticks twice as fast for a minute." }] },
     { "id": "box",       "who": "pim", "stat": "boxes_got", "target": 1, "lines": [
-      "A Music Box! I've put it in my Satchel, bottom right. Wind the key and see what's inside."] },
+      { "mood": "happy", "text": "A Music Box! I've put it in my Satchel, bottom right. Wind the key and see what's inside." }] },
     { "id": "bloom",     "who": "pim", "stat": "total:oil", "target": 60, "lines": [
-      "One more bud, up at the back. That's the Bloom. It takes Oil and Gears and opens real glass Blossoms."] },
+      { "mood": "determined", "text": "One more bud, up at the back. That's the Bloom. It takes Oil and Gears and opens real glass Blossoms." }] },
     { "id": "workbench", "who": "pim", "stat": "total:blossoms", "target": 15, "lines": [
-      "Blossoms pay for Schematics at the Workbench. Draw one up and I'll have a contraption doing your chores."] },
+      { "mood": "happy", "text": "Blossoms pay for Schematics at the Workbench. Draw one up and I'll have a contraption doing your chores." }] },
     { "id": "season",    "who": "pim", "stat": "seasons_seen", "target": 1, "lines": [
-      "The Year turned! Four seasons, about twelve minutes all told. Each one changes what's worth doing."] },
+      { "mood": "happy", "text": "The Year turned! Four seasons, about twelve minutes all told. Each one changes what's worth doing." }] },
     { "id": "autumn",    "who": "pim", "stat": "total:fruit", "target": 1, "lines": [
-      "In autumn your Blossoms ripen into Fruit. Some of it drops. Click it before it rolls away!",
-      "Spend Blossoms before autumn if you need them. Whatever is left will ripen."] },
+      { "mood": "happy", "text": "In autumn your Blossoms ripen into Fruit. Some of it drops. Click it before it rolls away!" },
+      { "mood": "neutral", "text": "Spend Blossoms before autumn if you need them. Whatever is left will ripen." }] },
     { "id": "winter",    "who": "pim", "stat": "frost_max", "target": 0.25, "lines": [
-      "That grey on the branch is the Stillness. It isn't cold, exactly. It's time that stopped.",
-      "Click a frosted branch's gear to brush it clean. And look at the Fittings: they cost less in winter."] },
+      { "mood": "worried", "text": "That grey on the branch is the Stillness. It isn't cold, exactly. It's time that stopped." },
+      { "mood": "determined", "text": "Click a frosted branch's gear to brush it clean. And look at the Fittings: they cost less in winter." }] },
     { "id": "jewel",     "who": "pim", "stat": "level", "target": 2, "lines": [
-      "You reached Keeper Level 2! That's a Jewel. Set it in the Movement, and that skill is yours for good."] },
+      { "mood": "happy", "text": "You reached Keeper Level 2! That's a Jewel. Set it in the Movement, and that skill is yours for good." }] },
+    { "id": "page_summer", "who": "pim", "stat": "read:summer", "target": 1, "lines": [
+      { "mood": "neutral", "text": "I remember her writing that page. She read it out loud, twice." },
+      { "mood": "sad", "text": "\"I wish someone would ask how.\" What would you have said to her?" }],
+      "replies": [
+        { "flag": "summer_asked", "tone": "kind", "warm": true, "text": "I would have asked.", "answer": [
+          { "mood": "happy", "text": "She'd have liked you. She'd have talked until the lamp went out." }] },
+        { "flag": "summer_doubt", "tone": "honest", "text": "Eleven good years isn't luck.", "answer": [
+          { "mood": "worried", "text": "No. I don't think it was. Let's keep ticking, shall we?" }] },
+        { "flag": "summer_honey", "tone": "teasing", "text": "I'd have asked for the honey.", "answer": [
+          { "mood": "happy", "text": "Ha! So did I. It gums up the beak something awful." }] }] },
     { "id": "hatch",     "who": "pim", "stat": "hatch_clicks", "target": 1, "lines": [
-      "That? That's just a hatch. It's locked. It has always been locked.",
-      "...Anyway! The tree. Let's look at the tree."] },
+      { "mood": "worried", "text": "That? That's just a hatch. It's locked. It has always been locked." },
+      { "mood": "happy", "text": "...Anyway! The tree. Let's look at the tree." }] },
     { "id": "prune",     "who": "pim", "stat": "prune_ready", "target": 1, "lines": [
-      "Deep breath. The tree's as big as it will get this way, so it's time to prune.",
-      "We cut it back to a stump. You lose your Yield and branches, but the Fruit it made becomes Grafts, and Grafts are for good.",
-      "Click the shears when you're ready. It'll grow back faster, I promise."] },
+      { "mood": "determined", "text": "Deep breath. The tree's as big as it will get this way, so it's time to prune." },
+      { "mood": "sad", "text": "We cut it back to a stump. You lose your Yield and branches, but the Fruit it made becomes Grafts, and Grafts are for good." },
+      { "mood": "happy", "text": "Click the shears when you're ready. It'll grow back faster, I promise." }] },
     { "id": "pruned",    "who": "pim", "stat": "prunes", "target": 1, "lines": [
-      "There. Small again, but it remembers. Watch how quickly it comes back.",
-      "And there was a page tucked in the bark! I've put it in the Archive."] },
+      { "mood": "sad", "text": "There. Small again, but it remembers. Watch how quickly it comes back." },
+      { "mood": "happy", "text": "And there was a page tucked in the bark! I've put it in the Archive." }] },
     { "id": "thaw",      "who": "pim", "stat": "thaw", "target": 1, "lines": [
-      "Look outside! The grey is gone from the near fields. That's the first Ring of the Thaw.",
-      "And there's somebody on the path."] },
+      { "mood": "happy", "text": "Look outside! The grey is gone from the near fields. That's the first Ring of the Thaw." },
+      { "mood": "worried", "text": "And there's somebody on the path." }] },
     { "id": "marrow",    "who": "marrow", "stat": "thaw", "target": 1, "lines": [
-      "So it's true. Somebody got the old tree ticking.",
-      "Marrow. I keep bees, or I did. My hives are seized solid and I'm short of Oil.",
-      "Do me a Favor and I'll make it worth your while. It's written up in the Archive."] },
+      { "mood": "neutral", "text": "So it's true. Somebody got the old tree ticking." },
+      { "mood": "annoyed", "text": "Marrow. I keep bees, or I did. My hives are seized solid and I'm short of Oil." },
+      { "mood": "neutral", "text": "You'll be the apprentice, then. Know anything about bees?" }],
+      "replies": [
+        { "flag": "marrow_help", "tone": "kind", "roots": { "marrow": 4 }, "text": "No, but I'd like to help yours.", "answer": [
+          { "mood": "happy", "text": "Ha! That's the best answer I've had in years." }] },
+        { "flag": "marrow_joke", "tone": "teasing", "roots": { "marrow": 3 }, "text": "I know which end to avoid.", "answer": [
+          { "mood": "happy", "text": "Ha! Then you know half the trade already." }] },
+        { "flag": "marrow_busy", "tone": "guarded", "roots": { "marrow": 2 }, "text": "The tree keeps me busy.", "answer": [
+          { "mood": "neutral", "text": "Aye. It kept her busy too." }] }],
+      "after": [
+        { "mood": "neutral", "text": "Do me a Favor and I'll make it worth your while. It's written up in the Archive." }] },
     { "id": "marrow2",   "who": "marrow", "stat": "favors", "target": 1, "lines": [
-      "Hm. Good Oil, that. First hive's humming already.",
-      "Ottilie used to send a jar up every summer. Funny. There were an awful lot of summers."] }
+      { "mood": "happy", "text": "Hm. Good Oil, that. First hive's humming already." },
+      { "if": "marrow_help", "mood": "happy", "text": "You said you'd help, and you did. That's rarer than honey." },
+      { "if": "marrow_joke", "mood": "happy", "text": "And not one sting on you. You do know which end to avoid." },
+      { "if": "marrow_busy", "mood": "neutral", "text": "Busy with the tree, you said. You made the time all the same." },
+      { "mood": "neutral", "text": "I used to send Ottilie a jar every summer. Funny. There were an awful lot of summers." }],
+      "replies": [
+        { "flag": "honey_kept", "tone": "kind", "if": "page:summer", "roots": { "marrow": 4 }, "text": "She wrote about your honey.", "answer": [
+          { "mood": "happy", "text": "Did she, now? Well. I never knew she'd noticed." }] },
+        { "flag": "honey_how", "tone": "honest", "roots": { "marrow": 3 }, "text": "Did you ever ask her how?", "answer": [
+          { "mood": "annoyed", "text": "No. None of us did. We liked the sunshine too well." }] },
+        { "flag": "honey_later", "tone": "guarded", "roots": { "marrow": 2 }, "text": "I should get back to the tree.", "answer": [
+          { "mood": "neutral", "text": "Go on, then. The bees and I will be here." }] }],
+      "after": [
+        { "mood": "neutral", "text": "There's a second hive, if you can spare the Blossoms. I've left another Favor in the Archive." }] },
+    { "id": "marrow3",   "who": "marrow", "stat": "roots:marrow", "target": 10, "lines": [
+      { "mood": "neutral", "text": "Here. I don't show these to just anybody." },
+      { "mood": "neutral", "text": "Brass bees. I built the first one when I couldn't face losing another hive." },
+      { "mood": "happy", "text": "The Schematic's on your Workbench. Be gentle with them. They're soft on Blossoms." }] }
   ],
+  "roots": {
+    "marrow": ["Marrow has a Favor to ask. Look in the Archive.", "Marrow shares a Schematic. Look at the Workbench."]
+  },
   "pages": {
-    "note":   { "title": "The note on the bench", "body": "Keep it growing. Whatever happens, keep it growing. I'll explain when I can.\n\nPim knows where the Oil is.\n\nO.V." },
-    "summer": { "title": "A good year", "body": "Eleventh harvest without a frost. They rang the bells again. Marrow sent honey.\n\nNobody asks how. I wish someone would ask how." },
-    "bark":   { "title": "Tucked in the bark", "body": "It will hurt to cut it back. Do it anyway.\n\nAldous used to say a tree that is never pruned is only a very slow way of falling over." },
-    "hatch":  { "title": "Half a page, scorched", "body": "The ticking below is louder tonight. I have told Pim not to worry, and Pim has told me the same.\n\nIf the valley greens, then it is working, and I was right to go down to the Works." }
+    "note":   { "mood": "determined", "title": "The note on the bench", "body": "Keep it growing. Whatever happens, keep it growing. I'll explain when I can.\n\nPim knows where the Oil is.\n\nO.V." },
+    "summer": { "mood": "worried", "title": "A good year", "body": "Eleventh harvest without a frost. They rang the bells again. Marrow sent honey.\n\nNobody asks how. I wish someone would ask how." },
+    "bark":   { "mood": "sad", "title": "Tucked in the bark", "body": "It will hurt to cut it back. Do it anyway.\n\nAldous used to say a tree that is never pruned is only a very slow way of falling over." },
+    "hatch":  { "mood": "determined", "title": "Half a page, scorched", "body": "The ticking below is louder tonight. I have told Pim not to worry, and Pim has told me the same.\n\nIf the valley greens, then it is working, and I was right to go down to the Works." }
   },
   "people": { "pim": "Pim", "marrow": "Marrow", "ottilie": "Ottilie Vane" },
   "pim_idle": ["Tick, tick, tick. Nice.", "I oiled my own knees today.", "I like it when the leaves do that.", "You're good at this, you know.", "Did you hear something under the floor? No. Me neither."]

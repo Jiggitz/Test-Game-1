@@ -8,6 +8,16 @@ Open this folder in Godot 4.8, or use the portable copy in `../tools/godot` (not
 | Everything the characters say, journal pages | `data/text.json` |
 | Season colours and light | `LOOKS` in `scripts/world.gd` |
 
+## Conversations
+
+Conversations are the `lessons` in `data/text.json`. Each line has a `mood`, which picks the portrait `art/portraits/<who>/<mood>.png`.
+
+- `replies`: two or three answers the player can click. `flag` is the name the save remembers, `roots` is how far it grows someone's Roots, and `answer` holds the lines said back. `tone` and `warm` are notes for later Acts.
+- `after`: lines said whichever reply was picked.
+- `if`: show a line or reply only when that `flag` was picked earlier, or (`"page:summer"`) when that journal page is found.
+
+Roots tiers and what a Favor adds are under `roots` in `data/balance.json`. Make sure the most guarded replies still reach Budding, because it opens the Favor that a Chime asks for. `tests/smoke.gd` checks this.
+
 ## Code
 
 - `scripts/sim.gd`: all the rules, no rendering. The game, the Long Tick and the pacing test share it.

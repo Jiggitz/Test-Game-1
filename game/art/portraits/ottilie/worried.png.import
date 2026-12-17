@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://digsdg8jvj83m"
-path="res://.godot/imported/ottilie.png-24cf34a48d38fe48af63c2f517704d1e.ctex"
+uid="uid://b46d3ij3rqw81"
+path="res://.godot/imported/worried.png-c4fa167aa18a3d426a45e33967aa8658.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ottilie.png"
-dest_files=["res://.godot/imported/ottilie.png-24cf34a48d38fe48af63c2f517704d1e.ctex"]
+source_file="res://art/portraits/ottilie/worried.png"
+dest_files=["res://.godot/imported/worried.png-c4fa167aa18a3d426a45e33967aa8658.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

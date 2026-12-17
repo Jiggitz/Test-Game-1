@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://peige73q8nm1"
-path="res://.godot/imported/marrow.png-fa63f57e7e2e353491deef008297dabc.ctex"
+uid="uid://hfsryb5eade3"
+path="res://.godot/imported/happy.png-2c3e03b3f81331fa78bf1abce561c850.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/marrow.png"
-dest_files=["res://.godot/imported/marrow.png-fa63f57e7e2e353491deef008297dabc.ctex"]
+source_file="res://art/portraits/pim/happy.png"
+dest_files=["res://.godot/imported/happy.png-2c3e03b3f81331fa78bf1abce561c850.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

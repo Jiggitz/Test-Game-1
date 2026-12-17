@@ -14,9 +14,10 @@ func _init() -> void:
 
 func _run(seed_n: int) -> void:
 	var bal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
+	var text: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/text.json"))
 	var sim = SimScript.new(bal)
 	sim.rng.seed = seed_n
-	print("\n=== keeper %d ===" % seed_n)
+	print("\n=== keeper %d, %s replies ===" % [seed_n, "warm" if seed_n == 1 else "guarded"])
 	var log_it := func(what: String) -> void:
 		print("%6.1f min  %s" % [sim.s.time / 60.0, what])
 	var on_event := func(kind: String, d: Dictionary) -> void:
@@ -27,7 +28,9 @@ func _run(seed_n: int) -> void:
 		elif kind == "thaw":
 			log_it.call("THAW ring %d" % d.ring)
 		elif kind == "favor":
-			log_it.call("Favor done")
+			log_it.call("Favor done: " + d.name)
+		elif kind == "roots":
+			log_it.call("Roots with %s: %d, tier %d" % [d.who, sim.s.roots[d.who], d.tier])
 		elif kind == "drop" and sim.rng.randf() < 0.6:
 			sim.catch_fruit(d.golden)
 	sim.event.connect(on_event)
@@ -46,6 +49,12 @@ func _run(seed_n: int) -> void:
 			if sim.s.frost[b] > 0.5:
 				sim.brush(b)
 		_spend(sim)
+		for id in sim.s.pages:
+			sim.s.read[id] = 1
+		for l in text.lessons:
+			if l.has("replies") and sim.stat_of(l.stat) >= float(l.target):
+				var open: Array = l.replies.filter(sim.fits)
+				sim.answer(l.id, open[0] if seed_n == 1 else open[-1])
 		if sim.can_prune() and (sim.grafts_pending() >= sim.prune_min() + (0 if sim.s.prunes == 0 else 2)):
 			print("         rings ", sim.s.rings, "  fruit ", sim.fmt(sim.s.made.fruit))
 			sim.prune()

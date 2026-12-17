@@ -211,6 +211,8 @@ func _stage() -> void:
 	sim.s.skills = {"torque": 2, "fruit": 1, "dilation": 1}
 	sim.s.chime = int(a.get("chime", "12"))
 	sim.s.pages = ["note", "summer"]
+	sim.s.read = {"note": 1, "summer": 1}
+	sim.s.roots = {"marrow": 5}
 	sim.s.boxes.tin = 2
 	sim.s.boxes_got = 2
 	sim.s.items = {"season_key": 1, "minor_dilation": 1, "oil_tonic": 2}
@@ -245,6 +247,12 @@ func _shoot() -> void:
 		hud.toggle_panel(a.panel)
 	if a.has("page"):
 		hud.show_page(a.page)
+	if a.has("talk"):
+		for l: Dictionary in Game.text.lessons:
+			if l.id == a.talk:
+				hud.start_talk(l)
+		for i in int(a.get("line", "0")) * 2:
+			hud._next_line()
 	if a.has("drop"):
 		for i in 4:
 			world.drop_fruit(i == 0)

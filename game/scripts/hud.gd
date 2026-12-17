@@ -41,7 +41,9 @@ var lesson: PanelContainer
 var lesson_text: Label
 var lesson_name: Label
 var lesson_pic: TextureRect
+var lesson_old: TextureRect     ## the last mood, fading out under the new one
 var lesson_more: Button
+var reply_box: VBoxContainer
 var bark: PanelContainer
 var bark_l: Label
 var bark_t := 0.0
@@ -49,8 +51,12 @@ var toasts: VBoxContainer
 var veil: ColorRect
 var modal: PanelContainer
 
-var _queue: Array = []          ## lessons waiting to be read
+var _queue: Array = []          ## conversations waiting to be had
+var _seen: Dictionary = {}      ## ids already queued this session
+var _talk: Dictionary = {}      ## the conversation in the box now
 var _lines: Array = []
+var _replies: Array = []
+var _fade: Tween
 var _live: Array[Callable] = [] ## refreshers for whatever panel is open
 var _live_card: Array[Callable] = []
 var _slow := 0.0
@@ -67,8 +73,6 @@ func setup(w: World) -> void:
 	title_font = SystemFont.new()
 	title_font.font_names = PackedStringArray(["Cinzel", "Constantia", "Palatino Linotype", "Georgia", "serif"])
 	title_font.font_weight = 700
-	for n: String in ["pim", "ottilie", "marrow"]:
-		_faces[n] = load("res://art/%s.png" % n)
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,6 +89,9 @@ func setup(w: World) -> void:
 	_build_toasts()
 	_build_modal()
 	sim.event.connect(_on_event)
+	for id: String in sim.s.pages:
+		if not sim.s.read.has(id):
+			_queue_page(id)
 	refresh()
 
 
@@ -532,6 +539,8 @@ func _panel_workbench() -> void:
 	panel_title.text = "The Workbench"
 	panel_body.add_child(para("Schematics for contraptions and comforts, paid for with Blossoms. They stay when you prune.", 420))
 	for f: Dictionary in sim.bal.schematics:
+		if not sim.schematic_known(f):
+			continue
 		var id: String = f.id
 		if id in sim.s.schematics:
 			_row(f.name, f.text).modulate = Color(0.8, 1.0, 0.92)
@@ -599,7 +608,7 @@ func _panel_archive() -> void:
 	panel_title.text = "Wren's Archive"
 	var known := false
 	for f: Dictionary in sim.bal.favors:
-		if int(sim.s.thaw) >= int(f.need_thaw):
+		if sim.favor_open(f):
 			if not known:
 				panel_body.add_child(label("Favors", 18, TEAL, true))
 			known = true
@@ -609,6 +618,17 @@ func _panel_archive() -> void:
 			p.get_child(0).get_child(0).add_child(l)
 			if not done:
 				_live.append(func() -> void: l.text = "%s so far this season" % Sim.fmt(sim.stat_of(f.stat)))
+	if not sim.s.roots.is_empty():
+		panel_body.add_child(label("Roots", 18, TEAL, true))
+	for who: String in sim.s.roots:
+		var h := HBoxContainer.new()
+		h.add_child(_portrait(who, 84, "happy" if sim.roots_tier(who) > 1 else "neutral"))
+		var v := VBoxContainer.new()
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(label(txt.people[who], 18, CREAM, true))
+		v.add_child(para(roots_text(who), 320, 15))
+		h.add_child(v)
+		panel_body.add_child(h)
 	panel_body.add_child(label("Journal pages, %d of %d" % [sim.s.pages.size(), txt.pages.size()], 18, TEAL, true))
 	if not sim.s.pages.is_empty():
 		var h := HBoxContainer.new()
@@ -625,6 +645,15 @@ func _panel_archive() -> void:
 		for id: String in sim.s.traits:
 			var t := sim.trait_by(id)
 			_row("%s (%s)" % [t.name, t.style], t.text)
+
+
+func roots_text(who: String) -> String:
+	var tiers: Array = sim.bal.roots.tiers
+	var at := sim.roots_tier(who)
+	var now: String = tiers[at - 1].name if at > 0 else "Newly met"
+	if at >= tiers.size():
+		return now + ". These Roots have settled in well."
+	return "%s. Roots %d of %d toward %s." % [now, int(sim.s.roots[who]), int(tiers[at].at), tiers[at].name]
 
 
 func _page(id: String, w: float) -> PanelContainer:
@@ -717,7 +746,27 @@ func _confirm_over() -> void:
 
 # --- Pim's Lessons -------------------------------------------------------------------------
 
-func _portrait(who: String, px: float) -> PanelContainer:
+## A character's portrait in one mood. Falls back to neutral if that mood isn't drawn.
+func face(who: String, mood := "neutral") -> Texture2D:
+	var key := who + "/" + mood
+	if not _faces.has(key):
+		var path := "res://art/portraits/%s.png" % key
+		_faces[key] = load(path) if ResourceLoader.exists(path) else face(who)
+	return _faces[key]
+
+
+func _face_rect(tex: Texture2D, px: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.custom_minimum_size = Vector2(px, px * 1.15)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+func _portrait(who: String, px: float, mood := "neutral") -> PanelContainer:
 	var f := PanelContainer.new()
 	var sb := box(Color(0.23, 0.16, 0.09), Color(0.90, 0.71, 0.34), 12, 3, 3)
 	sb.content_margin_top = 3
@@ -725,14 +774,7 @@ func _portrait(who: String, px: float) -> PanelContainer:
 	f.add_theme_stylebox_override("panel", sb)
 	f.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var t := TextureRect.new()
-	t.texture = _faces[who]
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	t.custom_minimum_size = Vector2(px, px * 1.15)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	f.add_child(t)
+	f.add_child(_face_rect(face(who, mood), px))
 	return f
 
 
@@ -743,58 +785,133 @@ func _build_lesson() -> void:
 	h.add_theme_constant_override("separation", 16)
 	lesson.add_child(h)
 	var pic := _portrait("pim", 138)
-	lesson_pic = pic.get_child(0)
+	lesson_old = pic.get_child(0)
+	lesson_old.modulate.a = 0.0
+	lesson_pic = _face_rect(lesson_old.texture, 138)
+	pic.add_child(lesson_pic)
 	h.add_child(pic)
 	var v := VBoxContainer.new()
 	h.add_child(v)
 	lesson_name = title("Pim", 20)
 	v.add_child(lesson_name)
-	lesson_text = para("", 330, 18, CREAM)
+	lesson_text = para("", 340, 18, CREAM)
 	lesson_text.custom_minimum_size.y = 92
 	lesson_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(lesson_text)
 	lesson_more = button("Next", _next_line)
 	lesson_more.size_flags_horizontal = Control.SIZE_SHRINK_END
 	v.add_child(lesson_more)
+	reply_box = VBoxContainer.new()
+	reply_box.visible = false
+	v.add_child(reply_box)
 	_pin(lesson, Control.PRESET_BOTTOM_LEFT, Vector2(20, -100))
 
 
 func _check_lessons() -> void:
 	for l: Dictionary in txt.lessons:
-		if l.id in sim.s.lessons:
+		if l.id in sim.s.lessons or _seen.has(l.id):
 			continue
 		if sim.stat_of(l.stat) >= float(l.target):
-			sim.s.lessons.append(l.id)
+			_seen[l.id] = true
 			_queue.append(l)
 	if not lesson.visible and not veil.visible and not _queue.is_empty():
-		var l: Dictionary = _queue.pop_front()
-		_lines = l.lines.duplicate()
-		lesson_name.text = txt.people[l.who]
-		lesson_pic.texture = _faces[l.who]
-		lesson.visible = true
-		lesson.modulate.a = 0.0
-		create_tween().tween_property(lesson, "modulate:a", 1.0, 0.35)
-		_next_line()
+		start_talk(_queue.pop_front())
+
+
+func start_talk(l: Dictionary) -> void:
+	_talk = l
+	_lines = l.lines.filter(sim.fits)
+	_replies = l.get("replies", []).filter(sim.fits)
+	reply_box.visible = false
+	lesson_text.text = ""
+	lesson.visible = true
+	lesson.modulate.a = 0.0
+	create_tween().tween_property(lesson, "modulate:a", 1.0, 0.35)
+	lesson_pic.texture = null
+	_next_line()
 
 
 func _next_line() -> void:
-	if _type < 1.0 and lesson_text.visible_ratio < 1.0 and lesson_text.text != "":
-		_type = 1.0
+	if lesson_text.visible_ratio < 1.0 and lesson_text.text != "":
 		lesson_text.visible_ratio = 1.0
+		_offer_replies()
 		return
 	if _lines.is_empty():
-		lesson.visible = false
-		lesson_text.text = ""
+		if _replies.is_empty():
+			_end_talk()
 		return
-	lesson_text.text = _lines.pop_front()
+	var line: Dictionary = _lines.pop_front()
+	var who: String = line.get("who", _talk.who)
+	var mood: String = line.get("mood", "neutral")
+	lesson_name.text = txt.people[who]
+	_set_face(face(who, mood))
+	lesson_text.text = line.text
 	lesson_text.visible_ratio = 0.0
 	_type = 0.0
-	lesson_more.text = "Next" if not _lines.is_empty() else "Right"
-	if lesson_name.text == "Pim":
-		world.pim.cheer()
+	lesson_more.visible = true
+	lesson_more.text = "Right" if _lines.is_empty() and _replies.is_empty() else "Next"
+	if who == "pim":
+		if mood in ["happy", "determined"]:
+			world.pim.cheer()
 		Game.sfx.note(19, 0.16)
-		Game.sfx.note(24, 0.12)
+		Game.sfx.note(24 if mood != "sad" else 16, 0.12)
 
+
+## Swaps the mood with a quick crossfade.
+func _set_face(tex: Texture2D) -> void:
+	if lesson_pic.texture == tex:
+		return
+	if _fade:
+		_fade.kill()
+	lesson_old.texture = lesson_pic.texture
+	lesson_pic.texture = tex
+	if lesson_old.texture == null:
+		lesson_old.modulate.a = 0.0
+		lesson_pic.modulate.a = 1.0
+		return
+	lesson_old.modulate.a = 1.0
+	lesson_pic.modulate.a = 0.0
+	_fade = create_tween().set_parallel()
+	_fade.tween_property(lesson_pic, "modulate:a", 1.0, 0.15)
+	_fade.tween_property(lesson_old, "modulate:a", 0.0, 0.15)
+
+
+## Once the last line is read, the Next button gives way to the replies.
+func _offer_replies() -> void:
+	if not _lines.is_empty() or _replies.is_empty() or reply_box.visible:
+		return
+	for c in reply_box.get_children():
+		reply_box.remove_child(c)
+		c.queue_free()
+	for r: Dictionary in _replies:
+		var b := ghost(button(r.text, func() -> void: _reply(r)))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		reply_box.add_child(b)
+	lesson_more.visible = false
+	reply_box.visible = true
+
+
+func _reply(r: Dictionary) -> void:
+	if _replies.is_empty():
+		return
+	_replies = []
+	reply_box.visible = false
+	Game.sfx.note(12, 0.2)
+	# Kept at once, so leaving mid-conversation never loses or repeats an answer.
+	sim.s.lessons.append(_talk.id)
+	sim.answer(_talk.id, r)
+	_lines = r.get("answer", []).filter(sim.fits) + _talk.get("after", []).filter(sim.fits)
+	if _lines.is_empty():
+		_end_talk()
+	else:
+		_next_line()
+
+
+func _end_talk() -> void:
+	if not _talk.id in sim.s.lessons:
+		sim.s.lessons.append(_talk.id)
+	lesson.visible = false
+	lesson_text.text = ""
 
 func _build_bark() -> void:
 	bark = PanelContainer.new()
@@ -915,7 +1032,7 @@ func show_report(r: Dictionary) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 18)
 	v.add_child(h)
-	h.add_child(_portrait("pim", 130))
+	h.add_child(_portrait("pim", 130, "worried" if r.frost else "happy"))
 	var t := VBoxContainer.new()
 	h.add_child(t)
 	var gone := float(r.gone)
@@ -939,10 +1056,12 @@ func show_report(r: Dictionary) -> void:
 func show_page(id: String) -> void:
 	var v := _open_modal("A journal page", 480)
 	var h := HBoxContainer.new()
-	h.add_child(_portrait("ottilie", 130))
+	h.add_child(_portrait("ottilie", 130, txt.pages[id].mood))
 	h.add_child(_page(id, 400))
 	v.add_child(h)
-	v.add_child(button("Keep it in the Archive", close_modal))
+	v.add_child(button("Keep it in the Archive", func() -> void:
+		sim.s.read[id] = 1
+		close_modal()))
 
 
 # --- Events -----------------------------------------------------------------------------------------
@@ -973,6 +1092,14 @@ func _on_event(kind: String, d: Dictionary) -> void:
 				_fill_panel.call_deferred()
 			if d.has("name"):
 				toast({"schematic": "Schematic drawn up: ", "jewel": "Jewel set: ", "trait": "Graft trait taken: ", "used": "Used: ", "favor": "Favor done: "}[kind] + d.name, TEAL)
+		"roots":
+			if d.new_tier:
+				toast("%s's Roots: %s" % [txt.people[d.who], sim.bal.roots.tiers[d.tier - 1].name], TEAL)
+				toast(txt.roots[d.who][d.tier - 1], SOFT)
+			else:
+				toast("%s's Roots grow a little deeper" % txt.people[d.who], SOFT)
+			if panel_open != "":
+				_fill_panel.call_deferred()
 		"pruned":
 			select("")
 			toast("Pruned. You gained %d Grafts." % d.grafts, TEAL)
@@ -1000,6 +1127,11 @@ func advance(dt: float) -> void:
 	if lesson.visible and lesson_text.visible_ratio < 1.0:
 		_type += dt
 		lesson_text.visible_ratio = minf(1.0, _type * 48.0 / maxf(1.0, lesson_text.text.length()))
+		if lesson_text.visible_ratio >= 1.0:
+			_offer_replies()
+	if lesson.visible:
+		lesson.size = lesson.get_combined_minimum_size()
+		lesson.position = Vector2(20.0, root.size.y - 100.0 - lesson.size.y)
 	_slow += dt
 	if _slow >= 0.2:
 		_slow = 0.0
@@ -1011,7 +1143,10 @@ func advance(dt: float) -> void:
 		var x := p.x + px + 26.0
 		if (p.x < root.size.x * 0.49 and selected != "trunk") or x + card.size.x > root.size.x - 16.0 or (panel_open != "" and x + card.size.x > panel.position.x):
 			x = p.x - px - 26.0 - card.size.x
-		card.position = Vector2(clampf(x, 16.0, root.size.x - card.size.x - 16.0), clampf(p.y - card.size.y * 0.5, 130.0, maxf(130.0, root.size.y - card.size.y - 110.0)))
+		x = clampf(x, 16.0, root.size.x - card.size.x - 16.0)
+		# Sit above the conversation box when the two would overlap.
+		var floor_y := lesson.position.y - 10.0 if lesson.visible and x < lesson.position.x + lesson.size.x else root.size.y - 110.0
+		card.position = Vector2(x, clampf(p.y - card.size.y * 0.5, 130.0, maxf(130.0, floor_y - card.size.y)))
 		world.show_ring(selected)
 	bark_t -= dt
 	if bark.visible:
@@ -1052,7 +1187,7 @@ func refresh() -> void:
 	_medal("shears", sim.can_prune() or int(sim.s.prunes) > 0 or not sim.s.offer.is_empty(), 1 if sim.can_prune() else 0, true)
 	var ready_n := 0
 	for f: Dictionary in sim.bal.schematics:
-		if not f.id in sim.s.schematics and sim.can_pay(f.cost):
+		if not f.id in sim.s.schematics and sim.schematic_known(f) and sim.can_pay(f.cost):
 			ready_n += 1
 	_medal("workbench", sim.s.total.blossoms > 0.0, ready_n)
 	_medal("movement", int(sim.s.level) > 1, int(sim.s.jewels))

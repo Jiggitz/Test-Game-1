@@ -27,6 +27,7 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 	s = fresh_state()
 	if not saved.is_empty():
 		_merge(s, saved)
+		_bring_up_to_date()
 	for y in YIELDS:
 		net[y] = 0.0
 	for b: String in bal.branch_order:
@@ -37,14 +38,15 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 
 func fresh_state() -> Dictionary:
 	var st := {
-		"v": 1, "time": 0.0, "yield": {}, "made": {}, "total": {}, "rings": {},
+		"v": 2, "time": 0.0, "yield": {}, "made": {}, "total": {}, "rings": {},
 		"fittings": [], "schematics": [], "traits": [], "offer": [],
 		"grafts": 0, "prunes": 0, "season": 0, "season_t": 0.0, "seasons_seen": 0,
 		"frost": {}, "ward": 0, "boosts": [], "items": {}, "boxes": {"tin": 0, "copper": 0},
 		"craft": 0.0, "level": 1, "jewels": 0, "skills": {}, "chime": 0, "endless": 0,
 		"tends": 0, "oilings": 0, "boxes_got": 0, "golden_miss": 0, "frost_max": 0.0,
 		"hatch_clicks": 0, "lessons": [], "pages": [], "warmth": 0.0, "thaw": 0,
-		"season_oil": 0.0, "favors": [], "saved_at": 0.0,
+		"season_oil": 0.0, "season_blossoms": 0.0, "favors": [], "saved_at": 0.0,
+		"roots": {}, "answers": {}, "read": {},
 	}
 	for y in YIELDS:
 		st["yield"][y] = 0.0
@@ -65,6 +67,17 @@ func _merge(into: Dictionary, from: Dictionary) -> void:
 			into[k] = int(from[k])
 		elif into.has(k):
 			into[k] = from[k]
+
+
+## Orchards kept before replies existed have met people without answering them.
+func _bring_up_to_date() -> void:
+	if int(s.v) >= 2:
+		return
+	s.v = 2
+	for id: String in s.pages:
+		s.read[id] = 1
+	if "marrow" in s.lessons:
+		s.roots.marrow = int(bal.roots.tiers[0].at) + int(bal.roots.favor) * s.favors.size()
 
 
 # --- Stats -----------------------------------------------------------------
@@ -215,6 +228,8 @@ func gain(y: String, n: float) -> void:
 	s.total[y] += n
 	if y == "oil":
 		s.season_oil += n
+	elif y == "blossoms":
+		s.season_blossoms += n
 	var w: Dictionary = bal.thaw.warmth_per
 	if w.has(y):
 		s.warmth += n * float(w[y]) * stat("warmth")
@@ -233,6 +248,7 @@ func _next_season() -> void:
 	s.season = (int(s.season) + 1) % 4
 	s.seasons_seen = int(s.seasons_seen) + 1
 	s.season_oil = 0.0
+	s.season_blossoms = 0.0
 	event.emit("season", {"season": season()})
 
 
@@ -369,13 +385,21 @@ func add_fitting(b: String) -> bool:
 
 func draw_schematic(id: String) -> bool:
 	for f: Dictionary in bal.schematics:
-		if f.id == id and not id in s.schematics and can_pay(f.cost):
+		if f.id == id and not id in s.schematics and schematic_known(f) and can_pay(f.cost):
 			pay(f.cost)
 			s.schematics.append(id)
 			recalc()
 			event.emit("schematic", {"name": f.name})
 			return true
 	return false
+
+
+## Some Schematics are only shared by people who know you well.
+func schematic_known(f: Dictionary) -> bool:
+	for who: String in f.get("need_roots", {}):
+		if roots_tier(who) < int(f.need_roots[who]):
+			return false
+	return true
 
 
 func oiling_cost() -> float:
@@ -655,10 +679,11 @@ func _check_progress() -> void:
 		s.thaw = int(s.thaw) + 1
 		event.emit("thaw", {"ring": s.thaw})
 	for f: Dictionary in bal.favors:
-		if not f.id in s.favors and int(s.thaw) >= int(f.need_thaw) and stat_of(f.stat) >= float(f.target):
+		if not f.id in s.favors and favor_open(f) and stat_of(f.stat) >= float(f.target):
 			s.favors.append(f.id)
 			add_craft(float(bal.keeper.favor_craft))
 			give_box(f.box)
+			grow_roots(f.who, int(bal.roots.favor))
 			event.emit("favor", {"name": f.name})
 	var guard := 0
 	while chime_progress() >= 1.0 and guard < 4:
@@ -676,6 +701,49 @@ func _check_progress() -> void:
 			give_item(c.item)
 		if c.has("page"):
 			find_page(c.page)
+
+
+func favor_open(f: Dictionary) -> bool:
+	return int(s.thaw) >= int(f.need_thaw) and roots_tier(f.who) >= int(f.get("need_tier", 0)) and (not f.has("need_favor") or f.need_favor in s.favors)
+
+
+# --- Replies and Roots -------------------------------------------------------
+
+## Remembers a reply for good. Each conversation is answered once.
+func answer(talk: String, reply: Dictionary) -> void:
+	if s.answers.has(talk):
+		return
+	s.answers[talk] = reply.flag
+	for who: String in reply.get("roots", {}):
+		grow_roots(who, int(reply.roots[who]))
+
+
+## Roots only ever grow.
+func grow_roots(who: String, n: int) -> void:
+	if n <= 0:
+		return
+	var was := roots_tier(who)
+	s.roots[who] = int(s.roots.get(who, 0)) + n
+	event.emit("roots", {"who": who, "tier": roots_tier(who), "new_tier": roots_tier(who) > was})
+
+
+## 0 before Budding, then 1 for Budding, 2 for Rooted.
+func roots_tier(who: String) -> int:
+	var n := 0
+	for t: Dictionary in bal.roots.tiers:
+		if int(s.roots.get(who, 0)) >= int(t.at):
+			n += 1
+	return n
+
+
+## A line or reply may ask for an earlier answer ("if": flag) or a page ("if": "page:id").
+func fits(d: Dictionary) -> bool:
+	if not d.has("if"):
+		return true
+	var want: String = d["if"]
+	if want.begins_with("page:"):
+		return want.trim_prefix("page:") in s.pages
+	return want in s.answers.values()
 
 
 func find_page(id: String) -> void:
