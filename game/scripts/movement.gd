@@ -1,8 +1,9 @@
 class_name MovementDial
 extends Control
 ## The Movement, drawn as an open watch movement. Four paths go out from the
-## centre arbor; each starts with two brass wheels, and each of those forks into
-## two more once it has enough Jewels set. Brass rods link them and light up when
+## centre arbor; each starts with two brass wheels, each of those forks into
+## two more, and each of those leads to one on the outer ring, once the wheel
+## before it has enough Jewels set. Brass rods link them and light up when
 ## the wheel past them is turning. Point at a wheel to read it; click to set a Jewel.
 
 signal chosen(id: String)
@@ -40,7 +41,8 @@ func _radius() -> float:
 
 
 ## Where every wheel sits. Paths take a quarter each; the two first wheels sit on
-## the inner ring, and the wheels that grow from them on the outer ring.
+## the inner ring, the wheels that fork from them on the middle ring, and each of
+## those leads out to one wheel on the outer ring.
 func _place() -> void:
 	_nodes.clear()
 	if sim == null:
@@ -52,12 +54,16 @@ func _place() -> void:
 		var roots: Array = sim.bal.skills.filter(func(k: Dictionary) -> bool: return k.branch == PATHS[q] and not k.has("needs"))
 		for ri in roots.size():
 			var root: Dictionary = roots[ri]
-			var ra := mid + (-0.36 if ri == 0 else 0.36)
-			_nodes[root.id] = {"pos": c + _dir(ra) * big * 0.43, "r": big * 0.115, "path": q, "parent": ""}
+			var ra := mid + (-0.38 if ri == 0 else 0.38)
+			_nodes[root.id] = {"pos": c + _dir(ra) * big * 0.31, "r": big * 0.088, "path": q, "parent": "", "ring": 0}
 			var kids: Array = sim.bal.skills.filter(func(k: Dictionary) -> bool: return k.get("needs", "") == root.id)
 			for ki in kids.size():
-				var ka := ra + (-0.17 if ki == 0 else 0.17)
-				_nodes[kids[ki].id] = {"pos": c + _dir(ka) * big * 0.75, "r": big * 0.09, "path": q, "parent": root.id}
+				var ka := ra + (-0.19 if ki == 0 else 0.19)
+				_nodes[kids[ki].id] = {"pos": c + _dir(ka) * big * 0.55, "r": big * 0.07, "path": q, "parent": root.id, "ring": 1}
+				var tips: Array = sim.bal.skills.filter(func(k: Dictionary) -> bool: return k.get("needs", "") == kids[ki].id)
+				for ti in tips.size():
+					var ta := ka + (ti - (tips.size() - 1) / 2.0) * 0.16
+					_nodes[tips[ti].id] = {"pos": c + _dir(ta) * big * 0.76, "r": big * 0.058, "path": q, "parent": kids[ki].id, "ring": 2}
 
 
 static func _dir(a: float) -> Vector2:
@@ -162,7 +168,8 @@ func _back(c: Vector2, big: float) -> void:
 		var p := c + _dir(a) * big * 0.84
 		draw_circle(p, big * 0.022, Color(0.55, 0.40, 0.18, 0.5))
 		draw_line(p - _dir(a + 0.7) * big * 0.016, p + _dir(a + 0.7) * big * 0.016, Color(0.15, 0.1, 0.05, 0.7), 1.5, true)
-	draw_arc(c, big * 0.6, 0, TAU, 96, Color(0.86, 0.66, 0.28, 0.08), 1.0, true)
+	for rr: float in [0.43, 0.66]:
+		draw_arc(c, big * rr, 0, TAU, 96, Color(0.86, 0.66, 0.28, 0.08), 1.0, true)
 
 
 func _rod(a: Vector2, b: Vector2, id: String) -> void:
@@ -211,7 +218,7 @@ func _wheel(id: String) -> void:
 	var face := BRASS if open else Color(0.34, 0.25, 0.14)
 	if n == most:
 		face = BRASS_HI
-	_gear(p, r, 10 if nd.parent == "" else 8, float(_spin.get(id, 0.0)), face, true)
+	_gear(p, r, [10, 8, 7][int(nd.ring)], float(_spin.get(id, 0.0)), face, true)
 	# The engraved boss with the path's mark.
 	draw_circle(p, r * 0.56, face.darkened(0.25))
 	draw_arc(p, r * 0.56, PI * 1.1, PI * 1.7, 10, face.lightened(0.3), 1.2, true)
@@ -219,9 +226,11 @@ func _wheel(id: String) -> void:
 	if not open:
 		draw_circle(p, r * 1.02, Color(0.05, 0.03, 0.02, 0.45))
 	# Jewel sockets round the rim, one per rank; set ones glow.
+	# They sit on the side of the wheel facing out from the arbor.
+	var out := (p - _center()).angle() + PI / 2.0
 	for i in most:
-		var a := PI + (i - (most - 1) / 2.0) * (0.5 if nd.parent == "" else 0.62)
-		var sp := p + Vector2(sin(a), -cos(a)) * r * 1.3
+		var a := out + (i - (most - 1) / 2.0) * 0.55
+		var sp := p + Vector2(sin(a), -cos(a)) * r * 1.32
 		draw_circle(sp, r * 0.22, BRASS_LO)
 		draw_circle(sp, r * 0.19, BRASS if open else DARK)
 		if i < n:
@@ -307,7 +316,7 @@ func tip_lines(id: String) -> Array[String]:
 	var n := int(sim.s.skills.get(id, 0))
 	var most := int(k.ranks)
 	var out: Array[String] = []
-	out.append("%s · rank %d of %d" % [k.branch, n, most])
+	out.append("%s · %s wheel · rank %d of %d" % [k.branch, ["inner", "middle", "outer"][mini(sim.skill_ring(id), 2)], n, most])
 	out.append("Now: " + (effect_text(k, n) if n > 0 else "not set yet."))
 	if n >= most:
 		out.append("Every Jewel slot is set.")

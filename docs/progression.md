@@ -134,7 +134,7 @@ Grafts belong to one tree and leave with it when it matures. Your own skill as a
 - You earn **Craft** (experience) from almost everything: Chimes, prunes, plantings, villager Favors, journal pages, Still Pools and Trials. **Harder content gives more Craft**, following the core design rule.
 - Levels **never reset**. The outer ring of the Pocket Watch fills with Craft and chimes on level up, and Pim celebrates.
 - **Pace:** fast at first, then steadier. About level 10 in the first 3 hours, level 30 at the end of the main story, level 75 at the true ending, and a cap of 100. After that, endless **Perennial levels** give small bonuses.
-- **Every level:** 1 **Jewel** (skill points). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
+- **Every level:** 2 **Jewels** (skill points). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
 - **Ranks:** Apprentice, Journeyman, Artisan, Tinkerer, Clockwright, Master Clockmaker, Horologist, Keeper of Hours, Grand Horologist, Heartwood Keeper. Villagers greet you by your rank, and each rank unlocks a Finish for the workshop.
 
 ### The Movement (skill tree)
@@ -152,26 +152,36 @@ Four paths. Each will have about 20 skills when the full game is done, with a bi
 
 - Skills come in small steps (several ranks of +5%) and bigger single unlocks, so every Jewel feels useful.
 
-#### Built so far (Pre Release Beta 0.0.1.02)
+#### Built so far (Pre Release Beta 0.0.1.03)
 
-24 skills, six on each path. Each path starts with two wheels on the inner ring. Each of those forks into two wheels on the outer ring once it has **2 Jewels**. An outer wheel gives a bigger step per rank than the wheel it grows from, because it costs more to reach. All the numbers are in `game/data/balance.json` (`skills`, `skill_cost_growth`).
+40 skills, ten on each path. Each path starts with two wheels on the inner ring (5 ranks). Each of those forks into two wheels on the middle ring (3 ranks) once it has **2 Jewels**, and each middle wheel leads out to one wheel on the outer ring (2 ranks) once it has 2 Jewels. Steps per rank are small, so every Jewel is a choice. All the numbers are in `game/data/balance.json` (`skills`, `skill_rank_costs`, `skill_ring_extra`, `keeper.jewels_per_level`).
 
-**Cost:** with `n` ranks already set on a path, the next Jewel there costs `round(1.6 ^ (max(0, n - 3) / 2))`, at least 1 (`skill_cost_growth` 1.6, `skill_cost_flat` 4). Along one path that is 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 7, 8, 10 ... The first choices are cheap, so Act I pacing does not change (tests/bot.gd: first Prune at 20.8 min, first Thaw ring at 42.5 min on True Seasons). Going deep on one path costs more than spreading out, so players choose early and fill everything late (about 25 Jewels a path by level 100).
+**Cost (Rob, 0.0.1.03 playtest):** each wheel costs more as it fills: ranks 1 to 5 cost 1, 1, 2, 3, 3 Jewels. The outer ring costs 1 more per Jewel (2, 2). A full inner wheel is 10 Jewels, a middle wheel 4, an outer wheel 4: 52 a path, 208 for the whole Movement. Spreading out is cheap and going deep is a choice.
 
-| Path | Inner wheel (ranks, per rank) | Forks into (ranks, per rank) |
-|---|---|---|
-| Tinkering | Steady Hands (5, +10% Torque) | Escapement Tuning (3, +25% Sap), Fine Regulator (3, Refinery uses 10% less Sap) |
-| | Strong Wrist (5, +30% from winding) | Click Spring (3, oiled gears last +50%), Ratchet Wheel (3, +60% from winding) |
-| Gardening | Green Thumb (5, +8% Fruit) | Grafting Knife (3, +20% Blossoms), Harvest Moon (3, autumn +15% longer) |
-| | Sunward (5, Thaw +12% faster) | Cold Frame (3, winter 10% shorter), Pruning Shears (3, Rings cost 6% less) |
-| Timekeeping | Slow Pour (4, Dilations and Tonics +25% longer) | Chronometer (2, a further +40%), Pendulum Swing (3, +15% Gears) |
-| | Longer Spring (4, mainspring holds +25%) | Mainspring Barrel (2, a further +50%), Balance Wheel (3, +12% Torque) |
-| Wardcraft | Warm Gloves (4, frost 15% slower) | Ward Lantern (2, a further 20% slower), Copper Kettle (3, +20% Oil) |
-| | Hearthlight (4, winter slows 8% less) | Stove Bellows (2, a further 15% less), Ember Sap (3, Thaw +20% faster) |
+**Jewels:** 2 per Keeper Level (raised from 1 when the tree grew and the skills got weaker). That is about 58 Jewels at level 30 (end of the main story: one full path, or a wide spread) and about 198 at level 100 (nearly the whole Movement), so players choose early and fill everything late. Act I pacing is unchanged (tests/bot.gd, True Seasons: first Prune 20.4 min, first Thaw ring 44.8 min).
+
+| Path | Inner wheel (ranks, per rank) | Middle wheel | Outer wheel |
+|---|---|---|---|
+| Tinkering | Steady Hands (5, +8% Torque on every branch) | Escapement Tuning (3, The Sap Tap draws 15% more Sap) | Fusee Chain (2, The Trunk turns out 8% more Gears) |
+|  |  | Fine Regulator (3, The Refinery needs 6% less Sap) | Still Condenser (2, The Refinery cooks 10% more Oil) |
+|  | Strong Wrist (5, +18% Gears from winding the Trunk's mainspring) | Click Spring (3, Oiled gears run 30% longer) | Jewelled Pivots (2, +4% Torque on every branch, on top of Steady Hands) |
+|  |  | Ratchet Wheel (3, +36% more from winding the Trunk, on top of Strong Wrist) | Remontoire (2, +20% more from winding the Trunk, on top of Ratchet Wheel) |
+| Gardening | Green Thumb (5, The Bloom's Blossoms ripen into 5% more Fruit) | Grafting Knife (3, The Bloom opens 12% more Blossoms) | Pollen Brush (2, The Bloom's Blossoms ripen into a further 8% more Fruit) |
+|  |  | Harvest Moon (3, Autumn lasts 9% longer) | Long Summer (2, Summer, when the Bloom opens most, lasts 8% longer) |
+|  | Sunward (5, The Thaw spreads 7% faster) | Cold Frame (3, Winter is 6% shorter) | Early Shoots (2, Spring, when branches grow best, lasts 8% longer) |
+|  |  | Pruning Shears (3, Every branch's Rings cost 4% less) | Clean Cuts (2, Every branch's Rings cost a further 3% less) |
+| Timekeeping | Slow Pour (5, Time Dilations and Tonics last 12% longer) | Chronometer (3, Time Dilations and Tonics last a further 15% longer) | Hourglass Sand (2, The Bloom opens 6% more Blossoms) |
+|  |  | Pendulum Swing (3, The Trunk turns out 9% more Gears) | Compensated Pendulum (2, The Trunk turns out a further 6% more Gears) |
+|  | Longer Spring (5, Your mainspring keeps the tree ticking 12% longer while you're away) | Mainspring Barrel (3, Your mainspring holds a further 20% longer) | Power Reserve (2, Your mainspring holds a further 15% longer, on top of the Barrel) |
+|  |  | Balance Wheel (3, +7% Torque on every branch, on top of Steady Hands) | Blued Hairspring (2, +4% Torque on every branch, on top of the Balance Wheel) |
+| Wardcraft | Warm Gloves (5, Frost creeps over your branches 8% slower) | Ward Lantern (3, Frost creeps a further 8% slower) | Lamplighter (2, Winter is 4% shorter) |
+|  |  | Copper Kettle (3, The Refinery cooks 12% more Oil) | Warming Pan (2, The Sap Tap draws 8% more Sap) |
+|  | Hearthlight (5, Winter slows your branches 4% less) | Stove Bellows (3, Winter slows your branches a further 6% less) | Banked Fire (2, Winter slows your branches a further 4% less, on top of the Bellows) |
+|  |  | Ember Sap (3, The Thaw spreads a further 12% faster) | Hearth Glow (2, The Thaw spreads a further 8% faster, on top of Ember Sap) |
 
 The keystones, Recalibrating and the story-taught skills are still to come.
 - **Keystones** need many Jewels in their branch, giving long-term goals.
-- Jewels are enough for roughly two full branches by the end of the main story, and for all four by about level 100, so players make real choices early and complete everything late.
+- Jewels are enough for about one full path by the end of the main story, and for nearly all four by about level 100, so players make real choices early and complete everything late.
 - **Recalibrating** is free once per act, and costs a small amount of Orchard Lore after that, so experimenting is encouraged.
 - Some skills unlock only through story or Trials (for example, a Wardcraft skill taught by Ottilie in the postgame).
 

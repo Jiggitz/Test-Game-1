@@ -47,12 +47,44 @@ func find(text: String, root: Node) -> Button:
 ## Clicks through one step of whatever is being said or shown.
 func step() -> void:
 	var hud: Hud = main.hud
-	if hud.lesson.visible and hud.reply_box.visible:
+	if hud.lesson.visible and not hud._step.is_empty() and not hud.veil.visible:
+		await do_step()
+	elif hud.lesson.visible and hud.reply_box.visible:
 		await press(hud.reply_box.get_child(0))
 	elif hud.lesson.visible and hud.lesson_more.visible:
 		await press(hud.lesson_more)
 	elif hud.veil.visible:
-		await press(find("", hud.modal))
+		var b := find("", hud.modal)
+		if b:
+			await press(b)
+		else:
+			await wait(0.2)
+
+
+## Does what Pim's ring asks, by clicking inside it, as a player would.
+func do_step() -> void:
+	var hud: Hud = main.hud
+	await get_tree().process_frame
+	if hud._step.is_empty() or hud.guide.shape.is_empty():
+		await wait(0.1)
+		return
+	var at := hud.guide.get_global_transform() * hud.guide._centre()
+	if str(hud._step.at) == "dial" and hud.panel_open == "movement":
+		var dial: MovementDial = hud.targets.dial
+		at = dial.get_global_transform() * dial.node_pos("torque")
+	await click(at)
+	await wait(0.05)
+
+
+## Finishes whatever Pim is guiding: a ring elsewhere holds the rest of the screen back.
+func finish_guiding() -> void:
+	var hud: Hud = main.hud
+	var g := 0
+	while hud.lesson.visible and not hud._step.is_empty() and g < 40:
+		print("      (guided: %s, %s)" % [hud._talk.id, hud._step.at])
+		g += 1
+		await do_step()
+	check("Pim's guided steps can all be done by clicking in the ring", g < 40)
 
 
 func talk(id: String) -> Dictionary:
@@ -75,21 +107,21 @@ func reply_with(flag: String) -> void:
 			return
 
 
-## The Movement: dearer the further a path goes, wheels that open from others,
-## every skill doing something real, and a tooltip that says so.
+## The Movement: each wheel dearer as it fills, the outer ring a little dearer,
+## wheels that open from others, every skill doing something real, and a tooltip that says so.
 func check_movement(sim: Sim, dial: MovementDial) -> void:
 	var paths := {}
 	for k: Dictionary in sim.bal.skills:
 		paths[k.branch] = int(paths.get(k.branch, 0)) + 1
-	check("24 skills, six on each of four paths %s" % [paths], sim.bal.skills.size() == 24 and paths.values().all(func(n: int) -> bool: return n == 6))
+	check("40 skills, ten on each of four paths %s" % [paths], sim.bal.skills.size() == 40 and paths.values().all(func(n: int) -> bool: return n == 10))
 	var a := Sim.new(Game.balance)
 	a.s.jewels = 500
 	var paid: Array[int] = []
-	for i in 8:
-		var id := "torque" if i < 5 else "escapement"
+	for id: String in ["torque", "torque", "torque", "torque", "torque", "escapement", "escapement", "escapement", "fusee", "fusee"]:
 		paid.append(a.skill_cost(id))
 		a.set_jewel(id)
-	check("the first Jewels on a path cost 1, the deeper ones more %s" % [paid], paid.slice(0, 5).all(func(c: int) -> bool: return c == 1) and paid[-1] > paid[4] and paid[-1] >= paid[-2])
+	check("a wheel costs 1, 1, 2, 3, 3 as it fills, and the outer ring 1 more %s" % [paid], paid == ([1, 1, 2, 3, 3, 1, 1, 2, 2, 2] as Array[int]))
+	check("every wheel sits on the dial", sim.bal.skills.all(func(k: Dictionary) -> bool: return dial.node_pos(k.id) != Vector2.ZERO))
 	var b := Sim.new(Game.balance)
 	b.s.jewels = 50
 	check("a branching wheel stays shut until its parent has 2 Jewels", not b.set_jewel("escapement") and b.set_jewel("torque") and b.set_jewel("torque") and b.set_jewel("escapement"))
@@ -226,7 +258,11 @@ func check_words() -> void:
 				me.call(k, me)
 		elif v is String:
 			lines.append(v)
-	gather.call(Game.text, gather)
+	# The branch card's number lines fill {n}, {ring} and {mul} themselves.
+	var words := Game.text.duplicate()
+	words.erase("ring_next")
+	words.erase("ring_bonus")
+	gather.call(words, gather)
 	var left: Array = []
 	for id: String in Ledger.IDENTITIES:
 		for s: String in lines:
@@ -570,7 +606,7 @@ func check_main_menu() -> void:
 	presets.load("res://export_presets.cfg")
 	var win := ".".join(Array(ver.split(".")).map(func(p: String) -> String: return str(int(p))))
 	check("the build name comes from project.godot (%s), and Windows says the same" % ver, Game.BUILD == Game.CHANNEL + " " + ver and str(presets.get_value("preset.0.options", "application/file_version", "")) == win)
-	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.02" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
+	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.03" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
 	check("Pim has feathers to ruffle (%d)" % main.world.pim._fluff.size(), main.world.pim._fluff.size() > 60)
 	var from: Vector3 = main.world.cam.position
 	await wait(0.5)
@@ -894,11 +930,23 @@ func _run() -> void:
 	check("the old mood is fading out", hud.lesson_old.texture == hud.face("pim", "worried"))
 	await wait(0.3)
 	check("the crossfade finishes", hud.lesson_old.modulate.a == 0.0 and hud.lesson_pic.modulate.a == 1.0)
-	for i in 8:
-		if hud.lesson.visible:
-			await press(hud.lesson_more)
-	check("lesson can be read through", not hud.lesson.visible)
-	for i in 12:
+	# Pim's first lesson holds the player to the trunk's gear until it is wound.
+	await wait(0.2)
+	check("a gold ring circles the trunk's gear", hud.guide.visible and hud.guide.shape.has("c") and hud.guide.shape.c.distance_to(world.cam.unproject_position(world.tree.gear_pos("trunk"))) < 2.0)
+	check("and holds the player to it", hud.guide.lock and not hud.lesson_more.visible and hud.lesson_hint.visible)
+	var corner := Vector2(get_viewport().get_visible_rect().size.x - 60.0, 260.0)
+	check("a click away from the ring is held back", hud.guide._has_point(corner) and not hud.guide._has_point(hud.guide.shape.c))
+	await click(corner)
+	check("so nothing happens there", int(sim.s.tends) == 0 and not hud._step.is_empty())
+	await shot("1-guide-ring")
+	for i in 5:
+		await click(world.cam.unproject_position(world.tree.gear_pos("trunk")))
+	await wait(0.4)
+	check("five winds and the lesson goes on by itself (%d)" % sim.s.tends, int(sim.s.tends) == 5 and "hello" in sim.s.lessons)
+	check("the next lesson rings the Trunk's Grow button", hud._talk.get("id", "") == "grow" and hud.guide.lock and hud.card_w.has("grow") and hud.guide.shape.has("rect") and Rect2(hud.guide.shape.rect).grow(1.0).encloses(hud.card_w.grow.get_global_rect()))
+	check("the trunk can still be wound meanwhile", not hud.guide._has_point(world.cam.unproject_position(world.tree.gear_pos("trunk"))))
+	await shot("1-guide-grow")
+	for i in 7:
 		await click(world.cam.unproject_position(world.tree.gear_pos("trunk")))
 	check("clicking the mainspring tends (%d)" % sim.s.tends, int(sim.s.tends) == 12)
 	await wait(0.2)
@@ -914,6 +962,10 @@ func _run() -> void:
 	await wait(0.4)
 	await press(find("Grow", hud.card))
 	check("Grow button adds a Ring", int(sim.s.rings.trunk) == 2)
+	await wait(0.2)
+	check("growing it finishes Pim's step, and the watch is ringed next without a lock", hud._step.is_empty() and hud._look == "watch" and not hud.guide.lock and hud.lesson_more.visible)
+	while hud.lesson.visible and hud._step.is_empty():
+		await press(hud.lesson_more)
 	await press(find("x1", hud.card))
 	await press(find("Graft on 10", hud.card)) if find("Graft on 10", hud.card) else null
 	await click(world.cam.unproject_position(world.tree.gear_pos("sap_tap")))
@@ -979,12 +1031,15 @@ func _run() -> void:
 		await wait(0.1)
 	for id: String in hud.medals:
 		check("medallion shows: " + id, hud.medals[id].b.visible)
+		await finish_guiding()
 		await press(hud.medals[id].b)
 		await wait(0.5)
 		check("panel opens: " + id, hud.panel_open == id)
 		await shot("3-" + id)
 		if id == "workbench":
-			await press(find("25 Blossoms", hud.panel))
+			# Pim's Workbench lesson may already have had the first one drawn up.
+			if find("25 Blossoms", hud.panel):
+				await press(find("25 Blossoms", hud.panel))
 			check("Schematic drawn", "self_winder" in sim.s.schematics)
 		if id == "movement":
 			var dial: MovementDial = hud.panel_body.find_child("Movement", true, false)
@@ -1050,6 +1105,12 @@ func _run() -> void:
 	sim.take_trait(t.id)
 	check("Graft trait taken", t.id in sim.s.traits)
 	# The Ledger, later: faster Tempos stay locked after a Prune, then change the name.
+	await finish_guiding()
+	guard = 0
+	while (hud.lesson.visible or hud.veil.visible) and guard < 40:
+		guard += 1
+		await step()
+		await wait(0.2)
 	await press(hud.medals.settings.b)
 	await wait(0.6)
 	await shot("6-ledger")
