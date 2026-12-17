@@ -139,11 +139,11 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, exhausted half-asleep expression, slumped shoulders, heavy-lidded eyes, covered in soot, hair singed and sticking up, spectacles askew, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bram, Smitten** (added for: Romance confession)
+- [x] **Bram, Smitten** (added for: Romance confession) (done: bram-smitten-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, holding a small handmade brass lantern in both hands, smitten bashful smile, deep blush across his freckles, eyes meeting the viewer, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bram, Sad** (added for: Second Spring parting scene)
+- [x] **Bram, Sad** (added for: Second Spring parting scene) (done: bram-sad-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, hands in his pockets, shoulders slumped, sad downcast eyes, quiet frown, spectacles slipping down his nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
