@@ -16,11 +16,11 @@ const FADE := 2.0
 const EFFECT_GAIN := 0.4
 ## One track per act, and the first music the game had. Files are in audio/music.
 const TRACKS: Array[Dictionary] = [
-	{"id": "winding_up", "name": "Winding Up", "act": 1, "file": "res://audio/music/act1-winding-up.ogg", "mood": "A lilting music-box waltz"},
-	{"id": "the_thaw", "name": "The Thaw", "act": 2, "file": "res://audio/music/act2-the-thaw.ogg", "mood": "Bright and bouncy"},
-	{"id": "deep_roots", "name": "Deep Roots", "act": 3, "file": "res://audio/music/act3-deep-roots.ogg", "mood": "A wistful waltz"},
-	{"id": "beneath", "name": "Beneath", "act": 4, "file": "res://audio/music/act4-beneath.ogg", "mood": "Low and mysterious"},
-	{"id": "heartwood", "name": "Heartwood", "act": 5, "file": "res://audio/music/act5-heartwood.ogg", "mood": "Tender, with falling snow"},
+	{"id": "winding_up", "name": "Winding Up", "act": 1, "file": "res://audio/music/act1-winding-up.ogg", "mood": "A lilting music-box waltz", "bpm": 100},
+	{"id": "the_thaw", "name": "The Thaw", "act": 2, "file": "res://audio/music/act2-the-thaw.ogg", "mood": "Bright and bouncy", "bpm": 108},
+	{"id": "deep_roots", "name": "Deep Roots", "act": 3, "file": "res://audio/music/act3-deep-roots.ogg", "mood": "A wistful waltz", "bpm": 84},
+	{"id": "beneath", "name": "Beneath", "act": 4, "file": "res://audio/music/act4-beneath.ogg", "mood": "Low and mysterious", "bpm": 88},
+	{"id": "heartwood", "name": "Heartwood", "act": 5, "file": "res://audio/music/act5-heartwood.ogg", "mood": "Tender, with falling snow", "bpm": 76},
 	{"id": "original", "name": "Original Theme", "act": 1, "file": "", "mood": "The first music box, made note by note"},
 ]
 
@@ -174,6 +174,30 @@ func _fade(p: AudioStreamPlayer, to: float) -> void:
 	if to <= 0.0:
 		tw.tween_callback(p.stop)
 	_fades[p] = tw
+
+
+## Where the playing track is within its beat, 0 to 1, or -1 when no track with a
+## steady beat is playing (the Original Theme, or silence). Clean Strikes on the beat
+## earn a little more (docs/active-play.md).
+func beat_phase() -> float:
+	var t := track(now_playing)
+	if not t.has("bpm"):
+		return -1.0
+	var p := _music[_side]
+	if not p.playing or p.volume_db < -40.0:
+		return -1.0
+	var beats := p.get_playback_position() * float(t.bpm) / 60.0
+	return beats - floorf(beats)
+
+
+## True within the window around a beat.
+func on_beat(window := 0.15) -> bool:
+	var ph := beat_phase()
+	if ph < 0.0:
+		return false
+	var t := track(now_playing)
+	var w := window * float(t.bpm) / 60.0
+	return ph < w or ph > 1.0 - w
 
 
 func play(clip: String, gain := 1.0, pitch := 1.0, bus := "Effects") -> void:

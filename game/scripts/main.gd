@@ -3,6 +3,7 @@ extends Node3D
 
 var world: World
 var hud: Hud                    ## null behind the main menu
+var hands_view: HandsView       ## active play's props and dials; null with hud
 var menu: Menu
 var sim: Sim
 var _down := Vector2.ZERO
@@ -49,6 +50,9 @@ func _to_menu() -> void:
 	if hud:
 		hud.queue_free()
 		hud = null
+	if hands_view:
+		hands_view.queue_free()
+		hands_view = null
 	Game.showcase()
 	sim = Game.sim
 	world.drifting = true
@@ -61,6 +65,8 @@ func _enter() -> void:
 	menu.shut()
 	if hud:
 		hud.queue_free()
+	if hands_view:
+		hands_view.queue_free()
 	sim = Game.sim
 	world.drifting = false
 	_set_the_stage()
@@ -68,6 +74,9 @@ func _enter() -> void:
 	add_child(hud)
 	hud.menu_wanted.connect(_open_menu)
 	hud.setup(world)
+	hands_view = HandsView.new()
+	add_child(hands_view)
+	hands_view.setup(sim, world, hud)
 	sim.event.connect(_on_event)
 	if Game.rescued:
 		hud.toast("The last save was damaged, so this is its backup", UiKit.WARN)
@@ -145,8 +154,11 @@ func _process(dt: float) -> void:
 	if hud == null or Game.paused:
 		return
 	hud.advance(dt)
+	hands_view.advance(dt)
 	if not _busy():
 		_steer(dt)
+	elif hands_view.winding:
+		hands_view.cancel_wind()
 	if sim.has_fx("auto_catch"):
 		for i in range(world.falling.size() - 1, -1, -1):
 			if world.falling[i].age > 1.6:
@@ -184,8 +196,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if _busy():
 		return
-	if e.is_action_pressed("key_tend"):
-		_wind()
+	if e.is_action_pressed("key_tend") and not e.is_echo():
+		hands_view.begin_wind()
+		return
+	if e.is_action_released("key_tend"):
+		_release_wind()
 		return
 	if e is InputEventMouseButton:
 		match e.button_index:
@@ -198,8 +213,15 @@ func _unhandled_input(e: InputEvent) -> void:
 					_pressed = true
 					_dragging = false
 					_down = e.position
+					if _pick(e.position) == "trunk":
+						hands_view.begin_wind()
 				else:
-					if _pressed and not _dragging:
+					if hands_view.winding:
+						if _dragging:
+							hands_view.cancel_wind()
+						else:
+							_release_wind()
+					elif _pressed and not _dragging:
 						_click(e.position)
 					_pressed = false
 	elif e is InputEventMouseMotion:
@@ -220,6 +242,9 @@ func _hits(at: Vector3, r: float, mouse: Vector2, slack := 8.0) -> float:
 
 
 func _pick(mouse: Vector2) -> String:
+	var h := hands_view.pick(mouse) if hands_view else ""
+	if h != "":
+		return "h:" + h
 	for i in world.falling.size():
 		if _hits(world.falling[i].node.global_position, 0.2, mouse, 18.0) < INF:
 			return "fruit:%d" % i
@@ -243,10 +268,18 @@ func _pick(mouse: Vector2) -> String:
 
 func _click(mouse: Vector2) -> void:
 	var hit := _pick(mouse)
-	if hit.begins_with("fruit:"):
+	if hit == "pim":
+		sim.hands.poke_pim()
+	elif hit != "":
+		sim.hands.not_pim()
+	if hit.begins_with("h:"):
+		hands_view.click(hit.trim_prefix("h:"))
+	elif hit.begins_with("fruit:"):
 		world.catch_at(int(hit.trim_prefix("fruit:")))
 	elif hit == "trunk":
-		_wind()
+		# Reached only when the press didn't start a wind: the mainspring is jammed.
+		if sim.hands.jam <= 0.0:
+			_wind()
 		if hud.selected != "trunk":
 			hud.select("trunk")
 	elif hit == "pim":
@@ -263,12 +296,20 @@ func _click(mouse: Vector2) -> void:
 		hud.select("")
 
 
+## The trunk was let go: a Clean Strike, a plain tend or a jam.
+func _release_wind() -> void:
+	hands_view.end_wind()
+	if hud.selected != "trunk":
+		hud.select("trunk")
+
+
 func _wind() -> void:
 	var at := world.tree.gear_pos("trunk")
 	hud.float_text(at, "+" + Sim.fmt(sim.tend()))
 	world.tree.pulse("trunk")
 	world.sparks(at)
 	Game.sfx.play("wind", 0.5, randf_range(0.95, 1.1))
+	sim.hands.visitor_tick(1.0)
 
 
 func _on_caught(golden: bool, at: Vector3) -> void:

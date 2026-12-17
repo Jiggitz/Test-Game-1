@@ -472,6 +472,51 @@ func shot(n: String) -> void:
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [shots, n])
 
 
+
+## Holds the left button down for sec, then lets go.
+func hold(at: Vector2, sec: float) -> void:
+	var p := get_viewport().get_screen_transform() * at
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = p
+		e.global_position = p
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		if down:
+			await wait(sec)
+	await get_tree().process_frame
+
+
+## Active play (docs/active-play.md), by mouse on the real scene.
+func check_hands(sim: Sim, world: World, view: HandsView) -> void:
+	var hd := sim.hands
+	var trunk := world.cam.unproject_position(world.tree.gear_pos("trunk"))
+	var strikes := int(hd.h.strikes)
+	var gears: float = sim.s.total.gears
+	await hold(trunk, float(hd.cfg.wind_seconds) * 0.9)
+	check("holding the mainspring into the gold gives a Clean Strike", int(hd.h.strikes) == strikes + 1 and int(hd.h.run) >= 1 and sim.s.total.gears > gears)
+	await hold(trunk, 0.6)
+	check("letting go early is a plain tend and ends the run", int(hd.h.run) == 0 and hd.jam <= 0.0)
+	await hold(trunk, float(hd.cfg.wind_seconds) * 1.4)
+	check("winding too far jams the mainspring", hd.jam > 0.0)
+	var tends := int(sim.s.tends)
+	await click(trunk)
+	check("a jammed mainspring can't be tended", int(sim.s.tends) == tends)
+	hd.jam = 0.0
+	view.winding = false
+	hd.drop = 1.0
+	await get_tree().process_frame
+	var sap: float = sim.s.total.sap
+	await click(world.cam.unproject_position(view._drop.global_position))
+	check("tapping the full drop gives Sap", sim.s.total.sap > sap and hd.drop < 0.1)
+	hd.gilded = 4.0
+	await wait(0.3)
+	await click(world.cam.unproject_position(view._gilded.global_position))
+	check("a Gilded Gear can be caught", hd.gilded < 0.0 and int(hd.h.gilded) >= 1)
+	await shot("5-hands")
+
 func _ready() -> void:
 	main = get_parent()
 	shots = Game.args.get("test", "1")
@@ -978,6 +1023,7 @@ func _run() -> void:
 	var fruit: float = sim.s.total.fruit
 	await click(world.cam.unproject_position(world.falling[-1].node.global_position))
 	check("falling Fruit can be caught", sim.s.total.fruit > fruit)
+	await check_hands(sim, world, main.hands_view)
 	await shot("5-autumn")
 	sim.s.season = 3
 	sim.s.season_t = 5.0

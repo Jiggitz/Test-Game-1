@@ -432,6 +432,11 @@ func _step(body: VBoxContainer, text: String, t: String, key: String, options: A
 	h.add_child(l)
 	h.add_child(more)
 	_refresh.append(func() -> void:
+		if options.is_empty():		# e.g. no audio devices to list
+			l.text = "None found"
+			less.disabled = true
+			more.disabled = true
+			return
 		var i: int = at.call()
 		var ok: bool = not usable.is_valid() or usable.call()
 		l.text = options[i][0] if ok else "Same as the monitor"

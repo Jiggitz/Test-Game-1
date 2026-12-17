@@ -229,8 +229,9 @@ func zone() -> float:
 
 
 ## frac is how far the dial was wound when released (above 1.0 means overwound).
+## beat: 1 on the beat, 0 off it, -1 when no track with a beat is playing.
 ## A quick click (held under click_seconds) is a plain tend.
-func strike(frac: float, on_beat := false, quick := false) -> Dictionary:
+func strike(frac: float, beat := 0, quick := false) -> Dictionary:
 	if jam > 0.0:
 		return {"kind": "jammed", "n": 0.0}
 	if quick:
@@ -246,11 +247,13 @@ func strike(frac: float, on_beat := false, quick := false) -> Dictionary:
 		return {"kind": "plain", "n": sim.tend()}
 	var run := 0 if easy() else int(h.run)
 	var mul := float(cfg.strike_base) + float(cfg.strike_step) * mini(run, int(cfg.strike_run_cap))
-	if on_beat and not easy() and sim.s.get("beat_on", true):
-		mul *= 1.0 + float(cfg.beat_bonus)
-	elif not sim.s.get("beat_on", true):
+	# Ticking to the music. With the beat switched off, or no beat to follow, every
+	# Clean Strike gets half the bonus instead.
+	if not sim.s.get("beat_on", true) or beat < 0 or easy():
 		mul *= 1.0 + float(cfg.beat_bonus) * 0.5
-	var n: float = sim.tend() * mul / 1.0
+	elif beat > 0:
+		mul *= 1.0 + float(cfg.beat_bonus)
+	var n: float = sim.tend() * mul
 	sim.gain("gears", n - n / mul)
 	if not easy():
 		h.run = int(h.run) + 1

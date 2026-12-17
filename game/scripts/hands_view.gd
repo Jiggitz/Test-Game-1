@@ -1,0 +1,576 @@
+class_name HandsView
+extends Node
+## Shows and handles active play (scripts/hands.gd, docs/active-play.md): the winding
+## dial, the Sap Tap drop, the Refinery's valve, opening Blossoms, squeaky joints,
+## Gilded Gears, Rust Mites, the Stillness surge, seized joints and the Night Visitor.
+
+const GOLD := Color(1.0, 0.80, 0.30)
+const AMBER := Color(1.0, 0.62, 0.18)
+const PINK := Color(1.0, 0.62, 0.78)
+const GREY := Color(0.62, 0.66, 0.72)
+
+var sim: Sim
+var world: World
+var hud: Hud
+var overlay: Control
+var dial: Control
+var gauge: Control
+var puzzle: Control
+var night: Control
+var _gears: Control
+
+var winding := false
+var wind_t := 0.0
+var _jam_flash := 0.0
+
+var _drop: MeshInstance3D
+var _blooms: Array[MeshInstance3D] = []
+var _bloom_at: Array[Vector3] = []
+var _joint: MeshInstance3D
+var _gilded: MeshInstance3D
+var _gilded_from := Vector3.ZERO
+var _mites: Array[MeshInstance3D] = []
+var _mite_off: Array[Vector3] = []
+var _surge: MeshInstance3D
+var _t := 0.0
+
+
+func setup(s: Sim, w: World, h: Hud) -> void:
+	sim = s
+	world = w
+	hud = h
+	overlay = Control.new()
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.root.add_child(overlay)
+	hud.root.move_child(overlay, 0)
+	dial = Control.new()
+	dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dial.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dial.draw.connect(_draw_dial.bind(dial))
+	overlay.add_child(dial)
+	gauge = Control.new()
+	gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gauge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gauge.draw.connect(_draw_gauge.bind(gauge))
+	overlay.add_child(gauge)
+	_build_props()
+	_build_puzzle()
+	_build_night()
+	sim.event.connect(_on_event)
+
+
+# --- 3D props ------------------------------------------------------------------------
+
+func _glow(c: Color, energy := 1.2, alpha := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(c, alpha)
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = energy
+	m.metallic = 0.6
+	m.roughness = 0.25
+	if alpha < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m
+
+
+func _prop(mesh: Mesh, mat: Material) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visible = false
+	world.add_child(m)
+	return m
+
+
+func _sphere(r: float) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = 16
+	s.rings = 8
+	return s
+
+
+func _build_props() -> void:
+	_drop = _prop(_sphere(0.09), _glow(AMBER, 1.5, 0.85))
+	for i in 3:
+		_blooms.append(_prop(_sphere(0.075), _glow(PINK, 1.8)))
+		_bloom_at.append(Vector3.ZERO)
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.06
+	torus.outer_radius = 0.13
+	_joint = _prop(torus, _glow(Color(0.95, 0.85, 0.5), 0.9))
+	var cog := CylinderMesh.new()
+	cog.top_radius = 0.16
+	cog.bottom_radius = 0.16
+	cog.height = 0.05
+	cog.radial_segments = 12
+	_gilded = _prop(cog, _glow(GOLD, 2.4))
+	var mite := _sphere(0.06)
+	for i in 3:
+		var m := _prop(mite, _glow(Color(0.35, 0.37, 0.42), 0.15))
+		m.scale = Vector3(1.0, 0.55, 1.3)
+		_mites.append(m)
+		_mite_off.append(Vector3.ZERO)
+	_surge = _prop(_sphere(0.6), _glow(Color(0.75, 0.8, 0.9), 0.6, 0.35))
+
+
+func _drop_pos() -> Vector3:
+	return world.tree.gear_pos("sap_tap") + Vector3(0.0, -0.32, 0.0)
+
+
+func _joint_pos() -> Vector3:
+	var j := sim.hands.joint(sim.hands.squeak)
+	if j.is_empty():
+		return Vector3.ZERO
+	return (world.tree.gear_pos(j.a) + world.tree.gear_pos(j.b)) * 0.5
+
+
+func _gilded_pos() -> Vector3:
+	var k := 1.0 - clampf(sim.hands.gilded / float(sim.hands.cfg.gilded_fall), 0.0, 1.0)
+	var to := world.tree.gear_pos("trunk") + Vector3(0.0, -0.6, 0.0)
+	return _gilded_from.lerp(to, k * k)
+
+
+# --- Every frame ------------------------------------------------------------------------
+
+func advance(dt: float) -> void:
+	_t += dt
+	var hd := sim.hands
+	if winding:
+		wind_t += dt
+		if wind_t / float(hd.cfg.wind_seconds) > 1.0 and not hd.easy():
+			end_wind()
+	_jam_flash = maxf(0.0, _jam_flash - dt)
+	# The drop at the Sap Tap swells, and glows when it is ready.
+	_drop.visible = int(sim.s.rings.sap_tap) > 0 and hd.drop > 0.05
+	if _drop.visible:
+		_drop.global_position = _drop_pos() + Vector3(0, -0.08 * hd.drop, 0)
+		var k := 0.4 + 0.6 * hd.drop
+		_drop.scale = Vector3(k, k * (1.0 + 0.3 * hd.drop), k)
+		(_drop.material_override as StandardMaterial3D).emission_energy_multiplier = 3.0 if hd.drop >= 1.0 else 0.8
+	for i in _blooms.size():
+		_blooms[i].visible = i < hd.blooms_open
+		if _blooms[i].visible:
+			_blooms[i].global_position = _bloom_at[i]
+			_blooms[i].scale = Vector3.ONE * (1.0 + 0.15 * sin(_t * 4.0 + i))
+	_joint.visible = hd.squeak != ""
+	if _joint.visible:
+		_joint.global_position = _joint_pos()
+		_joint.rotation = Vector3(sin(_t * 9.0) * 0.4, _t * 2.0, 0.0)
+	_gilded.visible = hd.gilded >= 0.0
+	if _gilded.visible:
+		_gilded.global_position = _gilded_pos()
+		_gilded.rotation = Vector3(PI * 0.5, _t * 5.0, _t * 1.3)
+	for i in _mites.size():
+		_mites[i].visible = i < hd.mites.size()
+		if _mites[i].visible:
+			var b: String = hd.mites[i].branch
+			_mites[i].global_position = world.tree.gear_pos(b) + _mite_off[i] + Vector3(sin(_t * 3.0 + i) * 0.03, 0, cos(_t * 2.0 + i) * 0.03)
+	_surge.visible = not hd.surge.is_empty()
+	if _surge.visible:
+		var k: float = 1.0 - clampf(float(hd.surge.warn) / float(hd.cfg.surge_warn), 0.0, 1.0)
+		_surge.global_position = world.tree.gear_pos(hd.surge.branch)
+		_surge.scale = Vector3.ONE * (0.4 + 0.9 * k)
+	dial.queue_redraw()
+	gauge.queue_redraw()
+	_advance_night(dt)
+
+
+# --- The winding dial ----------------------------------------------------------------------
+
+func begin_wind() -> void:
+	if sim.hands.jam > 0.0:
+		Game.sfx.play("thud", 0.4, 1.6)
+		return
+	winding = true
+	wind_t = 0.0
+
+
+func cancel_wind() -> void:
+	winding = false
+
+
+## Releases the mainspring. A short press is a plain tend.
+func end_wind() -> Dictionary:
+	if not winding:
+		return {}
+	winding = false
+	var hd := sim.hands
+	var frac := wind_t / float(hd.cfg.wind_seconds)
+	var quick := wind_t < float(hd.cfg.click_seconds)
+	var beat := 1 if Game.sfx.on_beat() else (0 if Game.sfx.beat_phase() >= 0.0 else -1)
+	var r := hd.strike(frac, beat, quick)
+	var at := world.tree.gear_pos("trunk")
+	match r.kind:
+		"clean":
+			hud.float_text(at, "+%s  Clean Strike%s" % [Sim.fmt(r.n), "  x%d" % r.run if r.run > 1 else ""], GOLD)
+			world.tree.pulse("trunk")
+			world.sparks(at, GOLD)
+			Game.sfx.note(mini(12 + 2 * int(r.get("run", 0)), 26), 0.35)
+			hd.visitor_tick(2.0)
+		"plain":
+			hud.float_text(at, "+" + Sim.fmt(r.n))
+			world.tree.pulse("trunk")
+			world.sparks(at)
+			Game.sfx.play("wind", 0.5, randf_range(0.95, 1.1))
+			hd.visitor_tick(1.0)
+		"jam":
+			_jam_flash = float(hd.cfg.jam_seconds)
+			hud.float_text(at, "Jammed!", UiKit.WARN)
+			world.sparks(at, Color(0.85, 0.85, 0.85))
+			Game.sfx.play("thud", 0.7, 0.6)
+	hd.update_visitor_early()
+	return r
+
+
+func _draw_dial(c: Control) -> void:
+	var hd := sim.hands
+	if not winding and _jam_flash <= 0.0:
+		return
+	var at := world.tree.gear_pos("trunk")
+	if world.cam.is_position_behind(at):
+		return
+	var p := world.cam.unproject_position(at)
+	var r := 54.0
+	var top := -PI * 0.5
+	c.draw_arc(p, r, 0.0, TAU, 64, Color(0.1, 0.06, 0.03, 0.75), 12.0, true)
+	if _jam_flash > 0.0:
+		c.draw_arc(p, r, 0.0, TAU, 64, Color(UiKit.WARN, 0.4 + 0.4 * sin(_t * 20.0)), 8.0, true)
+		return
+	var z := hd.zone() if not hd.easy() else 1.0
+	c.draw_arc(p, r, top - TAU * z, top, 24, Color(GOLD, 0.55), 12.0, true)
+	var frac := minf(wind_t / float(hd.cfg.wind_seconds), 1.0)
+	var in_zone := hd.easy() or frac >= 1.0 - z
+	c.draw_arc(p, r, top, top + TAU * frac, 64, GOLD if in_zone else UiKit.BRASS, 7.0, true)
+	var tip := p + Vector2.from_angle(top + TAU * frac) * r
+	c.draw_circle(tip, 7.0, GOLD if in_zone else UiKit.CREAM)
+	if Game.sfx.beat_phase() >= 0.0 and sim.s.get("beat_on", true):
+		var ph := Game.sfx.beat_phase()
+		c.draw_arc(p, r + 13.0, 0.0, TAU, 48, Color(GOLD, 0.35 * pow(1.0 - ph, 3.0)), 3.0, true)
+	if int(hd.h.run) > 1:
+		c.draw_string(hud.bold_font, p + Vector2(-30, r + 30), "Run x%d" % int(hd.h.run), HORIZONTAL_ALIGNMENT_CENTER, 60, 16, GOLD)
+
+
+## The Refinery's pressure gauge, beside its gear.
+func _draw_gauge(c: Control) -> void:
+	if int(sim.s.rings.refinery) <= 0:
+		return
+	var at := world.tree.gear_pos("refinery")
+	if world.cam.is_position_behind(at):
+		return
+	var p := gauge_point()
+	var r := 18.0
+	c.draw_circle(p, r + 3.0, Color(0.1, 0.06, 0.03, 0.85))
+	c.draw_arc(p, r, PI * 1.15, PI * 1.85, 16, Color(0.45, 0.85, 0.5, 0.9), 5.0, true)
+	var left := sim.hands.valve_left() / float(sim.hands.cfg.valve_seconds)
+	# The needle sits in the green while the valve holds, and drifts out as it wears off.
+	var drift := 1.0 - left if left > 0.0 else 1.0
+	var ang := PI * 1.5 + (0.75 * PI * 0.5 + 0.25) * drift * (1.0 if int(_t / 7.0) % 2 == 0 else -1.0)
+	c.draw_line(p, p + Vector2.from_angle(ang) * (r - 3.0), UiKit.CREAM, 2.5, true)
+	c.draw_circle(p, 3.0, UiKit.BRASS)
+	if left <= 0.0:
+		c.draw_arc(p, r + 6.0, 0.0, TAU, 32, Color(GOLD, 0.4 + 0.3 * sin(_t * 5.0)), 2.0, true)
+
+
+func gauge_point() -> Vector2:
+	var at := world.tree.gear_pos("refinery")
+	var px := hud._pixel_radius(at, world.tree.gear_radius("refinery"))
+	return world.cam.unproject_position(at) + Vector2(px + 26.0, -px * 0.4)
+
+
+# --- Picking and clicking ------------------------------------------------------------------
+
+func _near(at: Vector3, r: float, mouse: Vector2, slack := 10.0) -> bool:
+	if world.cam.is_position_behind(at):
+		return false
+	return world.cam.unproject_position(at).distance_to(mouse) < hud._pixel_radius(at, r) + slack
+
+
+## What the mouse is over, or "" if none of active play's things.
+func pick(mouse: Vector2) -> String:
+	var hd := sim.hands
+	if hd.gilded >= 0.0 and _near(_gilded_pos(), 0.2, mouse, 22.0):
+		return "gilded"
+	for i in mini(hd.mites.size(), _mites.size()):
+		if _mites[i].visible and _near(_mites[i].global_position, 0.08, mouse, 14.0):
+			return "mite:%d" % i
+	if not hd.surge.is_empty() and _near(world.tree.gear_pos(hd.surge.branch), 0.6, mouse):
+		return "surge"
+	if hd.drop >= 1.0 and _drop.visible and _near(_drop.global_position, 0.1, mouse, 14.0):
+		return "drop"
+	for i in hd.blooms_open:
+		if _near(_bloom_at[i], 0.08, mouse, 14.0):
+			return "bloom"
+	if hd.squeak != "" and _near(_joint_pos(), 0.13, mouse, 12.0):
+		return "joint"
+	if int(sim.s.rings.refinery) > 0 and gauge_point().distance_to(mouse) < 24.0:
+		return "valve"
+	return ""
+
+
+func click(id: String) -> void:
+	var hd := sim.hands
+	if id == "gilded":
+		var at := _gilded_pos()
+		var got := hd.catch_gilded()
+		world.sparks(at, GOLD)
+		Game.sfx.tune([12, 16, 19, 24], 0.06, 0.35)
+		hud.float_text(at, _boon_text(got), GOLD)
+	elif id.begins_with("mite:"):
+		var i := int(id.trim_prefix("mite:"))
+		var at := _mites[i].global_position
+		if hd.flick_mite(i):
+			_mite_off.remove_at(i)
+			_mite_off.append(Vector3.ZERO)
+			world.sparks(at, GREY)
+			Game.sfx.play("click", 0.6, 0.7)
+	elif id == "surge":
+		var at := world.tree.gear_pos(hd.surge.branch)
+		if hd.repel_surge():
+			world.sparks(at, Color(1.0, 0.85, 0.6))
+			Game.sfx.tune([0, 7, 12, 19], 0.08, 0.4)
+			hud.float_text(at, "Driven back!", GOLD)
+	elif id == "drop":
+		var at := _drop.global_position
+		var n := hd.pump_tap()
+		if n > 0.0:
+			hud.float_text(at, "+%s Sap" % Sim.fmt(n), AMBER)
+			Game.sfx.note(14, 0.2)
+			world.tree.pulse("sap_tap")
+	elif id == "bloom":
+		var at := _bloom_at[0]
+		var n := hd.pick_blossom()
+		if n > 0.0:
+			_bloom_at.remove_at(0)
+			_bloom_at.append(Vector3.ZERO)
+			hud.float_text(at, "+%s Blossoms" % Sim.fmt(n), PINK)
+			Game.sfx.note(19, 0.2)
+			world.sparks(at, PINK)
+	elif id == "joint":
+		var at := _joint_pos()
+		if hd.oil_joint():
+			world.sparks(at, Color(1.0, 0.9, 0.6))
+			Game.sfx.play("brush", 0.6, 0.7)
+			hud.float_text(at, "Oiled: both branches faster", Color(1.0, 0.9, 0.6))
+		else:
+			hud.float_text(at, "Needs %s Oil" % Sim.fmt(hd.joint_cost()), UiKit.WARN)
+	elif id == "valve":
+		if hd.nudge_valve():
+			Game.sfx.play("click", 0.5, 1.3)
+			world.tree.pulse("refinery")
+			hud.float_text(world.tree.gear_pos("refinery"), "Valve in the green", Color(0.6, 0.95, 0.6))
+
+
+func _boon_text(got: Dictionary) -> String:
+	if got.has("gears"):
+		return "+%s Gears" % Sim.fmt(got.gears)
+	if got.has("item"):
+		return sim.bal.items[got.item].name
+	if got.has("box"):
+		return sim.bal.boxes[got.box].name
+	return "Gilded Gear"
+
+
+func _on_event(kind: String, d: Dictionary) -> void:
+	if sim.away:
+		return
+	match kind:
+		"bloom_open":
+			var i := sim.hands.blooms_open - 1
+			if i >= 0 and i < _bloom_at.size():
+				_bloom_at[i] = world.tree.canopy_point()
+		"squeak":
+			Game.sfx.play("wind", 0.35, 0.55)
+		"gilded":
+			_gilded_from = world.tree.canopy_point()
+			Game.sfx.note(24, 0.2)
+		"mite":
+			var i := sim.hands.mites.size() - 1
+			if i < _mite_off.size():
+				_mite_off[i] = Vector3(randf_range(-0.15, 0.15), randf_range(0.05, 0.15), randf_range(-0.15, 0.15))
+		"surge":
+			hud.say("The frost is gathering at the %s! Click it to drive it back." % sim.bal.branches[d.branch].name.to_lower(), 5.0)
+			Game.sfx.play("thud", 0.5, 0.5)
+		"surge_hit":
+			hud.toast("The Stillness surged into the %s" % sim.bal.branches[d.branch].name, UiKit.WARN)
+		"surge_repelled":
+			pass
+		"seized":
+			_open_puzzle()
+		"seized_solved":
+			_close_puzzle()
+			hud.toast("The %s's joint turns free" % sim.bal.branches[d.branch].name, GOLD)
+			Game.sfx.tune([0, 4, 7, 12], 0.1, 0.4)
+		"hallmark":
+			hud.toast("Hallmark: %s. %s" % [d.name, d.text], GOLD)
+			Game.sfx.tune([12, 16, 19, 24, 28], 0.09, 0.35)
+		"order_new":
+			pass
+		"order_done":
+			hud.toast("Commission done: %s" % sim.bal.boxes[d.box].name, SOFT_GOLD)
+		"visitor":
+			_open_night(d.big)
+		"visitor_gone":
+			_close_night(d)
+
+
+const SOFT_GOLD := Color(0.98, 0.86, 0.55)
+
+
+# --- Seized joints ---------------------------------------------------------------------------
+
+func _build_puzzle() -> void:
+	puzzle = PanelContainer.new()
+	puzzle.add_theme_stylebox_override("panel", hud.plate(16))
+	puzzle.visible = false
+	var v := VBoxContainer.new()
+	puzzle.add_child(v)
+	v.add_child(hud.title("A seized joint", 20))
+	v.add_child(hud.para("Frost has locked this joint. Turn the gears until every mark points up. Each gear turns the next one back.", 360, 15))
+	var gears := Control.new()
+	gears.name = "Gears"
+	gears.custom_minimum_size = Vector2(360, 90)
+	gears.mouse_filter = Control.MOUSE_FILTER_STOP
+	gears.draw.connect(_draw_puzzle.bind(gears))
+	gears.gui_input.connect(_puzzle_input.bind(gears))
+	v.add_child(gears)
+	_gears = gears
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	v.add_child(row)
+	row.add_child(hud.ghost(hud.button("Leave it for spring", _close_puzzle)))
+	hud.root.add_child(puzzle)
+	puzzle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	puzzle.position.y -= 150.0
+
+
+func _open_puzzle() -> void:
+	if sim.hands.h.seized.is_empty():
+		return
+	puzzle.visible = true
+	_gears.queue_redraw()
+	Game.sfx.play("thud", 0.5, 0.8)
+
+
+func _close_puzzle() -> void:
+	puzzle.visible = false
+
+
+func puzzle_open() -> bool:
+	return puzzle.visible
+
+
+func _gear_centers(c: Control) -> Array[Vector2]:
+	var n: int = sim.hands.h.seized.turns.size()
+	var out: Array[Vector2] = []
+	var gap := c.size.x / n
+	for i in n:
+		out.append(Vector2(gap * (i + 0.5), c.size.y * 0.5))
+	return out
+
+
+func _draw_puzzle(c: Control) -> void:
+	if sim.hands.h.seized.is_empty():
+		return
+	var turns: Array = sim.hands.h.seized.turns
+	var cs := _gear_centers(c)
+	for i in cs.size():
+		var p := cs[i]
+		var r := 32.0
+		var ok := int(turns[i]) == 0
+		for k in 10:
+			var a := TAU * k / 10.0 + int(turns[i]) * PI * 0.5
+			c.draw_line(p + Vector2.from_angle(a) * (r - 2), p + Vector2.from_angle(a) * (r + 6), UiKit.BRASS, 6.0)
+		c.draw_circle(p, r, Color(0.55, 0.42, 0.2) if not ok else Color(0.75, 0.6, 0.25))
+		c.draw_circle(p, 6.0, UiKit.INK)
+		var mark := Vector2.from_angle(-PI * 0.5 + int(turns[i]) * PI * 0.5)
+		c.draw_line(p, p + mark * (r - 6.0), GOLD if ok else UiKit.CREAM, 4.0, true)
+
+
+func _puzzle_input(e: InputEvent, c: Control) -> void:
+	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if sim.hands.h.seized.is_empty():
+		return
+	var cs := _gear_centers(c)
+	for i in cs.size():
+		if cs[i].distance_to(e.position) < 40.0:
+			sim.hands.turn_gear(i)
+			Game.sfx.play("click", 0.5, 0.9 + 0.1 * i)
+			c.queue_redraw()
+			return
+
+
+# --- The Night Visitor ------------------------------------------------------------------------
+
+func _build_night() -> void:
+	night = Control.new()
+	night.set_anchors_preset(Control.PRESET_FULL_RECT)
+	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	night.visible = false
+	night.draw.connect(_draw_night.bind(night))
+	hud.root.add_child(night)
+	hud.root.move_child(night, 0)
+
+
+func _open_night(big: bool) -> void:
+	night.visible = true
+	world.pim.cheer()
+	Game.sfx.play("thud", 0.8, 0.45)
+	if big:
+		hud.say("The glass is frosting over... something's on the roof. Wind the tree! Keep it ticking, loud as you can!", 7.0)
+	else:
+		hud.say("It's back on the roof. Keep the tree ticking!", 5.0)
+
+
+func _close_night(d: Dictionary) -> void:
+	night.visible = false
+	if d.big:
+		hud.say("It's gone. It was looking at me. Why was it looking at me?", 6.0)
+	else:
+		hud.say("Gone again. I don't like how quiet it is.", 4.0)
+
+
+func _advance_night(_dt: float) -> void:
+	if night.visible:
+		night.queue_redraw()
+
+
+## A frost vignette, the tall shape on the roof, and how loud the ticking is.
+func _draw_night(c: Control) -> void:
+	var hd := sim.hands
+	if hd.visitor.is_empty():
+		return
+	var sz := c.size
+	var lvl := hd.visitor_level()
+	var frost := Color(0.75, 0.82, 0.92, 0.38 * (1.0 - 0.6 * lvl))
+	for i in 6:
+		var w := 70.0 - i * 10.0
+		c.draw_rect(Rect2(0, 0, sz.x, w), Color(frost, frost.a / (i + 1)))
+		c.draw_rect(Rect2(0, sz.y - w, sz.x, w), Color(frost, frost.a / (i + 1)))
+		c.draw_rect(Rect2(0, 0, w, sz.y), Color(frost, frost.a / (i + 1)))
+		c.draw_rect(Rect2(sz.x - w, 0, w, sz.y), Color(frost, frost.a / (i + 1)))
+	# The silhouette leans in, and backs away as the ticking grows.
+	var x := sz.x * 0.5 + (1.0 - lvl) * 40.0 * sin(_t * 0.7)
+	var y := 30.0 - lvl * 120.0
+	var sh := Color(0.04, 0.05, 0.08, 0.85 * (1.0 - lvl * 0.7))
+	var body := PackedVector2Array([
+		Vector2(x - 40, y + 150), Vector2(x - 10, y + 95), Vector2(x + 30, y + 90),
+		Vector2(x + 52, y + 120), Vector2(x + 20, y + 160), Vector2(x - 20, y + 165)])
+	c.draw_colored_polygon(body, sh)
+	c.draw_line(Vector2(x + 25, y + 95), Vector2(x + 40, y + 40), sh, 7.0, true)
+	c.draw_circle(Vector2(x + 42, y + 34), 11.0, sh)
+	c.draw_line(Vector2(x + 50, y + 34), Vector2(x + 105, y + 44 + 8.0 * sin(_t * 1.3)), sh, 4.0, true)
+	c.draw_line(Vector2(x - 8, y + 160), Vector2(x - 14, y + 260), sh, 3.0)
+	c.draw_line(Vector2(x + 12, y + 160), Vector2(x + 18, y + 260), sh, 3.0)
+	c.draw_circle(Vector2(x + 45, y + 31), 3.0, Color(0.85, 0.92, 1.0, 0.8 * (1.0 - lvl)))
+	# The ticking meter.
+	var mw := 320.0
+	var r := Rect2(sz.x * 0.5 - mw * 0.5, sz.y - 150.0, mw, 14.0)
+	c.draw_rect(r.grow(3.0), Color(0.1, 0.06, 0.03, 0.85))
+	c.draw_rect(Rect2(r.position, Vector2(mw * lvl, r.size.y)), GOLD)
+	c.draw_string(hud.bold_font, r.position + Vector2(0, -8), "Keep it ticking: wind the mainspring", HORIZONTAL_ALIGNMENT_CENTER, mw, 16, UiKit.CREAM)
