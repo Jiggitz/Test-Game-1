@@ -39,6 +39,7 @@ func setup(s: Sim, w: World, h: Hud) -> void:
 	sim = s
 	world = w
 	hud = h
+	hud.hands_view = self
 	overlay = Control.new()
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -290,6 +291,56 @@ func _near(at: Vector3, r: float, mouse: Vector2, slack := 10.0) -> bool:
 	return world.cam.unproject_position(at).distance_to(mouse) < hud._pixel_radius(at, r) + slack
 
 
+## Where Pim's guiding ring goes for one of active play's things, in screen pixels.
+## {} while it is out of sight, {"gone": true} when there is nothing to ring.
+func guide_target(id: String) -> Dictionary:
+	var hd := sim.hands
+	var at := Vector3.ZERO
+	var r := 0.12
+	match id:
+		"drop":
+			if int(sim.s.rings.sap_tap) <= 0:
+				return {"gone": true}
+			at = _drop_pos()
+		"bloom":
+			if int(sim.s.rings.bloom) <= 0:
+				return {"gone": true}
+			if hd.blooms_open <= 0:
+				return _limb("bloom")
+			at = _bloom_at[0]
+		"valve":
+			if int(sim.s.rings.refinery) <= 0:
+				return {"gone": true}
+			return {"shape": {"c": gauge_point(), "r": 30.0}}
+		"joint":
+			if hd.squeak == "":
+				return {"gone": true}
+			at = _joint_pos()
+		"gilded":
+			if hd.gilded < 0.0:
+				return {"gone": true}
+			at = _gilded_pos()
+			r = 0.22
+		"mite":
+			if hd.mites.is_empty() or _mites.is_empty():
+				return {"gone": true}
+			at = _mites[0].global_position
+		"surge":
+			if hd.surge.is_empty():
+				return {"gone": true}
+			return _limb(hd.surge.branch)
+	if world.cam.is_position_behind(at):
+		return {}
+	return {"shape": {"c": world.cam.unproject_position(at), "r": maxf(24.0, hud._pixel_radius(at, r) + 10.0)}}
+
+
+func _limb(b: String) -> Dictionary:
+	var pos := world.tree.gear_pos(b)
+	if world.cam.is_position_behind(pos):
+		return {}
+	return {"shape": {"c": world.cam.unproject_position(pos), "r": maxf(26.0, hud._pixel_radius(pos, world.tree.gear_radius(b)) + 8.0)}}
+
+
 ## What the mouse is over, or "" if none of active play's things.
 func pick(mouse: Vector2) -> String:
 	var hd := sim.hands
@@ -444,6 +495,7 @@ func _build_puzzle() -> void:
 	v.add_child(row)
 	row.add_child(hud.ghost(hud.button("Leave it for spring", _close_puzzle)))
 	hud.root.add_child(puzzle)
+	hud.root.move_child(puzzle, hud.guide.get_index())	# under the lesson and its guide
 	puzzle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
 	puzzle.position.y -= 150.0
 
@@ -514,6 +566,7 @@ func _build_night() -> void:
 	night.visible = false
 	night.draw.connect(_draw_night.bind(night))
 	hud.root.add_child(night)
+	hud.root.move_child(night, hud.guide.get_index())	# under the lesson and its guide
 	hud.root.move_child(night, 0)
 
 

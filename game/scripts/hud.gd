@@ -28,6 +28,7 @@ var card: PanelContainer
 var card_w: Dictionary = {}     ## the branch card's buttons, for Pim's guiding ring
 var targets: Dictionary = {}    ## buttons in the open panel that a lesson can point at
 var guide: GuideLayer
+var hands_view: HandsView        ## set by HandsView, for the guiding ring
 var lesson_hint: Label
 var _steps: Array = []          ## what this line of the lesson asks the player to do
 var _step: Dictionary = {}
@@ -1451,7 +1452,7 @@ func refresh() -> void:
 		boosts_box.remove_child(c)
 		c.queue_free()
 	for b: Dictionary in sim.s.boosts:
-		boosts_box.add_child(_shade(label("%s  x%d  %s" % [b.name, int(b.mul), Sim.clock(b.left)], 15, TEAL, true)))
+		boosts_box.add_child(_shade(label("%s  x%s  %s" % [b.name, str(snappedf(float(b.mul), 0.01)), Sim.clock(b.left)], 15, TEAL, true)))
 	if int(sim.s.ward) > 0:
 		boosts_box.add_child(_shade(label("Frost Ward, until spring", 15, TEAL, true)))
 	_medal("shears", sim.can_prune() or int(sim.s.prunes) > 0 or not sim.s.offer.is_empty(), 1 if sim.can_prune() else 0, true)
@@ -1650,4 +1651,6 @@ func _resolve(at: String) -> Dictionary:
 			return _ctl(year_panel)
 		"ribbon":
 			return _ctl(res.gears.cell.get_parent().get_parent())
+		"hand":
+			return hands_view.guide_target(p[1]) if hands_view else {"gone": true}
 	return {}
