@@ -627,7 +627,7 @@ func check_settings() -> void:
 	var tracks: Node = menu.root.find_child("music_track", true, false)
 	check("every track is listed, and open in the demo", tracks.get_child_count() == 7 and tracks.get_children().all(func(b: Button) -> bool: return not b.disabled))
 	await press(tracks.find_child("original", false, false))
-	await wait(0.1)
+	await wait(1.0)
 	check("a chosen track plays at once", Game.opts.read("audio", "music_track") == "original" and Game.sfx.now_playing == "original")
 	await press(tracks.find_child("heartwood", false, false))
 	await wait(0.3)

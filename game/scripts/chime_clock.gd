@@ -330,14 +330,15 @@ func _build_bell() -> void:
 	stand.name = "BellStand"
 	var bell := _part(Meshes.lathe([Vector2(0.0, 0.17), Vector2(0.06, 0.165), Vector2(0.1, 0.12), Vector2(0.12, 0.04), Vector2(0.16, 0.0), Vector2(0.15, -0.01), Vector2(0.0, -0.01)], 32), _bell_mat, Vector3(0.62, 1.16, -0.05))
 	bell.name = "Bell"
+	bell.scale = Vector3.ONE * 1.5
 	_hammer = Node3D.new()
-	_hammer.position = Vector3(0.98, 0.9, -0.05)
+	_hammer.position = Vector3(1.04, 0.86, -0.05)
 	_root.add_child(_hammer)
-	_part(Meshes.tube([Vector3.ZERO, Vector3(-0.08, 0.2, 0), Vector3(-0.17, 0.3, 0)], 0.018, 6), _brass(), Vector3.ZERO, _hammer)
+	_part(Meshes.tube([Vector3.ZERO, Vector3(-0.06, 0.22, 0), Vector3(-0.13, 0.36, 0)], 0.022, 6), _brass(), Vector3.ZERO, _hammer)
 	var head := SphereMesh.new()
-	head.radius = 0.04
-	head.height = 0.08
-	_part(head, ClockTree.metal(Color(0.55, 0.38, 0.22), 0.4, 0.3, 3.0), Vector3(-0.18, 0.31, 0), _hammer)
+	head.radius = 0.055
+	head.height = 0.11
+	_part(head, ClockTree.metal(Color(0.55, 0.38, 0.22), 0.4, 0.3, 3.0), Vector3(-0.14, 0.37, 0), _hammer)
 	_hammer.rotation.z = -0.35
 
 
@@ -382,6 +383,6 @@ func _process(dt: float) -> void:
 	var swing := smoothstep(0.85, 1.0, _ring) + _ring * 0.15
 	_hammer.rotation.z = -0.35 + swing * 0.45
 	_bell_mat.set_shader_parameter("glow", Color(1.0, 0.75, 0.3))
-	_bell_mat.set_shader_parameter("glow_power", _ring * 2.5)
-	_bell_light.light_energy = _ring * 3.0
+	_bell_mat.set_shader_parameter("glow_power", _ring * 4.0)
+	_bell_light.light_energy = _ring * 5.0
 	_root.rotation.z = sin(_t * 40.0) * 0.012 * _ring

@@ -40,6 +40,7 @@ var invert := false
 var drifting := false           ## the slow camera behind the main menu
 var _drift := 0.0
 var _petal_share := 1.0
+var close_up := Vector3.ZERO      ## screenshots: a camera offset from Pim, or zero
 var at_desk := false            ## look at the Ledger on Ottilie's workbench
 var _desk := 0.0
 var _yaw_v := 0.0
@@ -918,6 +919,9 @@ func _advance_cam(dt: float) -> void:
 	if d > 0.0:
 		pos = pos.lerp(Vector3(-6.0, 3.3, -3.4), d)
 		target = target.lerp(Vector3(-7.4, 1.5, -6.6), d)
+	if close_up != Vector3.ZERO:
+		target = pim.global_position + Vector3(0, 0.05, 0)
+		pos = target + pim.global_basis * close_up
 	cam.position = pos
 	cam.look_at(target)
 

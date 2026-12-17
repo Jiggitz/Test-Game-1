@@ -128,7 +128,7 @@ func _process(dt: float) -> void:
 		world.tree.set_bud(id, sim.bud_open(id) and int(sim.s.rings[id]) == 0)
 	world.set_thaw(sim.thaw_radius())
 	world.tree.spin = 2.2 if sim.oiled_left() > 0.0 else (1.6 if sim.speed() > 1.0 else 1.0)
-	world.pim.scarf.visible = sim.s.scarf
+	world.pim.scarf.visible = sim.s.scarf and not (Game.args.has("pim") and not Game.args.has("scarf"))
 	world.advance(dt)
 	_tick += dt
 	if _tick >= 1.0:
@@ -362,6 +362,10 @@ func _shoot() -> void:
 		world._zoom_goal = float(a.zoom)
 	if a.has("pitch"):
 		world._pitch_goal = float(a.pitch)
+	if a.has("pim"):
+		var v: PackedStringArray = str(a.pim).split(",")
+		world.close_up = Vector3(float(v[0]), float(v[1]), float(v[2]))
+		world.cam.fov = float(a.get("fov", "30"))
 	if a.has("nohud"):
 		hud.visible = false
 	if a.has("ui"):
@@ -405,6 +409,16 @@ func _shoot() -> void:
 		for i in 4:
 			world.drop_fruit(i == 0)
 	await get_tree().create_timer(float(a.get("wait", "2.0"))).timeout
+	if a.has("strike"):
+		hud.watch.strike()
+		await get_tree().create_timer(float(a.strike)).timeout
+	if a.has("crop"):
+		var c: PackedStringArray = str(a.crop).split(",")
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().get_region(Rect2i(int(c[0]), int(c[1]), int(c[2]), int(c[3]))).save_png(a.shot)
+		Game.tidy()
+		get_tree().quit()
+		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(a.shot)
 	print("fps ", Engine.get_frames_per_second(), "  primitives ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))

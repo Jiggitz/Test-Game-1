@@ -45,20 +45,20 @@ func _ready() -> void:
 	copper.set_shader_parameter("engrave_scale", 14.0)
 	var dark := ClockTree.metal(Color(0.30, 0.20, 0.12), 0.45, 0.3, 5.0)
 	var russet := _feathers(Color(0.55, 0.24, 0.11), Color(0.30, 0.12, 0.06), 0.25, 0.55)
-	var flame := _feathers(Color(0.98, 0.56, 0.22), Color(0.62, 0.16, 0.07), 0.3, 0.4)
+	var flame := _feathers(Color(0.90, 0.46, 0.20), Color(0.55, 0.16, 0.07), 0.3, 0.4)
 	var wing_a := _feathers(Color(0.93, 0.52, 0.24), Color(0.42, 0.13, 0.07), 0.35, 0.4)
 	var wing_b := _feathers(Color(0.80, 0.33, 0.16), Color(0.33, 0.10, 0.05), 0.35, 0.42)
 	var capped := _feathers(Color(0.95, 0.74, 0.36), Color(0.72, 0.36, 0.16), 0.75, 0.25)
-	var fluff := _feathers(CREAM, Color(0.80, 0.66, 0.46), 0.0, 0.8)
-	fluff.set_shader_parameter("tip_from", 0.3)
-	fluff.set_shader_parameter("barbs", 2.0)
 	var cream := StandardMaterial3D.new()
 	cream.albedo_color = CREAM
 	cream.roughness = 0.85
+	var fluff := _feathers(CREAM, Color(0.80, 0.66, 0.46), 0.0, 0.8)
+	fluff.set_shader_parameter("tip_from", 0.3)
+	fluff.set_shader_parameter("barbs", 2.0)
 
 	_body = Node3D.new()
 	add_child(_body)
-	_build_body(brass, plain, copper, russet, fluff)
+	_build_body(brass, plain, copper, russet, fluff, cream)
 	_build_head(brass, plain, copper, flame, fluff, cream)
 	_build_wings(brass, wing_a, wing_b, capped)
 	_build_tail(wing_a, wing_b)
@@ -116,7 +116,8 @@ static func _feather_mesh() -> ArrayMesh:
 	var at := func(i: int, j: int) -> Vector3:
 		var t := float(i) / rows
 		var u := float(j) / cols * 2.0 - 1.0
-		var w := 0.5 * sin(PI * pow(t, 0.55)) * (1.0 - 0.25 * t)
+		# Full through the middle, with a rounded tip rather than a point.
+		var w := 0.5 * pow(sin(PI * pow(t, 0.7)), 0.45) * (1.0 - 0.2 * t)
 		if i == rows:
 			w = 0.0
 		return Vector3(u * w, t, 0.12 * t * t - 0.06 * absf(u) * w)
@@ -137,7 +138,7 @@ func _plume(parent: Node3D, mat: Material, root: Vector3, along: Vector3, face: 
 	var y := along.normalized()
 	var z := (face - y * face.dot(y)).normalized()
 	var x := y.cross(z)
-	n.basis = Basis(x, y, z) * Basis.from_scale(Vector3(width, length, 1.0))
+	n.basis = Basis(x, y, z) * Basis.from_scale(Vector3(width, length, length))
 	if fluffs:
 		_fluff.append([n, n.basis, x])
 	return n
@@ -145,30 +146,31 @@ func _plume(parent: Node3D, mat: Material, root: Vector3, along: Vector3, face: 
 
 # --- Body ---------------------------------------------------------------------------------
 
-func _build_body(brass: Material, plain: Material, copper: Material, russet: Material, fluff: Material) -> void:
+func _build_body(brass: Material, plain: Material, copper: Material, russet: Material, fluff: Material, fluff_ball: Material) -> void:
 	var core := _part(_body, _ball(0.29), russet, Vector3.ZERO)
 	core.scale = Vector3(0.95, 1.0, 1.12)
 	core.rotation.x = 0.35
 	# Russet scale-feathers on the flanks and back, overlapping like shingles.
-	for row in 4:
-		for k in 7:
-			var a := -PI * 0.75 + k * PI * 0.25
-			var y := 0.12 - row * 0.09
-			var r := 0.27 - absf(y) * 0.35
-			var at := Vector3(sin(a) * r, y, cos(a) * r - 0.04)
-			if cos(a) > 0.55:
+	for row in 6:
+		for k in 13:
+			var a := TAU * (k + row * 0.5) / 13.0
+			var e := 0.8 - row * 0.27
+			if cos(a) > 0.5:
 				continue
-			_plume(_body, russet, at + Vector3(0, 0.05, 0), Vector3(0, -1, -0.25), Vector3(sin(a), 0.2, cos(a)), 0.13, 0.12)
+			var d := Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e))
+			var at := core.transform * (d * 0.3)
+			var normal := (core.basis.inverse().transposed() * d).normalized()
+			_plume(_body, russet, at, Vector3(0, -1, -0.2), normal, 0.13, 0.12)
 	# The engraved breastplate, and its rivets.
-	var plate := _part(_body, _ball(0.29), brass, Vector3(0, -0.02, 0.09))
-	plate.scale = Vector3(0.86, 0.92, 0.75)
+	var plate := _part(_body, _ball(0.29), brass, Vector3(0, -0.08, 0.1))
+	plate.scale = Vector3(0.9, 0.82, 0.8)
 	plate.rotation.x = 0.35
 	var rivet := _ball(0.014)
 	for k in 9:
 		var a := -PI * 0.55 + k * PI * 0.1375
 		_part(_body, rivet, plain, Vector3(sin(a) * 0.24, -0.02 + cos(a) * 0.2, 0.25 - absf(sin(a)) * 0.07))
 	# A glass window in the chest with gears turning behind it.
-	var win := Vector3(0, -0.04, 0.29)
+	var win := Vector3(0, -0.05, 0.345)
 	var back := CylinderMesh.new()
 	back.top_radius = 0.13
 	back.bottom_radius = 0.13
@@ -203,10 +205,12 @@ func _build_body(brass: Material, plain: Material, copper: Material, russet: Mat
 	for k in 6:
 		var a := TAU * k / 6.0 + 0.3
 		_part(_body, rivet, plain, win + Vector3(cos(a) * 0.146, sin(a) * 0.146, 0.03))
-	# The cream ruff where the breastplate meets the head.
+	# The cream bib between the head and the breastplate, its lower edge in soft scallops.
+	var bib := _part(_body, _ball(0.2), fluff_ball, Vector3(0, 0.15, 0.13))
+	bib.scale = Vector3(1.05, 0.7, 0.9)
 	for k in 9:
-		var a := -0.9 + k * 0.225
-		_plume(_body, fluff, Vector3(sin(a) * 0.17, 0.2, 0.15 + cos(a) * 0.06), Vector3(sin(a) * 0.3, -1.0, 0.45), Vector3(sin(a), 0.2, cos(a)), 0.13, 0.11)
+		var a := -1.1 + k * 0.275
+		_plume(_body, fluff, Vector3(sin(a) * 0.19, 0.08, 0.13 + cos(a) * 0.17), Vector3(sin(a) * 0.2, -1.0, 0.15), Vector3(sin(a), 0.1, cos(a)), 0.1, 0.1)
 
 
 # --- Head ---------------------------------------------------------------------------------
@@ -225,10 +229,11 @@ func _build_head(brass: Material, plain: Material, copper: Material, flame: Mate
 	var face := _part(_head, _ball(0.19), cream, Vector3(0, -0.07, 0.07))
 	face.scale = Vector3(1.0, 0.75, 0.82)
 	for s: float in [-1.0, 1.0]:
-		for k in 5:
-			var a := 0.25 + k * 0.28
-			var root := Vector3(s * sin(a) * 0.17, -0.05 - k * 0.012, 0.05 + cos(a) * 0.1)
-			_plume(_head, fluff, root, Vector3(s * 0.55, -0.9, 0.15), Vector3(s * sin(a), 0, cos(a)), 0.12, 0.1)
+		# A soft fringe hanging from under the cheeks onto the bib.
+		for k in 6:
+			var a := 0.15 + k * 0.26
+			var root := Vector3(s * sin(a) * 0.16, -0.13, 0.07 + cos(a) * 0.125)
+			_plume(_head, fluff, root, Vector3(s * sin(a) * 0.3, -1.0, cos(a) * 0.3), Vector3(s * sin(a), -0.2, cos(a)), 0.08, 0.08)
 	for s: float in [-1.0, 1.0]:
 		var eye := Vector3(0.1 * s, 0.045, 0.16)
 		var socket := Node3D.new()
@@ -267,12 +272,13 @@ func _build_head(brass: Material, plain: Material, copper: Material, flame: Mate
 			var a := TAU * k / 8.0
 			_part(socket, rivet, plain, Vector3(cos(a) * 0.087, sin(a) * 0.087, 0.05))
 	# A short, faceted brass beak.
-	var beak := _part(_head, Meshes.lathe([Vector2(0.058, 0.0), Vector2(0.05, 0.03), Vector2(0.0, 0.11)], 4, false), plain, Vector3(0, -0.035, 0.195))
+	var beak_mat := ClockTree.metal(Color(0.80, 0.56, 0.24), 0.35, 0.3, 5.0)
+	var beak := _part(_head, Meshes.lathe([Vector2(0.046, 0.0), Vector2(0.04, 0.025), Vector2(0.0, 0.085)], 4, false), beak_mat, Vector3(0, -0.035, 0.19))
 	beak.rotation = Vector3(PI / 2 + 0.3, PI / 4, 0)
 	# The crest: a flame of orange-red feathers, swept back.
-	for k in 6:
-		var spread := (k - 2.5) * 0.12
-		_plume(_head, flame, Vector3(spread * 0.25, 0.17 - absf(spread) * 0.1, 0.06 - k * 0.035), Vector3(spread, 1.0, -0.55 - k * 0.12), Vector3(0, 0.3, 1), 0.2 + 0.04 * (3 - absf(k - 2.5)), 0.13)
+	for k in 5:
+		var spread := (k - 2.0) * 0.14
+		_plume(_head, flame, Vector3(spread * 0.2, 0.18 - absf(spread) * 0.1, 0.04 - absf(spread) * 0.08), Vector3(spread, 1.0, -0.7), Vector3(0, 0.3, 1), 0.13 + 0.03 * (2 - absf(k - 2.0)), 0.11)
 
 
 # --- Wings and tail -----------------------------------------------------------------------
@@ -286,13 +292,13 @@ func _build_wings(brass: Material, wing_a: Material, wing_b: Material, capped: M
 		var side := Vector3(s, 0.15, 0.0)
 		# Primaries underneath, then secondaries, then brass-capped coverts on top.
 		for k in 6:
-			_plume(w, wing_b if k % 2 == 0 else wing_a, Vector3(0.0, -0.04 - k * 0.012, 0.04 - k * 0.045), Vector3(s * 0.08, -0.45 - k * 0.05, -1.0), side, 0.42 - k * 0.02, 0.14)
+			_plume(w, wing_b if k % 2 == 0 else wing_a, Vector3(0.0, -0.04 - k * 0.012, 0.04 - k * 0.045), Vector3(s * 0.06, -0.5 - k * 0.025, -1.0), side, 0.42 - k * 0.02, 0.12)
 		for k in 6:
-			_plume(w, wing_a if k % 2 == 0 else wing_b, Vector3(s * 0.012, 0.0 - k * 0.01, 0.07 - k * 0.04), Vector3(s * 0.05, -0.6 - k * 0.06, -0.85), side, 0.3, 0.14)
+			_plume(w, wing_a if k % 2 == 0 else wing_b, Vector3(s * 0.012, 0.0 - k * 0.01, 0.07 - k * 0.04), Vector3(s * 0.05, -0.62 - k * 0.03, -0.85), side, 0.3, 0.12)
 		for k in 5:
 			_plume(w, capped, Vector3(s * 0.025, 0.04 - k * 0.006, 0.08 - k * 0.04), Vector3(s * 0.03, -0.75, -0.6), side, 0.17, 0.14)
-		var cap := _part(w, _ball(0.12), brass, Vector3(s * 0.03, 0.03, 0.01))
-		cap.scale = Vector3(0.35, 0.8, 1.15)
+		var cap := _part(w, _ball(0.13), brass, Vector3(s * 0.025, 0.0, 0.02))
+		cap.scale = Vector3(0.28, 0.85, 1.35)
 		cap.rotation.x = -0.4
 
 
@@ -301,8 +307,8 @@ func _build_tail(wing_a: Material, wing_b: Material) -> void:
 	_tail.position = Vector3(0, -0.06, -0.26)
 	_body.add_child(_tail)
 	for k in 7:
-		var spread := (k - 3) * 0.16
-		_plume(_tail, wing_b if k % 2 == 0 else wing_a, Vector3(spread * 0.05, absf(k - 3) * -0.008, 0.0), Vector3(spread, -0.4, -1.0), Vector3(0, 1, -0.3), 0.48 - absf(k - 3) * 0.04, 0.15)
+		var spread := (k - 3) * 0.07
+		_plume(_tail, wing_b if k % 2 == 0 else wing_a, Vector3(spread * 0.2, absf(k - 3) * 0.006, -absf(k - 3) * 0.01), Vector3(spread, -0.75, -1.0), Vector3(0, 1, -0.6), 0.46 - absf(k - 3) * 0.03, 0.14)
 
 
 # --- Key, legs, perch and scarf -----------------------------------------------------------
@@ -310,7 +316,7 @@ func _build_tail(wing_a: Material, wing_b: Material) -> void:
 func _build_key(plain: Material) -> void:
 	_key = Node3D.new()
 	_key.position = Vector3(0, 0.15, -0.28)
-	_key.rotation.x = -0.6
+	_key.rotation.x = 0.85
 	_body.add_child(_key)
 	var shaft := _part(_key, Meshes.lathe([Vector2(0.0, -0.3), Vector2(0.03, -0.3), Vector2(0.03, -0.06), Vector2(0.05, -0.05), Vector2(0.05, 0.0), Vector2(0.0, 0.0)], 12), plain, Vector3.ZERO)
 	shaft.rotation.x = PI / 2
@@ -346,13 +352,13 @@ func _build_legs(plain: Material, dark: Material) -> void:
 
 func _build_scarf() -> void:
 	scarf = Node3D.new()
-	scarf.position = Vector3(0, 0.2, 0.08)
+	scarf.position = Vector3(0, 0.21, 0.1)
 	scarf.rotation.x = 0.2
 	scarf.visible = false
 	_body.add_child(scarf)
 	var wrap_mesh := TorusMesh.new()
-	wrap_mesh.inner_radius = 0.15
-	wrap_mesh.outer_radius = 0.25
+	wrap_mesh.inner_radius = 0.18
+	wrap_mesh.outer_radius = 0.235
 	var gold := ClockTree.metal(Color(1.0, 0.82, 0.38), 0.3, 0.2, 4.0)
 	_part(scarf, wrap_mesh, gold, Vector3.ZERO).scale = Vector3(1.0, 1.1, 1.0)
 	for k in 2:
