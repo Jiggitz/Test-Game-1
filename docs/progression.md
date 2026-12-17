@@ -134,7 +134,7 @@ Grafts belong to one tree and leave with it when it matures. Your own skill as a
 - You earn **Craft** (experience) from almost everything: Chimes, prunes, plantings, villager Favors, journal pages, Still Pools and Trials. **Harder content gives more Craft**, following the core design rule.
 - Levels **never reset**. The outer ring of the Pocket Watch fills with Craft and chimes on level up, and Pim celebrates.
 - **Pace:** fast at first, then steadier. About level 10 in the first 3 hours, level 30 at the end of the main story, level 75 at the true ending, and a cap of 100. After that, endless **Perennial levels** give small bonuses.
-- **Every level:** 2 **Jewels** (skill points). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
+- **Every level:** 7 **Jewels** (skill points). **Every 5 levels:** a Music Box, the tier rising with level. **Every 10 levels:** a new rank title.
 - **Ranks:** Apprentice, Journeyman, Artisan, Tinkerer, Clockwright, Master Clockmaker, Horologist, Keeper of Hours, Grand Horologist, Heartwood Keeper. Villagers greet you by your rank, and each rank unlocks a Finish for the workshop.
 
 ### The Movement (skill tree)
@@ -158,7 +158,7 @@ Four paths. Each will have about 20 skills when the full game is done, with a bi
 
 **Cost (Rob, 0.0.1.03 playtest):** each wheel costs more as it fills: ranks 1 to 5 cost 1, 1, 2, 3, 3 Jewels. The outer ring costs 1 more per Jewel (2, 2). A full inner wheel is 10 Jewels, a middle wheel 4, an outer wheel 4: 52 a path, 208 for the whole Movement. Spreading out is cheap and going deep is a choice.
 
-**Jewels:** 2 per Keeper Level (raised from 1 when the tree grew and the skills got weaker). That is about 58 Jewels at level 30 (end of the main story: one full path, or a wide spread) and about 198 at level 100 (nearly the whole Movement), so players choose early and fill everything late. Act I pacing is unchanged (tests/bot.gd, True Seasons: first Prune 20.4 min, first Thaw ring 44.8 min).
+**Jewels (Rob, 2026-12-17):** 7 per Keeper Level, so about 203 Jewels by level 30, the end of the main story: nearly all four paths. To be tuned later. Act I runs faster with this (tests/bot.gd, True Seasons: first Prune 18.4 min, was 20.8; first Thaw ring 30.2 min, was 42.5; Keeper Level 10 at 32 min).
 
 | Path | Inner wheel (ranks, per rank) | Middle wheel | Outer wheel |
 |---|---|---|---|
@@ -181,7 +181,7 @@ Four paths. Each will have about 20 skills when the full game is done, with a bi
 
 The keystones, Recalibrating and the story-taught skills are still to come.
 - **Keystones** need many Jewels in their branch, giving long-term goals.
-- Jewels are enough for about one full path by the end of the main story, and for nearly all four by about level 100, so players make real choices early and complete everything late.
+- Jewels are enough for about all four paths by the end of the main story (Rob's call, to be balanced later). Keystones and story-taught skills will give later Jewels somewhere to go.
 - **Recalibrating** is free once per act, and costs a small amount of Orchard Lore after that, so experimenting is encouraged.
 - Some skills unlock only through story or Trials (for example, a Wardcraft skill taught by Ottilie in the postgame).
 
