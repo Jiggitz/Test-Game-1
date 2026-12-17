@@ -157,7 +157,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, grave serious stare, warning, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Hesk, Warm** (added for: His Rooted+ ferry scene)
+- [x] **Hesk, Warm** (added for: His Rooted+ ferry scene) (done: hesk-warm-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, gentle warm smile, kind crinkled eyes, at peace, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
