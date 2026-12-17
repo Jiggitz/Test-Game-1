@@ -287,3 +287,10 @@ func _on_event(kind: String, d: Dictionary) -> void:
 				hud.toast("Harvest Fair: a %s ribbon!" % d.ribbon, GOLD)
 			else:
 				hud.toast("Harvest Fair: no ribbon this Year. The villagers will be back.", Hud.TEAL)
+
+
+## Rain, petals and lights live in the world: take them with us when the orchard closes.
+func _exit_tree() -> void:
+	for n: Node in _petals + [_spark, _flash, _glow, _rain]:
+		if is_instance_valid(n):
+			n.queue_free()

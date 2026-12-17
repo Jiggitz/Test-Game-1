@@ -87,12 +87,75 @@ func do_step() -> void:
 	await wait(0.05)
 
 
+## The Graft Sapling (0.0.1.06): its bud, the Grafting Bench and a Branch Fork, by clicking.
+func check_orchard(sim: Sim, hud: Hud) -> void:
+	var orc := sim.orchard
+	var ov: OrchardView = main.orchard_view
+	check("the Sapling stands in the glasshouse", ov._root.visible)
+	check("tending slots read 2 of 2", find_text(hud.panel_body, "Tending slots  2 of 2"))
+	orc.o.bud_ready = true
+	hud.toggle_panel("")
+	await wait(0.5)
+	var g := int(sim.s.grafts)
+	await click(world_point(ov.bud_pos()))
+	check("clicking the Graft Bud picks it for a Graft", int(sim.s.grafts) == g + 1 and not orc.o.bud_ready)
+	if hud.panel_open != "orchard":
+		await press(hud.medals.orchard.b)
+	await wait(0.2)
+	var gears: float = sim.stat("gears")
+	if orc.o.hybrids.is_empty():
+		OrchardPanel.chosen = []
+		hud._fill_panel()
+		await press(find(orc.kind(orc.cfg.first_pair[0]).name, hud.panel_body))
+		await press(find(orc.kind(orc.cfg.first_pair[1]).name, hud.panel_body))
+		await press(find("Join", hud.panel_body))
+	else:
+		gears = 0.0
+	check("Pim's matched pair takes as a hybrid", orc.o.hybrids.size() == 1 and sim.stat("gears") > gears)
+	check("the Bench shows it found", find_text(hud.panel_body, "Hybrids  1 of 12"))
+	check("no join left until the next Prune", int(orc.o.tries) == 0 and find("Pick two", hud.panel_body) != null and find("Pick two", hud.panel_body).disabled)
+	# A Branch Fork, chosen on the Trunk's card (Pim's fork lesson may have taken one already).
+	orc.o.forks.erase("trunk")
+	sim.s.rings.trunk = maxi(int(sim.s.rings.trunk), orc.fork_ring())
+	hud.toggle_panel("")
+	hud.select("trunk")
+	await wait(0.3)
+	var esc: Button = find("Escapement", hud.card)
+	check("the Trunk's card offers its fork", esc != null and esc.visible)
+	if esc:
+		await press(esc)
+	check("the Escapement is taken", orc.fork_of("trunk") == "b" and find_text(hud.card, "Fork: the Escapement"))
+	var keep: int = orc.o.hybrids.size()
+	orc.on_prune()
+	check("a Prune clears forks but keeps hybrids, and readies a join", orc.fork_of("trunk") == "" and orc.o.hybrids.size() == keep and int(orc.o.tries) == 1)
+	sim.recalc()
+	hud.select("")
+	hud.toggle_panel("orchard")
+	await wait(0.2)
+
+
+func world_point(at: Vector3) -> Vector2:
+	return main.world.cam.unproject_position(at)
+
+
+func find_text(n: Node, t: String) -> bool:
+	if n is Label and (n as Label).text.contains(t):
+		return true
+	for c in n.get_children():
+		if find_text(c, t):
+			return true
+	return false
+
+
 ## Finishes whatever Pim is guiding: a ring elsewhere holds the rest of the screen back.
 func finish_guiding() -> void:
 	var hud: Hud = main.hud
 	var g := 0
 	while hud.lesson.visible and not hud._step.is_empty() and g < 40:
 		print("      (guided: %s, %s)" % [hud._talk.id, hud._step.at])
+		if str(hud._step.at) == "join" and hud.targets.has("join"):
+			var jb: Button = hud.targets.join
+			print("        join disabled %s text %s chosen %s tries %s cuts %s" % [jb.disabled, jb.text, OrchardPanel.chosen, Game.sim.orchard.o.tries, Game.sim.orchard.o.cuttings])
 		g += 1
 		await do_step()
 	check("Pim's guided steps can all be done by clicking in the ring", g < 40)
@@ -1074,6 +1137,8 @@ func _run() -> void:
 	var guard := 0
 	while (hud.lesson.visible or hud.veil.visible or not hud._queue.is_empty()) and guard < 120:
 		guard += 1
+		if guard > 110:
+			print("      (stuck: %s, step %s, veil %s, more %s, panel %s)" % [hud._talk.get("id", ""), hud._step, hud.veil.visible, hud.lesson_more.visible, hud.panel_open])
 		await step()
 		await wait(0.1)
 	check("all waiting lessons and pages clear (%d steps)" % guard, guard < 120)
@@ -1117,6 +1182,9 @@ func _run() -> void:
 		guard += 1
 		await step()
 		await wait(0.1)
+	# The Graft Sapling takes root at the first Prune; plant it here so its medallion shows.
+	if not sim.orchard.planted():
+		sim.orchard.on_prune()
 	for id: String in hud.medals:
 		check("medallion shows: " + id, hud.medals[id].b.visible)
 		await finish_guiding()
@@ -1131,6 +1199,8 @@ func _run() -> void:
 			if find("25 Blossoms", hud.panel):
 				await press(find("25 Blossoms", hud.panel))
 			check("Schematic drawn", "self_winder" in sim.s.schematics)
+		if id == "orchard":
+			await check_orchard(sim, hud)
 		if id == "movement":
 			var dial: MovementDial = hud.panel_body.find_child("Movement", true, false)
 			sim.s.jewels = maxi(int(sim.s.jewels), 3)

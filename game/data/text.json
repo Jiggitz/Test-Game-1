@@ -169,6 +169,23 @@
         "do": [{ "at": "medal:town", "until": "panel:town", "hint": "Open Hollowmere" }] }] },
     { "id": "cart",      "title": "Marrow's Honey Cart", "who": "pim", "teach": true, "stat": "favors", "target": 1, "lines": [
       { "mood": "happy", "text": "Marrow's opened his Honey Cart for you. It's in Hollowmere: Wax Seals, Tonics, Frost Wards, and the Oil Can if you've the Pennies." }] },
+    {
+      "id": "sapling", "title": "The Graft Sapling", "who": "pim", "teach": true, "stat": "sapling", "target": 1,
+      "lines": [
+        { "mood": "happy", "text": "Before we cut, I saved a sprig. Look, it took! In Ottilie's old copper pot.", "look": "sapling" },
+        { "mood": "neutral", "text": "It's ready already, see the bud? A Graft Bud swells every fifteen minutes. Pick it.", "do": [ { "at": "bud", "stat": "orchard:buds", "more": 1, "hint": "Pick the Graft Bud" } ] },
+        { "mood": "neutral", "text": "Her notes say Aldous taught her to graft. Two cuttings, bound tight, and sometimes they grow into something neither one was." },
+        { "mood": "happy", "text": "I laid out a matching pair on the Bench. Join them.", "do": [ { "at": "medal:orchard", "until": "panel:orchard", "hint": "Open the Graft Sapling" }, { "at": "join", "stat": "orchard:joins", "more": 1, "hint": "Join the two cuttings" } ] },
+        { "mood": "happy", "text": "It took! A hybrid. That one stays through every Prune. One join per Prune, so choose your pairs well." }
+      ]
+    },
+    {
+      "id": "fork", "title": "Branch Forks", "who": "pim", "teach": true, "stat": "forks_ready", "target": 1,
+      "lines": [
+        { "mood": "happy", "text": "Ring 25! A branch this strong can fork. Two ways to grow, and you pick.", "do": [ { "at": "fork:any", "stat": "forks", "more": 1, "hint": "Choose a fork on the branch's card" } ] },
+        { "mood": "happy", "text": "A Prune clears the fork with the branch, so next time you can try the other side. Here's a Graft for being brave." }
+      ]
+    },
     { "id": "golden",    "title": "Golden Hour", "who": "pim", "teach": true, "stat": "skies:golden_seen", "target": 1, "lines": [
       { "mood": "happy", "text": "Golden Hour! Three good things at once: autumn, a Tonic, a Time Dilation, the Tuning Fork, a Gilded boon or a storm. Everything grows faster while three overlap." }] }
   ],

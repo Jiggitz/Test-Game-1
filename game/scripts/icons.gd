@@ -72,6 +72,15 @@ func _draw() -> void:
 			draw_rect(Rect2(s * 0.22, s * 0.46, s * 0.56, s * 0.4), tint, false, w)
 			draw_rect(Rect2(s * 0.43, s * 0.62, s * 0.14, s * 0.24), tint)
 			draw_circle(Vector2(s * 0.78, s * 0.78), s * 0.13, Color(0.93, 0.62, 0.38))
+		"orchard":
+			# A sapling in a pot, with one glowing bud.
+			draw_polyline(PackedVector2Array([Vector2(s * 0.28, s * 0.62), Vector2(s * 0.72, s * 0.62), Vector2(s * 0.64, s * 0.9), Vector2(s * 0.36, s * 0.9), Vector2(s * 0.28, s * 0.62)]), tint, w, true)
+			draw_line(Vector2(s * 0.5, s * 0.62), Vector2(s * 0.5, s * 0.22), tint, w, true)
+			draw_line(Vector2(s * 0.5, s * 0.42), Vector2(s * 0.3, s * 0.28), tint, w * 0.8, true)
+			draw_line(Vector2(s * 0.5, s * 0.36), Vector2(s * 0.7, s * 0.22), tint, w * 0.8, true)
+			draw_circle(Vector2(s * 0.27, s * 0.25), s * 0.08, Color(0.5, 0.9, 0.62))
+			draw_circle(Vector2(s * 0.73, s * 0.19), s * 0.08, Color(0.5, 0.9, 0.62))
+			draw_circle(Vector2(s * 0.5, s * 0.16), s * 0.07, Color(0.75, 1.0, 0.8))
 		"board":
 			# A notice board on two legs, with two pinned papers.
 			draw_rect(Rect2(s * 0.12, s * 0.14, s * 0.76, s * 0.56), tint, false, w)

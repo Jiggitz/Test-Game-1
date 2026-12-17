@@ -5,6 +5,7 @@ var world: World
 var hud: Hud                    ## null behind the main menu
 var hands_view: HandsView       ## active play's props and dials; null with hud
 var skies_view: SkiesView       ## the sky, petals, Golden Hour, Pocket Tools bar
+var orchard_view: OrchardView   ## the Graft Sapling in its pot
 var menu: Menu
 var sim: Sim
 var _down := Vector2.ZERO
@@ -59,6 +60,9 @@ func _to_menu() -> void:
 	if skies_view:
 		skies_view.queue_free()
 		skies_view = null
+	if orchard_view:
+		orchard_view.queue_free()
+		orchard_view = null
 	Game.showcase()
 	sim = Game.sim
 	world.drifting = true
@@ -75,6 +79,8 @@ func _enter() -> void:
 		hands_view.queue_free()
 	if skies_view:
 		skies_view.queue_free()
+	if orchard_view:
+		orchard_view.queue_free()
 	sim = Game.sim
 	world.drifting = false
 	_set_the_stage()
@@ -88,6 +94,9 @@ func _enter() -> void:
 	skies_view = SkiesView.new()
 	add_child(skies_view)
 	skies_view.setup(sim, world, hud)
+	orchard_view = OrchardView.new()
+	add_child(orchard_view)
+	orchard_view.setup(sim, world, hud)
 	_hands_options()
 	if Game.slot == Game.STORY_SLOT:
 		var sc := StoryCheck.new()
@@ -184,6 +193,7 @@ func _process(dt: float) -> void:
 	hud.advance(dt)
 	hands_view.advance(dt)
 	skies_view.advance(dt)
+	orchard_view.advance(dt)
 	if not _busy():
 		_steer(dt)
 	elif hands_view.winding:
@@ -277,6 +287,9 @@ func _pick(mouse: Vector2) -> String:
 	var k := skies_view.pick(mouse) if skies_view else ""
 	if k != "":
 		return "s:" + k
+	var o := orchard_view.pick(mouse) if orchard_view else ""
+	if o != "":
+		return "o:" + o
 	for i in world.falling.size():
 		if _hits(world.falling[i].node.global_position, 0.2, mouse, 18.0) < INF:
 			return "fruit:%d" % i
@@ -308,6 +321,8 @@ func _click(mouse: Vector2) -> void:
 		hands_view.click(hit.trim_prefix("h:"))
 	elif hit.begins_with("s:"):
 		skies_view.click(hit.trim_prefix("s:"))
+	elif hit.begins_with("o:"):
+		orchard_view.click(hit.trim_prefix("o:"))
 	elif hit.begins_with("fruit:"):
 		world.catch_at(int(hit.trim_prefix("fruit:")))
 	elif hit == "trunk":

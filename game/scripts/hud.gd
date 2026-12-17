@@ -31,6 +31,7 @@ var targets: Dictionary = {}    ## buttons in the open panel that a lesson can p
 var guide: GuideLayer
 var hands_view: HandsView        ## set by HandsView, for the guiding ring
 var skies_view: SkiesView        ## set by SkiesView
+var orchard_view: OrchardView    ## set by OrchardView
 var lesson_hint: Label
 var _steps: Array = []          ## what this line of the lesson asks the player to do
 var _step: Dictionary = {}
@@ -239,7 +240,7 @@ func _build_ribbon() -> void:
 func _build_medals() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["town", "Hollowmere"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
+	for m: Array in [["shears", "Prune the tree"], ["orchard", "The Graft Sapling"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["town", "Hollowmere"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
 		var id: String = m[0]
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
@@ -331,6 +332,42 @@ func _rebuild_card() -> void:
 			var left := sim.oiled_left()
 			oil.disabled = left > 0.0 or not sim.can_pay({"oil": sim.oiling_cost()})
 			oil.text = "Oiled: %s left" % Sim.clock(left) if left > 0.0 else "Oil the gears · %s Oil" % Sim.fmt(sim.oiling_cost()))
+
+	# Branch Forks (0.0.1.06): at Ring 25 the branch takes one of two forms until the next Prune.
+	var orc := sim.orchard
+	var fork_line := ColorRect.new()
+	fork_line.color = Color(0.79, 0.63, 0.29, 0.35)
+	fork_line.custom_minimum_size.y = 1
+	v.add_child(fork_line)
+	var fork_name := label("", 16, CREAM, true)
+	v.add_child(fork_name)
+	var fork_text := para("", 310, 15)
+	v.add_child(fork_text)
+	var fork_row := HBoxContainer.new()
+	v.add_child(fork_row)
+	for side: String in ["a", "b"]:
+		var info := orc.fork_info(id, side)
+		var fb := button(String(info.get("name", "")), func() -> void: orc.choose_fork(id, side))
+		fb.tooltip_text = String(info.get("text", ""))
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fork_row.add_child(fb)
+		card_w["fork_" + side] = fb
+	_live_card.append(func() -> void:
+		var f := orc.fork_of(id)
+		var r := int(sim.s.rings[id])
+		fork_row.visible = f == "" and r >= orc.fork_ring()
+		# Quiet until the branch can fork, so the card stays short early on.
+		var shown := f != "" or r >= orc.fork_ring()
+		fork_line.visible = shown
+		fork_name.visible = shown
+		fork_text.visible = shown
+		if f != "":
+			var info := orc.fork_info(id, f)
+			fork_name.text = "Fork: the " + String(info.name)
+			fork_text.text = String(info.text) + " Until the next Prune."
+		elif r >= orc.fork_ring():
+			fork_name.text = "Ring %d: the branch can fork" % orc.fork_ring()
+			fork_text.text = "%s\n%s\nA Prune clears the fork, so you can try the other side next time." % [orc.fork_info(id, "a").text, orc.fork_info(id, "b").text])
 
 	var line := ColorRect.new()
 	line.color = Color(0.79, 0.63, 0.29, 0.35)
@@ -468,6 +505,7 @@ func _fill_panel() -> void:
 		"workbench": _panel_workbench()
 		"board": Board.fill(self)
 		"town": TownPanel.fill(self)
+		"orchard": OrchardPanel.fill(self)
 		"movement": _panel_movement()
 		"satchel": _panel_satchel()
 		"archive": _panel_archive()
@@ -1386,6 +1424,18 @@ func _on_event(kind: String, d: Dictionary) -> void:
 			toggle_panel.call_deferred("shears")
 		"thaw":
 			toast("The Thaw spreads: Ring %d" % d.ring, TEAL)
+		"sapling":
+			toast("Pim's cutting takes root: the Graft Sapling", OrchardView.GREEN)
+		"graft_bud":
+			toast("A Graft Bud is ready on the Sapling", OrchardView.GREEN)
+		"grafted":
+			if d.kind == "hybrid":
+				toast("A hybrid takes: %s! %s" % [d.name, d.text], OrchardView.BUD)
+			else:
+				toast("The join holds: %s a little stronger" % " and ".join(d.names), OrchardView.GREEN)
+		"forked":
+			toast("The %s forks: the %s" % [sim.bal.branches[d.branch].name, d.name], TEAL)
+			_rebuild_card()
 
 
 func _queue_page(id: String) -> void:
@@ -1432,7 +1482,7 @@ func advance(dt: float) -> void:
 			x = p.x - px - 26.0 - card.size.x
 		x = clampf(x, 16.0, root.size.x - card.size.x - 16.0)
 		# Sit above the conversation box when the two would overlap.
-		var floor_y := lesson.position.y - 10.0 if lesson.visible and x < lesson.position.x + lesson.size.x else root.size.y - 110.0
+		var floor_y := lesson.position.y - 10.0 if lesson.visible and x < lesson.position.x + lesson.size.x else root.size.y - (180.0 if medal_strip.offset_bottom < -30.0 else 110.0)
 		card.position = Vector2(x, clampf(p.y - card.size.y * 0.5, 130.0, maxf(130.0, floor_y - card.size.y)))
 		world.show_ring(selected)
 	bark_t -= dt
@@ -1476,6 +1526,7 @@ func refresh() -> void:
 	for f: Dictionary in sim.bal.schematics:
 		if not f.id in sim.s.schematics and sim.schematic_known(f) and sim.can_pay(sim.schematic_cost(f)):
 			ready_n += 1
+	_medal("orchard", sim.orchard.planted(), OrchardPanel.ready_count(sim))
 	_medal("workbench", sim.s.total.blossoms > 0.0, ready_n)
 	_medal("board", sim.hands.board_open(), Board.ready_count(sim))
 	_medal("town", sim.town.market_open(), 0)
@@ -1649,8 +1700,8 @@ func _resolve(at: String) -> Dictionary:
 			return _ctl(card_w[p[0]])
 		"medal":
 			return _ctl(medals[p[1]].b) if medals[p[1]].b.visible else {"gone": true}
-		"wind", "schematic", "dial", "prune":
-			var home: String = {"wind": "satchel", "schematic": "workbench", "dial": "movement", "prune": "shears"}[p[0]]
+		"wind", "schematic", "dial", "prune", "join":
+			var home: String = {"wind": "satchel", "schematic": "workbench", "dial": "movement", "prune": "shears", "join": "orchard"}[p[0]]
 			if p[0] == "dial" and int(sim.s.jewels) <= 0:
 				return {"gone": true}
 			if panel_open != home:
@@ -1658,6 +1709,8 @@ func _resolve(at: String) -> Dictionary:
 			if not targets.has(p[0]):
 				return {"gone": true}
 			var c: Control = targets[p[0]]
+			if is_instance_valid(c) and panel_body.get_parent() is ScrollContainer:
+				(panel_body.get_parent() as ScrollContainer).ensure_control_visible(c)
 			if p[0] == "dial" and is_instance_valid(c):
 				var r := _local(c.get_global_rect())
 				return {"shape": {"c": r.get_center(), "r": minf(r.size.x, r.size.y) * 0.49}, "node": c}
@@ -1672,4 +1725,23 @@ func _resolve(at: String) -> Dictionary:
 			return hands_view.guide_target(p[1]) if hands_view else {"gone": true}
 		"tools":
 			return _ctl(skies_view._bar) if skies_view and skies_view._bar.visible else {"gone": true}
+		"sapling", "bud":
+			if not orchard_view or not sim.orchard.planted() or (p[0] == "bud" and not sim.orchard.o.bud_ready):
+				return {"gone": true}
+			var spot := orchard_view.bud_pos() if p[0] == "bud" else orchard_view.sapling_pos()
+			if world.cam.is_position_behind(spot):
+				return {}
+			return {"shape": {"c": world.cam.unproject_position(spot), "r": maxf(28.0, _pixel_radius(spot, 0.18 if p[0] == "bud" else 0.6) + 8.0)}}
+		"fork":
+			var b := p[1]
+			if b == "any":
+				for id: String in sim.bal.branch_order:
+					if sim.orchard.can_fork(id):
+						b = id
+						break
+			if not sim.orchard.can_fork(b):
+				return {"gone": true}
+			if selected != b or not card_w.has("fork_a"):
+				return _resolve("limb:" + b)
+			return _ctl(card_w.fork_a)
 	return {}

@@ -276,5 +276,44 @@
     "fair_base": 3.0, "fair_growth": 1.35, "fair_judges": ["Marrow", "the miller's boy", "old Mrs Tamsley"],
     "likes": { "marrow": ["rain", "gilded"] }
   },
+  "orchard": {
+    "_note": "docs/progression.md Layer 3 and docs/active-play.md sections 6 and 9. Hybrids and plain pushes last through Prunes; forks do not.",
+    "slots_act1": 2, "bud_seconds": 900, "bud_grafts": 1, "bud_cutting_every": 3,
+    "cuttings_per_prune": 2, "tries_most": 2, "plain_step": 0.02, "plain_cap": 1.2,
+    "first_pair": ["copper", "well"],
+    "kinds": [
+      { "id": "copper", "name": "Copper Bark",   "stat": "gears",      "text": "Pushes Gears." },
+      { "id": "well",   "name": "Wellroot",      "stat": "sap",        "text": "Pushes Sap." },
+      { "id": "ember",  "name": "Ember Twig",    "stat": "oil",        "text": "Pushes Oil." },
+      { "id": "bloom",  "name": "Bloomwood",     "stat": "blossoms",   "text": "Pushes Blossoms." },
+      { "id": "fruit",  "name": "Pippin Spur",   "stat": "fruit",      "text": "Pushes Fruit." },
+      { "id": "frost",  "name": "Frostbitten Whip", "stat": "winter_out", "text": "Pushes winter work." }
+    ],
+    "hybrids": [
+      { "id": "brass_sap",     "pair": ["copper", "well"],  "name": "Brass Sap",     "fx": { "gears": 1.12, "sap": 1.12 },       "text": "Gears and Sap 1.12× as strong." },
+      { "id": "forge_heart",   "pair": ["copper", "ember"], "name": "Forge Heart",   "fx": { "torque": 1.1 },                    "text": "Every branch 1.1× as strong." },
+      { "id": "gilt_petal",    "pair": ["copper", "bloom"], "name": "Gilt Petal",    "fx": { "blossoms": 1.15, "tend": 1.1 },    "text": "Blossoms 1.15×, winding 1.1×." },
+      { "id": "cold_iron",     "pair": ["copper", "frost"], "name": "Cold Iron",     "fx": { "winter_out": 1.2, "gears": 1.08 }, "text": "Winter work 1.2×, Gears 1.08×." },
+      { "id": "pitch_pine",    "pair": ["well", "ember"],   "name": "Pitch Pine",    "fx": { "oil": 1.15, "refinery_use": 0.92 }, "text": "Oil 1.15×, and the Refinery drinks less Sap." },
+      { "id": "dew_graft",     "pair": ["well", "bloom"],   "name": "Dew Graft",     "fx": { "blossoms": 1.12, "sap": 1.08 },    "text": "Blossoms 1.12×, Sap 1.08×." },
+      { "id": "juice_root",    "pair": ["well", "fruit"],   "name": "Juice Root",    "fx": { "fruit": 1.15 },                    "text": "Fruit 1.15× as plentiful." },
+      { "id": "spiced_pippin", "pair": ["ember", "fruit"],  "name": "Spiced Pippin", "fx": { "fruit": 1.1, "warmth": 1.15 },     "text": "Fruit 1.1×, Warmth 1.15×." },
+      { "id": "hearth_bark",   "pair": ["ember", "frost"],  "name": "Hearth Bark",   "fx": { "frost": 0.8 },                     "text": "Frost creeps in 20% slower." },
+      { "id": "orchard_queen", "pair": ["bloom", "fruit"],  "name": "Orchard Queen", "fx": { "fruit": 1.12, "blossoms": 1.08 },  "text": "Fruit 1.12×, Blossoms 1.08×." },
+      { "id": "snow_blossom",  "pair": ["bloom", "frost"],  "name": "Snow Blossom",  "fx": { "len_spring": 1.15 },               "text": "Spring lasts 1.15× as long." },
+      { "id": "ice_cider",     "pair": ["fruit", "frost"],  "name": "Ice Cider",     "fx": { "len_autumn": 1.12 },               "text": "Autumn lasts 1.12× as long." }
+    ],
+    "fork_ring": 25,
+    "forks": {
+      "sap_tap":  { "a": { "name": "Deep Tap",          "fx": { "sap": 1.3 },      "text": "The Deep Tap makes 1.3× as much Sap." },
+                    "b": { "name": "Wellspring",        "gears_share": 0.1,        "text": "The Wellspring also adds a tenth of its Sap as Gears." } },
+      "refinery": { "a": { "name": "Distillery",        "fx": { "oil": 1.3 },      "text": "The Distillery makes 1.3× as much Oil." },
+                    "b": { "name": "Lubricator",        "fx": { "sap": 1.1, "blossoms": 1.1 }, "text": "The Lubricator oils its neighbours: the Sap Tap and the Bloom are 1.1× as strong." } },
+      "bloom":    { "a": { "name": "Hothouse",          "fx": { "blossoms": 1.3 }, "text": "The Hothouse makes 1.3× as many Blossoms." },
+                    "b": { "name": "Fruiting Bloom",    "fx": { "fruit": 1.25 },   "text": "The Fruiting Bloom ripens 1.25× as much Fruit in autumn." } },
+      "trunk":    { "a": { "name": "Heavy Mainspring",  "fx": { "strike": 1.5 },   "text": "The Heavy Mainspring makes each Clean Strike's bonus 1.5× as big." },
+                    "b": { "name": "Escapement",        "fx": { "gears": 1.12 },   "text": "The Escapement makes 1.12× as many Gears." } }
+    }
+  },
   "endless_chime": { "text": "Ripen %s Fruit in all", "stat": "total:fruit", "start": 20000, "mul": 2.5, "craft": 160, "box": "copper" }
 }

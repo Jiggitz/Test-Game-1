@@ -33,6 +33,7 @@ var _mites: Array[MeshInstance3D] = []
 var _mite_off: Array[Vector3] = []
 var _surge: MeshInstance3D
 var _t := 0.0
+var _owned: Array[Node] = []   ## nodes put in the world, freed with this view
 
 
 func setup(s: Sim, w: World, h: Hud) -> void:
@@ -83,6 +84,7 @@ func _prop(mesh: Mesh, mat: Material) -> MeshInstance3D:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visible = false
 	world.add_child(m)
+	_owned.append(m)
 	return m
 
 
@@ -626,3 +628,10 @@ func _draw_night(c: Control) -> void:
 	c.draw_rect(r.grow(3.0), Color(0.1, 0.06, 0.03, 0.85))
 	c.draw_rect(Rect2(r.position, Vector2(mw * lvl, r.size.y)), GOLD)
 	c.draw_string(hud.bold_font, r.position + Vector2(0, -8), "Keep it ticking: wind the mainspring", HORIZONTAL_ALIGNMENT_CENTER, mw, 16, UiKit.CREAM)
+
+
+## Props live in the world, not under this node: take them with us when the orchard closes.
+func _exit_tree() -> void:
+	for n in _owned:
+		if is_instance_valid(n):
+			n.queue_free()

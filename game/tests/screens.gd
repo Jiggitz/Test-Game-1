@@ -32,6 +32,10 @@ func _ready() -> void:
 		sim.gain(y, 50000.0)
 	sim.town.add_pennies(64)
 	await get_tree().create_timer(2.0).timeout
+	if Game.args.get("only", "") == "orchard":
+		await _orchard(dir, sim, hud)
+		get_tree().quit()
+		return
 	# Rain over the glasshouse, with the sky's label.
 	sim.skies.start_sky("rain", 300.0)
 	await get_tree().create_timer(2.5).timeout
@@ -74,3 +78,31 @@ func _ready() -> void:
 	await _shot(dir, "8-winding-dial")
 	main.hands_view.cancel_wind()
 	get_tree().quit()
+
+
+## The Orchard (0.0.1.06): the Sapling with a bud, its panel, and a fork on a branch card.
+func _orchard(dir: String, sim: Sim, hud: Hud) -> void:
+	var orc := sim.orchard
+	if not orc.planted():
+		orc.on_prune()
+	orc.o.bud_ready = true
+	orc.add_cutting("bloom")
+	orc.add_cutting("fruit", 2)
+	await get_tree().create_timer(1.0).timeout
+	print("sapling on screen ", main.world.cam.unproject_position(main.orchard_view.sapling_pos()))
+	await _shot(dir, "1-sapling")
+	hud.toggle_panel("orchard")
+	OrchardPanel.chosen = [orc.cfg.first_pair[0], orc.cfg.first_pair[1]]
+	hud._fill_panel()
+	await _shot(dir, "2-sapling-panel")
+	orc.join(orc.cfg.first_pair[0], orc.cfg.first_pair[1])
+	hud._fill_panel()
+	hud.panel_body.get_parent().scroll_vertical = 2000
+	await _shot(dir, "3-hybrid-found")
+	hud.toggle_panel("")
+	sim.s.rings.bloom = 26
+	main.world.tree.set_rings(sim.s.rings)
+	hud.select("bloom")
+	await _shot(dir, "4-fork-choice")
+	orc.choose_fork("bloom", "b")
+	await _shot(dir, "5-fork-taken")

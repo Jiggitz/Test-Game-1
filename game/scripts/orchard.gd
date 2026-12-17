@@ -1,0 +1,246 @@
+class_name Orchard
+## The orchard beyond the Brass Apple (docs/progression.md Layer 3, docs/active-play.md
+## sections 6 and 9): the Graft Sapling with its Graft Buds, the Grafting Bench with
+## hybrid traits, tending slots and Branch Forks. Rules only: OrchardView draws them.
+## Saved state lives in sim.s.orchard.
+
+var sim: Sim
+var cfg: Dictionary
+var o: Dictionary            ## saved state, sim.s.orchard
+
+
+func _init(owner: Sim) -> void:
+	sim = owner
+	cfg = sim.bal.orchard
+	if not sim.s.has("orchard") or not sim.s.orchard is Dictionary:
+		sim.s.orchard = {}
+	o = sim.s.orchard
+	for key: String in fresh():
+		if not o.has(key):
+			o[key] = fresh()[key]
+	# An orchard kept before the Sapling existed, already past its first Prune.
+	if not o.planted and int(sim.s.prunes) > 0:
+		_plant()
+
+
+static func fresh() -> Dictionary:
+	return {
+		"planted": false, "bud_t": 0.0, "bud_ready": false, "buds": 0,
+		"cuttings": {}, "tries": 0, "joins": 0, "hybrids": [], "plain": {},
+		"last": {}, "forks": {},
+	}
+
+
+func tick(dt: float) -> void:
+	if not o.planted:
+		return
+	# Cuttings from Pim's Errands arrive as plain Graft Cuttings: each takes a kind.
+	var n := int(sim.s.items.get("graft_cutting", 0))
+	if n > 0:
+		sim.s.items.erase("graft_cutting")
+		for i in n:
+			add_cutting(_random_kind())
+	# A Graft Bud swells every 15 minutes, and waits on the twig until it is picked.
+	if not o.bud_ready:
+		o.bud_t = float(o.bud_t) + dt
+		if float(o.bud_t) >= float(cfg.bud_seconds):
+			o.bud_t = 0.0
+			o.bud_ready = true
+			sim.event.emit("graft_bud", {})
+
+
+# --- The Graft Sapling --------------------------------------------------------------
+
+func planted() -> bool:
+	return bool(o.planted)
+
+
+func _plant() -> void:
+	o.planted = true
+	o.bud_t = 0.0
+
+
+func bud_left() -> float:
+	return 0.0 if o.bud_ready else maxf(0.0, float(cfg.bud_seconds) - float(o.bud_t))
+
+
+func pick_bud() -> int:
+	if not o.bud_ready:
+		return 0
+	o.bud_ready = false
+	o.buds = int(o.buds) + 1
+	var g := int(cfg.bud_grafts)
+	sim.s.grafts = int(sim.s.grafts) + g
+	# Now and then a bud carries a cutting with it.
+	if int(o.buds) % int(cfg.bud_cutting_every) == 0:
+		add_cutting(_random_kind())
+	sim.event.emit("bud_picked", {"grafts": g})
+	return g
+
+
+## Tending slots: the trees that want your hands. Two in Act I.
+func slots() -> Array:
+	var a: Array = [{"id": "brass_apple", "name": "The Brass Apple"}]
+	if o.planted:
+		a.append({"id": "sapling", "name": "The Graft Sapling"})
+	return a
+
+
+func slot_count() -> int:
+	return int(cfg.slots_act1)
+
+
+# --- The Grafting Bench -------------------------------------------------------------
+
+func kind(id: String) -> Dictionary:
+	for d: Dictionary in cfg.kinds:
+		if d.id == id:
+			return d
+	return {}
+
+
+func _random_kind() -> String:
+	return cfg.kinds[sim.rng.randi() % cfg.kinds.size()].id
+
+
+func add_cutting(id: String, n := 1) -> void:
+	o.cuttings[id] = int(o.cuttings.get(id, 0)) + n
+
+
+func cuttings_total() -> int:
+	var t := 0
+	for id in o.cuttings:
+		t += int(o.cuttings[id])
+	return t
+
+
+func hybrid_for(a: String, b: String) -> Dictionary:
+	for h: Dictionary in cfg.hybrids:
+		if (h.pair[0] == a and h.pair[1] == b) or (h.pair[0] == b and h.pair[1] == a):
+			return h
+	return {}
+
+
+func hybrid(id: String) -> Dictionary:
+	for h: Dictionary in cfg.hybrids:
+		if h.id == id:
+			return h
+	return {}
+
+
+func can_join(a: String, b: String) -> bool:
+	if not o.planted or int(o.tries) <= 0:
+		return false
+	var need: int = 2 if a == b else 1
+	return int(o.cuttings.get(a, 0)) >= need and int(o.cuttings.get(b, 0)) >= 1
+
+
+## Joins two cuttings onto the Sapling. A pair with a recipe makes its hybrid trait the
+## first time; any other pair, or a hybrid already found, gives each cutting's plain
+## strength a little push instead (capped), so no try is ever wasted.
+func join(a: String, b: String) -> Dictionary:
+	if not can_join(a, b):
+		return {}
+	o.cuttings[a] = int(o.cuttings[a]) - 1
+	o.cuttings[b] = int(o.cuttings[b]) - 1
+	for id: String in [a, b]:
+		if int(o.cuttings.get(id, 0)) <= 0:
+			o.cuttings.erase(id)
+	o.tries = int(o.tries) - 1
+	o.joins = int(o.joins) + 1
+	var h := hybrid_for(a, b)
+	var got := {}
+	if not h.is_empty() and not h.id in o.hybrids:
+		o.hybrids.append(h.id)
+		got = {"kind": "hybrid", "id": h.id, "name": h.name, "text": h.text}
+	else:
+		var notes: Array = []
+		for id: String in [a, b]:
+			var st: String = kind(id).stat
+			var was: float = float(o.plain.get(st, 1.0))
+			o.plain[st] = minf(float(cfg.plain_cap), was + float(cfg.plain_step))
+			notes.append(kind(id).name)
+		got = {"kind": "plain", "names": notes, "known": not h.is_empty()}
+	o.last = got
+	sim.recalc()
+	sim.event.emit("grafted", got)
+	return got
+
+
+## Every trait the Bench has made: hybrids plus plain pushes. Kept through Prunes.
+func fx() -> Dictionary:
+	var d := {}
+	for id: String in o.hybrids:
+		var h := hybrid(id)
+		for k in h.get("fx", {}):
+			d[k] = float(d.get(k, 1.0)) * float(h.fx[k])
+	for k in o.plain:
+		d[k] = float(d.get(k, 1.0)) * float(o.plain[k])
+	return d
+
+
+# --- Branch Forks ---------------------------------------------------------------------
+
+func fork_ring() -> int:
+	return int(cfg.fork_ring)
+
+
+func fork_of(b: String) -> String:
+	return String(o.forks.get(b, ""))
+
+
+func can_fork(b: String) -> bool:
+	return fork_of(b) == "" and int(sim.s.rings.get(b, 0)) >= fork_ring() and cfg.forks.has(b)
+
+
+func fork_info(b: String, side: String) -> Dictionary:
+	return cfg.forks.get(b, {}).get(side, {})
+
+
+func choose_fork(b: String, side: String) -> bool:
+	if not can_fork(b) or not side in ["a", "b"]:
+		return false
+	o.forks[b] = side
+	sim.recalc()
+	sim.event.emit("forked", {"branch": b, "name": fork_info(b, side).name})
+	return true
+
+
+func forks_waiting() -> int:
+	var n := 0
+	for b: String in cfg.forks:
+		if can_fork(b):
+			n += 1
+	return n
+
+
+## Forks are plain multipliers, applied through recalc, except Wellspring (in Sim._produce).
+func fork_fx() -> Dictionary:
+	var d := {}
+	for b: String in o.forks:
+		var f := fork_info(b, o.forks[b])
+		for k in f.get("fx", {}):
+			d[k] = float(d.get(k, 1.0)) * float(f.fx[k])
+	return d
+
+
+func wellspring() -> float:
+	return float(fork_info("sap_tap", "b").get("gears_share", 0.0)) if fork_of("sap_tap") == "b" else 0.0
+
+
+# --- Prunes -----------------------------------------------------------------------------
+
+func on_prune() -> void:
+	o.forks = {}
+	var first: bool = not o.planted
+	if first:
+		_plant()
+		# Pim saves a matched pair from the first cut, so the first join always takes.
+		var p: Array = cfg.first_pair
+		add_cutting(p[0])
+		add_cutting(p[1])
+		sim.event.emit("sapling", {})
+	else:
+		for i in int(cfg.cuttings_per_prune):
+			add_cutting(_random_kind())
+	o.tries = mini(int(o.tries) + 1, int(cfg.tries_most))

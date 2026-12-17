@@ -20,6 +20,7 @@ var tp: Dictionary = {}        ## the Tempo in use, refreshed by recalc()
 var hands: Hands               ## active play: Clean Strikes, branch actions, events
 var skies: Skies               ## the sky, Marks, Golden Hour, Pocket Tools
 var town: Town                 ## Pennies, market, Honey Cart, Errands, Trials, the Fair
+var orchard: Orchard           ## the Graft Sapling, the Grafting Bench, Branch Forks
 var _share := 1.0              ## how much of the tick rate holds while away
 
 var _drop_t := 0.0
@@ -38,6 +39,7 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 	hands = Hands.new(self)
 	skies = Skies.new(self)
 	town = Town.new(self)
+	orchard = Orchard.new(self)
 	for y in YIELDS:
 		net[y] = 0.0
 	for b: String in bal.branch_order:
@@ -60,7 +62,7 @@ func fresh_state() -> Dictionary:
 		"ledger": Ledger.blank(), "tempo": "true_seasons", "fresh_cut": false,
 		"lessons_mode": "", "learned": [], "trinkets": [], "gifted": [],
 		"free_ring": 0, "extra_choice": 0, "scarf": false,
-		"hands": {}, "easy_hands": false, "beat_on": true, "skies": {}, "town": {}, "story_beat": 0,
+		"hands": {}, "easy_hands": false, "beat_on": true, "skies": {}, "town": {}, "orchard": {}, "story_beat": 0,
 	}
 	for y in YIELDS:
 		st["yield"][y] = 0.0
@@ -121,6 +123,9 @@ func recalc() -> void:
 			_apply({k.stat: 1.0 + float(k.per) * r})
 	if s.get("town", {}).has("medals"):
 		_apply(s.town.medals)
+	if orchard:
+		_apply(orchard.fx())
+		_apply(orchard.fork_fx())
 
 
 func _apply(d: Dictionary) -> void:
@@ -217,6 +222,7 @@ func tick(dt: float) -> void:
 	_auto(dt)
 	skies.tick(dt)
 	town.tick(dt)
+	orchard.tick(dt)
 	if not away:
 		_tick_frost(dt)
 		_tick_drops(dt)
@@ -242,6 +248,8 @@ func _produce(b: String, dt: float) -> void:
 	for u: String in d.uses:
 		s["yield"][u] = maxf(0.0, s["yield"][u] - want * share * float(d.uses[u]) * use_mul(b))
 	gain(d.makes, want * share)
+	if b == "sap_tap" and orchard and orchard.wellspring() > 0.0:
+		gain("gears", want * share * orchard.wellspring())
 	out_rate[b] = want * share / dt
 
 
@@ -546,6 +554,7 @@ func prune() -> bool:
 	s.extra_choice = 0
 	skies.on_prune()
 	town.on_prune()
+	orchard.on_prune()
 	recalc()
 	add_craft(float(bal.keeper.prune_craft))
 	event.emit("pruned", {"grafts": g})
@@ -792,6 +801,9 @@ func stat_of(k: String) -> float:
 				if not f.id in s.schematics and schematic_known(f) and can_pay(schematic_cost(f)):
 					return 1.0
 			return 0.0
+		"sapling": return 1.0 if orchard.planted() else 0.0
+		"forks_ready": return orchard.forks_waiting()
+		"forks": return s.orchard.forks.size()
 		"jewels_set":
 			var n := 0
 			for id: String in s.skills:

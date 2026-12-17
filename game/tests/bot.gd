@@ -94,6 +94,7 @@ func _run(seed_n: int, tempo := "true_seasons", hands_on := false) -> void:
 		print("hands: strikes %d best run %d drops %d picks %d valves %d joints %d gilded %d mites %d surges %d seized %d orders %d visitors %d hallmarks %s" % [hd.h.strikes, hd.h.best_run, hd.h.drops, hd.h.picks, hd.h.valves, hd.h.joints, hd.h.gilded, hd.h.mites, hd.h.surges, hd.h.seized_done, hd.h.orders_done, hd.h.visitors, hd.h.hallmarks])
 		var tw = sim.town
 		print("town: pennies %d (made %d) marked %d almanac %d errands %d medals %s ribbons %s skies seen %s golden hours %d" % [tw.t.pennies, tw.t.pennies_total, tw.t.fruit.size(), tw.t.almanac.size(), tw.t.errands_done, tw.t.medals, tw.t.ribbons, sim.skies.k.seen, sim.skies.k.golden_seen])
+	print("orchard: hybrids ", sim.s.orchard.hybrids, " joins ", sim.s.orchard.joins, " buds ", sim.s.orchard.buds, " forks ", sim.s.orchard.forks, " grafts ", sim.s.grafts)
 	print("end: ", sim.s.rings, " yield ", sim.s["yield"], " level ", sim.s.level, " warmth ", sim.s.warmth, " pending ", sim.grafts_pending())
 
 
@@ -159,6 +160,21 @@ func _spend(sim) -> void:
 			break
 	if sim.s.oilings == 0:
 		sim.oil_gears()
+	# The orchard (0.0.1.06): pick Graft Buds, join cuttings, take forks.
+	var orc = sim.orchard
+	orc.pick_bud()
+	if int(orc.o.tries) > 0:
+		var ks: Array = orc.o.cuttings.keys()
+		var done := false
+		for a in ks:
+			for b in ks:
+				if not done and a <= b and not orc.hybrid_for(a, b).is_empty() and not orc.hybrid_for(a, b).id in orc.o.hybrids and orc.can_join(a, b):
+					orc.join(a, b)
+					done = true
+		if not done and ks.size() > 0 and orc.can_join(ks[0], ks[-1]):
+			orc.join(ks[0], ks[-1])
+	for b in ([] if OS.get_environment("NOFORK") != "" else ["trunk", "sap_tap", "refinery", "bloom"]):
+		orc.choose_fork(b, "b" if b == "trunk" else "a")
 	for b in sim.bal.branch_order:
 		sim.add_fitting(b)
 	if sim.season() != "autumn":

@@ -258,6 +258,8 @@ func strike(frac: float, beat := 0, quick := false) -> Dictionary:
 		mul *= 1.0 + float(cfg.beat_bonus) * 0.5
 	elif beat > 0:
 		mul *= 1.0 + float(cfg.beat_bonus)
+	# The Heavy Mainspring fork makes every Clean Strike's bonus half again as big.
+	mul = 1.0 + (mul - 1.0) * sim.stat("strike")
 	var n: float = sim.tend() * mul
 	sim.gain("gears", n - n / mul)
 	if not easy():
@@ -610,6 +612,12 @@ func lesson_gift(id: String) -> void:
 			sim.town.add_pennies(25)
 		"cart":
 			sim.give_item("wax_seal")
+		"sapling":
+			# The first bud is ready to pick, and Pim's matched pair is laid out on the Bench.
+			sim.orchard.o.bud_ready = true
+			OrchardPanel.chosen = sim.orchard.cfg.first_pair.duplicate()
+		"fork":
+			sim.s.grafts = int(sim.s.grafts) + 1
 		"gilded", "squeak", "mites", "surge":
 			if not h.event_gift:
 				h.event_gift = true
