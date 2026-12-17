@@ -26,6 +26,7 @@ var _tree_lamps: Dictionary = {}    ## branch -> lantern node hung from it
 var _basket: Node3D
 var _forks: Dictionary = {}       ## branch -> {"side", "node", "spin"}: the fork's look on the tree
 var _t := 0.0
+var walker: HillWalker
 
 
 func setup(s: Sim, w: World, h: Hud) -> void:
@@ -33,6 +34,8 @@ func setup(s: Sim, w: World, h: Hud) -> void:
 	world = w
 	hud = h
 	hud.orchard_view = self
+	walker = HillWalker.new()
+	walker.setup(s, w, h)
 	_root = Node3D.new()
 	_root.position = AT
 	_root.scale = Vector3(SIZE, SIZE, SIZE)
@@ -134,6 +137,7 @@ func advance(dt: float) -> void:
 	var orc := sim.orchard
 	_advance_forks(dt)
 	_advance_hillside(dt)
+	walker.advance(dt)
 	_root.visible = orc.planted()
 	if not _root.visible:
 		return
@@ -283,6 +287,8 @@ func _near(at: Vector3, mouse: Vector2, px: float) -> bool:
 
 ## What the mouse is over, or "".
 func pick(mouse: Vector2) -> String:
+	if walker and walker.visible and walker.walking and _near(walker.head_pos() - Vector3(0, 0.6, 0), mouse, hud._pixel_radius(walker.head_pos(), 0.9) + 8.0):
+		return "walker"
 	if world.hill_view:
 		var i := world.hillside.spot_at(mouse, world.cam)
 		return "spot:%d" % i if i >= 0 else ""
@@ -298,6 +304,9 @@ func pick(mouse: Vector2) -> String:
 
 
 func click(id: String) -> void:
+	if id == "walker":
+		walker.greet()
+		return
 	if id.begins_with("spot:"):
 		HillsidePanel.spot = int(id.trim_prefix("spot:"))
 		if hud.panel_open == "hillside":
@@ -326,6 +335,8 @@ func click(id: String) -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(walker):
+		walker.queue_free()
 	if is_instance_valid(_root):
 		_root.queue_free()
 	if is_instance_valid(_basket):

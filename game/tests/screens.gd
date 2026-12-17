@@ -186,6 +186,15 @@ func _hill(dir: String, sim: Sim, hud: Hud) -> void:
 	hud.root.visible = true
 	await _shot(dir, "h4-hillside-panel")
 	hud.root.visible = false
+	var wk: HillWalker = main.orchard_view.walker
+	wk.start()
+	wk._row = 1
+	wk._a = World.HILL_A + 0.25
+	await get_tree().create_timer(2.6).timeout
+	wk.greet()
+	await get_tree().create_timer(0.3).timeout
+	await _shot(dir, "h6-marrow-walks")
+	hud.root.visible = false
 	w.dusk_goal = 1.0
 	w.dusk = 0.99
 	await get_tree().create_timer(1.0).timeout
