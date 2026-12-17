@@ -87,7 +87,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, scowling, bushy brows lowered, grumbling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Marrow, Sad** (added for: His lost hive, personal arc)
+- [x] **Marrow, Sad** (added for: His lost hive, personal arc) (done: marrow-sad-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting in his cupped gloved palm, quiet grief, eyes lowered to the bee, heavy brow, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
@@ -109,11 +109,11 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, smitten shy expression, soft rosy blush across her freckles, small bashful smile, eyes glancing away, twirling a loose curl around one finger, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bell, Sad** (added for: Second Spring parting scene, twin worries)
+- [x] **Bell, Sad** (added for: Second Spring parting scene, twin worries) (done: bell-sad-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint against her chest with both arms, sad downcast eyes, small trembling frown, monocle hanging loose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bell, Tender** (added for: Romance, her Entwined music box scene)
+- [x] **Bell, Tender** (added for: Romance, her Entwined music box scene) (done: bell-tender-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a small open brass music box in both hands, soft tender smile, warm glistening eyes, gentle and sincere, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
