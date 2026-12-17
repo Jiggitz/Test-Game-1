@@ -26,7 +26,7 @@ The clockwork tree is Ottilie's attempt to fix her mistake: a machine that turns
 
 ## Characters
 
-- **You, the apprentice.** Never seen; the player.
+- **You, the apprentice.** Never seen; the player. You sign your own name and choose how you identify (new-game.md); villagers use both, through dialogue tokens.
 - **Pim.** A small clockwork sparrow, the voice of Pim's Lessons and companion. Curious, cheeky and loyal. Ottilie built Pim to carry her memories in case she didn't come back, and they return to Pim as the tree grows. Pim's arc: chirpy helper, then realizing it holds the key to the hatch (Act III), then choosing to open it even though it knows what's below.
 - **Ottilie Vane.** Absent for the main story, present through **journal pages** hidden in fruit, behind pruned bark and in the Underworks. Brilliant, stubborn and guilty. Woken at the main ending, she becomes a real character in the postgame.
 - **Ages and timeline.** Ottilie is in her early thirties: she married Aldous at about twenty, lost him a year later, and built the Regulator in her grief. Every villager who can be romanced is an adult.
@@ -105,13 +105,14 @@ That makes 2 x 3 = **6 main endings**, each with its own final scene. Every one 
 - **Changing your mind:** in Second Spring you can gently end a romance in a dedicated scene. That character drops to Rooted+ and stays friendly, and another romance can open. No one is ever lost or hostile.
 - **Ottilie's romance** opens only if you are not Entwined with anyone when her postgame arc reaches that point, and only after her Favors about making peace with Aldous. If you are Entwined, her arc ends as a deep friendship instead (Rooted+), with its own scene.
 - **The twins:** romancing one twin gives the other twin a scene where they tease you, then a sincere "look after them." Romancing either twin never lowers the other's Roots.
-- **Any player can romance anyone romanceable**: the apprentice is never seen, and no option depends on their gender.
+- **Any player can romance anyone romanceable**: the apprentice is never seen, and no option depends on their identity. Identity only changes pronouns and terms of address.
+- **Tempo never changes the story:** all endings, romances and pages are reachable on every Tempo (new-game.md).
 - **Roots never go down** from a reply. A guarded reply just grows them less, so players can't ruin a friendship by accident.
 - **Seeing other endings without a 50-hour replay:** after the main ending, Wren's Archive offers **Remember the First Snow**, which replays the Plea with your current Roots and choices. Endings seen this way count toward the archive. A new save is never required.
 - **Pim** has no Roots: it is always on your side, in every ending.
 - **Ottilie's Roots** (postgame only): Budding opens her commissions, Rooted gives her personal Schematics (her best Contraptions), Entwined opens her romance under the rule above.
 - **Postgame villagers** in the three new valleys get Roots up to Rooted+ (friendship) but are not romanceable, so the romance cast stays small and well written.
-- **Timing:** every romanceable villager arrives by hour 18 (see the arrival table below), so Entwined is reachable before the Plea at about hour 48 by any player who talks to them.
+- **Timing:** every romanceable villager arrives by hour 18 (see the arrival table below), so Entwined is reachable before the Plea at about hour 48 by any player who talks to them. Hours are for True Seasons; on other Tempos arrivals and the Plea move together, so the gap stays the same in proportion.
 
 ### Villager arcs and arrival
 

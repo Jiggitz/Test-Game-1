@@ -79,7 +79,9 @@ The grammar comes from three places: **clockmaking** (springs, jewels, movements
 |---|---|---|
 | Enemy or debuff | **The Stillness** | Frost on branches; **Still Pools** below. |
 | Quests | **Favors** | Villagers ask favors. |
-| Tutorial | **Pim's Lessons** | |
+| Tutorial | **Pim's Lessons** | Skippable; skipping still gives every lesson reward. Finishing all gives **Pim's Gold Star**. |
+| Player profile, settings, save slot | **The Apprentice's Ledger** | Holds your name, identity, Tempo and settings. |
+| Difficulty | **Tempo** | **Sunday Garden** (Casual), **Light Frost** (Easy), **True Seasons** (Normal), **Hard Winter** (Hard). |
 | Relationship level | **Roots** | Tiers: **Budding**, **Rooted**, **Entwined** (romance). **Rooted+** is the top tier for friends. |
 | Replay an ending | **Remember the First Snow** | In Wren's Archive. |
 | Collectible lore | **Journal pages** | Kept in **Wren's Archive**. |

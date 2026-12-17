@@ -42,6 +42,10 @@ Target length: about 50 hours to finish the story, up to 250 hours to complete e
 
 Full mechanics, numbers and the 250 hour timeline are in [progression.md](progression.md), which is the source of truth for gameplay.
 
+## Starting a new game
+
+Name, identity ("I identify as"), Pim's Lessons with rewards (skippable) and difficulty (Tempo) are specified in **new-game.md**.
+
 ## Look and sound
 
 - One large tree as the centerpiece, filling most of the screen, that visibly grows from sapling to young tree, mature tree and ancient tree.
