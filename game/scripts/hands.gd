@@ -40,7 +40,7 @@ func _init(owner: Sim) -> void:
 static func fresh() -> Dictionary:
 	return {
 		"run": 0, "best_run": 0, "strikes": 0, "drops": 0, "valves": 0, "picks": 0,
-		"joints": 0, "gilded": 0, "gilded_miss": 0, "mites": 0, "surges": 0, "surge_year": -1,
+		"joints": 0, "gilded": 0, "gilded_seen": 0, "squeaks_seen": 0, "mites_seen": 0, "surges_seen": 0, "event_gift": false, "gilded_miss": 0, "mites": 0, "surges": 0, "surge_year": -1,
 		"seized": {}, "seized_year": -1, "seized_done": 0,
 		"orders": [], "orders_done": 0, "order_next": 0,
 		"hallmarks": [], "pim_pokes": 0,
@@ -104,6 +104,7 @@ func _tick_squeak(dt: float) -> void:
 		var open: Array = cfg.joints.filter(func(j: Dictionary) -> bool: return int(sim.s.rings[j.a]) > 0 and int(sim.s.rings[j.b]) > 0)
 		if not open.is_empty():
 			squeak = open[sim.rng.randi() % open.size()].id
+			h.squeaks_seen = int(h.squeaks_seen) + 1
 			sim.event.emit("squeak", {"joint": squeak})
 
 
@@ -122,6 +123,7 @@ func _tick_gilded(dt: float) -> void:
 	if _gilded_t <= 0.0:
 		_gilded_t = _next_gilded()
 		gilded = float(cfg.gilded_fall)
+		h.gilded_seen = int(h.gilded_seen) + 1
 		sim.event.emit("gilded", {})
 
 
@@ -144,6 +146,7 @@ func _tick_mites(dt: float) -> void:
 		return
 	var b: String = frosty[sim.rng.randi() % frosty.size()]
 	mites.append({"branch": b, "left": float(cfg.mite_seconds)})
+	h.mites_seen = int(h.mites_seen) + 1
 	sim.event.emit("mite", {"branch": b})
 
 
@@ -179,6 +182,7 @@ func _tick_surge(dt: float) -> void:
 	if best == "":
 		return
 	surge = {"branch": best, "warn": float(cfg.surge_warn)}
+	h.surges_seen = int(h.surges_seen) + 1
 	sim.event.emit("surge", {"branch": best})
 
 
@@ -570,3 +574,28 @@ func _visitor_ends() -> void:
 func update_visitor_early() -> void:
 	if not visitor.is_empty() and visitor_level() >= 1.0:
 		visitor.left = minf(float(visitor.left), 3.0)
+
+
+# --- Lesson gifts -------------------------------------------------------------------
+
+## Each lesson for active play pays a little, shown or skipped (docs/new-game.md).
+func lesson_gift(id: String) -> void:
+	match id:
+		"strike":
+			sim.gain("gears", maxf(50.0, sim.potential("trunk") * 20.0))
+		"drop":
+			sim.gain("sap", sim.potential("sap_tap") * 30.0)
+		"valve":
+			sim.gain("oil", sim.potential("refinery") * 30.0)
+		"blossom":
+			sim.gain("blossoms", sim.potential("bloom") * 30.0)
+		"board":
+			# The first request already half done.
+			_tick_orders()
+			if not h.orders.is_empty():
+				var o: Dictionary = h.orders[0]
+				o.start = float(o.start) - float(o.target) * 0.5
+		"gilded", "squeak", "mites", "surge":
+			if not h.event_gift:
+				h.event_gift = true
+				sim.give_box("tin", false)

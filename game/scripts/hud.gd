@@ -219,7 +219,7 @@ func _build_ribbon() -> void:
 func _build_medals() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
+	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
 		var id: String = m[0]
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
@@ -429,6 +429,7 @@ func _fill_panel() -> void:
 	_live.clear()
 	match panel_open:
 		"workbench": _panel_workbench()
+		"board": Board.fill(self)
 		"movement": _panel_movement()
 		"satchel": _panel_satchel()
 		"archive": _panel_archive()
@@ -969,6 +970,7 @@ func _check_lessons() -> void:
 			continue
 		if sim.stat_of(l.stat) >= float(l.target):
 			_seen[l.id] = true
+			sim.hands.lesson_gift(l.id)
 			if sim.fits(l):
 				_queue.append(l)
 			else:
@@ -1408,6 +1410,7 @@ func refresh() -> void:
 		if not f.id in sim.s.schematics and sim.schematic_known(f) and sim.can_pay(sim.schematic_cost(f)):
 			ready_n += 1
 	_medal("workbench", sim.s.total.blossoms > 0.0, ready_n)
+	_medal("board", sim.hands.board_open(), Board.ready_count(sim))
 	_medal("movement", int(sim.s.level) > 1, int(sim.s.jewels))
 	var boxes := 0
 	for t: String in sim.s.boxes:

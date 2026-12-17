@@ -9,7 +9,7 @@ const DEFAULTS := {
 	"audio": {"master": 80, "music": 80, "effects": 80, "ambience": 60, "interface": 60, "mute_away": true, "music_track": "story"},
 	"video": {"mode": "windowed", "resolution": "fill", "monitor": 0, "vsync": true, "fps": 60, "ui_scale": 100},
 	"graphics": {"preset": "high", "shadows": "high", "aa": "msaa4", "ssao": true, "glow": true, "mist": true, "particles": "high", "render_scale": 100, "brightness": 100},
-	"gameplay": {"text_speed": "normal", "autosave": 60, "report": true, "numbers": "short"},
+	"gameplay": {"text_speed": "normal", "autosave": 60, "report": true, "numbers": "short", "easy_hands": false, "beat": true},
 	"controls": {"sensitivity": 100, "invert": false, "drag": true, "edge": false,
 		"key_pause": KEY_ESCAPE, "key_tend": KEY_SPACE, "key_left": KEY_A, "key_right": KEY_D, "key_up": KEY_W, "key_down": KEY_S, "key_in": KEY_E, "key_out": KEY_Q},
 }

@@ -18,7 +18,9 @@ func _ready() -> void:
 	world = World.new()
 	add_child(world)
 	world.apply_options(Game.opts)
-	Game.opts.changed.connect(func(_tab: String) -> void: world.apply_options(Game.opts))
+	Game.opts.changed.connect(func(_tab: String) -> void:
+		world.apply_options(Game.opts)
+		_hands_options())
 	menu = Menu.new()
 	add_child(menu)
 	menu.chosen.connect(_on_chosen)
@@ -77,9 +79,16 @@ func _enter() -> void:
 	hands_view = HandsView.new()
 	add_child(hands_view)
 	hands_view.setup(sim, world, hud)
+	_hands_options()
 	sim.event.connect(_on_event)
 	if Game.rescued:
 		hud.toast("The last save was damaged, so this is its backup", UiKit.WARN)
+
+
+## Easy hands and the beat are game settings, read by the orchard's rules.
+func _hands_options() -> void:
+	sim.s.easy_hands = bool(Game.opts.read("gameplay", "easy_hands"))
+	sim.s.beat_on = bool(Game.opts.read("gameplay", "beat"))
 
 
 func _set_the_stage() -> void:

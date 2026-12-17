@@ -66,6 +66,15 @@ func _draw() -> void:
 			draw_polyline(p, tint, w, true)
 			draw_arc(Vector2(s * 0.5, s * 0.4), s * 0.2, PI, TAU, 14, tint, w, true)
 			draw_circle(Vector2(s * 0.5, s * 0.6), s * 0.06, tint)
+		"board":
+			# A notice board on two legs, with two pinned papers.
+			draw_rect(Rect2(s * 0.12, s * 0.14, s * 0.76, s * 0.56), tint, false, w)
+			draw_line(Vector2(s * 0.26, s * 0.7), Vector2(s * 0.22, s * 0.92), tint, w, true)
+			draw_line(Vector2(s * 0.74, s * 0.7), Vector2(s * 0.78, s * 0.92), tint, w, true)
+			draw_rect(Rect2(s * 0.22, s * 0.24, s * 0.24, s * 0.3), tint)
+			draw_rect(Rect2(s * 0.54, s * 0.28, s * 0.22, s * 0.26), tint)
+			draw_circle(Vector2(s * 0.34, s * 0.24), s * 0.05, Color(0.85, 0.3, 0.25))
+			draw_circle(Vector2(s * 0.65, s * 0.28), s * 0.05, Color(0.85, 0.3, 0.25))
 		"archive":
 			draw_rect(Rect2(s * 0.2, s * 0.12, s * 0.6, s * 0.76), tint, false, w)
 			for k in 3:

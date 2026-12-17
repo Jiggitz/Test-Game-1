@@ -101,7 +101,30 @@
       { "mood": "neutral", "text": "Here, {name}. I don't show these to just anybody." },
       { "mood": "neutral", "text": "Brass bees. I built the first one when I couldn't face losing another hive." },
       { "mood": "neutral", "text": "I told them about you. Said {they} {has|have} steady hands, and {theyre} good to {their} tree." },
-      { "mood": "happy", "text": "The Schematic's on your Workbench. Be gentle with them. They're soft on Blossoms." }] }
+      { "mood": "happy", "text": "The Schematic's on your Workbench. Be gentle with them. They're soft on Blossoms." }] },
+    { "id": "strike",    "who": "pim", "teach": true, "stat": "tends", "target": 15, "lines": [
+      { "mood": "happy", "text": "You've got the knack, {name}. Now try holding the mainspring down instead of tapping it." },
+      { "mood": "neutral", "text": "A little dial fills while you hold. Let go in the gold, near the top, and the whole tree rings. That's a Clean Strike." },
+      { "mood": "determined", "text": "Strike clean again and again and the run builds. Hold too long and it jams for a moment. Let go on the music's beat for a touch more." }] },
+    { "id": "drop",      "who": "pim", "teach": true, "stat": "rings:sap_tap", "target": 1, "lines": [
+      { "mood": "happy", "text": "See the drop swelling under the Sap Tap? When it glows, click it. A full drop is a good splash of Sap." }] },
+    { "id": "valve",     "who": "pim", "teach": true, "stat": "rings:refinery", "target": 1, "lines": [
+      { "mood": "neutral", "text": "The Refinery has a pressure gauge. When the needle drifts out of the green, click it back and the Oil runs faster for a while." }] },
+    { "id": "blossom",   "who": "pim", "teach": true, "stat": "rings:bloom", "target": 1, "lines": [
+      { "mood": "happy", "text": "Blossoms open on the Bloom branch now and then. Pick the pink ones before the next ones crowd in." }] },
+    { "id": "board",     "who": "pim", "teach": true, "stat": "fittings", "target": 1, "lines": [
+      { "mood": "happy", "text": "Folk down in the valley have heard the tree ticking. They've started pinning requests to the Commission Board." },
+      { "mood": "neutral", "text": "Finish one and hand it in for a Music Box. I half did the first for you. Don't tell anyone." }] },
+    { "id": "gilded",    "who": "pim", "teach": true, "stat": "hands:gilded_seen", "target": 1, "lines": [
+      { "mood": "happy", "text": "A Gilded Gear! The tree shakes one loose when it's running sweetly. Catch it before it hits the grass." }] },
+    { "id": "squeak",    "who": "pim", "teach": true, "stat": "hands:squeaks_seen", "target": 1, "lines": [
+      { "mood": "worried", "text": "Hear that squeak? A joint between two branches is running dry. Click it to oil it, and both branches pick up." }] },
+    { "id": "mites",     "who": "pim", "teach": true, "stat": "hands:mites_seen", "target": 1, "lines": [
+      { "mood": "worried", "text": "Rust Mites! They chew on a branch and slow it right down. Flick them off. They never came before the pruning..." },
+      { "mood": "determined", "text": "Somebody let them in. Mites don't climb this high on their own." }] },
+    { "id": "surge",     "who": "pim", "teach": true, "stat": "hands:surges_seen", "target": 1, "lines": [
+      { "mood": "worried", "text": "The cold is gathering on one branch. It wants back what the Thaw took." },
+      { "mood": "determined", "text": "Click that branch before it lands and you'll drive it off. There's always something left behind when it goes." }] }
   ],
   "arrival": {
     "greet": { "id": "greet", "who": "pim", "lines": [
