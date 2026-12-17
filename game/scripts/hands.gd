@@ -618,6 +618,10 @@ func lesson_gift(id: String) -> void:
 			OrchardPanel.chosen = sim.orchard.cfg.first_pair.duplicate()
 		"fork":
 			sim.s.grafts = int(sim.s.grafts) + 1
+		"hillside":
+			# Pennies back for the first thing set down, and the basket ready to gather.
+			sim.town.add_pennies(20)
+			sim.orchard.o.windfall_ready = true
 		"gilded", "squeak", "mites", "surge":
 			if not h.event_gift:
 				h.event_gift = true

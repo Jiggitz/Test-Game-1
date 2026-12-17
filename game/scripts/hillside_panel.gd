@@ -32,6 +32,8 @@ static func fill(hud: Hud) -> void:
 					if orc.place(spot, id):
 						hud._fill_panel())
 				b.disabled = pennies < int(d.cost)
+				if not b.disabled and not hud.targets.has("dress"):
+					hud.targets["dress"] = b
 				var have := id in orc.dressed_kinds()
 				hud._row(d.name + ("  (already working)" if have else ""), d.text, b)
 	else:

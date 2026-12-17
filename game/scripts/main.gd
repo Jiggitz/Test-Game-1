@@ -208,6 +208,9 @@ func _process(dt: float) -> void:
 	if hud == null or Game.paused:
 		return
 	hud.advance(dt)
+	# Evening draws in over the last part of every season, and the lanterns come up.
+	var through := float(sim.s.season_t) / maxf(1.0, sim.season_len())
+	world.dusk_season = smoothstep(0.80, 0.95, through) * 0.62 if Game.opts.read("gameplay", "evenings") else 0.0
 	hands_view.advance(dt)
 	skies_view.advance(dt)
 	orchard_view.advance(dt)

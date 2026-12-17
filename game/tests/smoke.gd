@@ -134,6 +134,72 @@ func check_orchard(sim: Sim, hud: Hud) -> void:
 	await wait(0.2)
 
 
+## 0.0.1.07: dressing a spot, the harvest clocks, Marrow's stroll and the Camera Obscura.
+func check_hillside(sim: Sim, hud: Hud) -> void:
+	var orc := sim.orchard
+	var w: World = main.world
+	sim.town.add_pennies(100)
+	for k: String in orc.o.dressing.keys():
+		orc.take_up(int(k))
+	HillsidePanel.spot = -1
+	hud._fill_panel()
+	await wait(3.0)
+	check("the Orchard view looks over the hillside", w.hill_view)
+	var sp: Vector3 = w.hillside.spots[1]
+	await click(world_point(sp))
+	await wait(0.3)
+	check("clicking a ring on a walk chooses that spot", HillsidePanel.spot == 1)
+	var pennies := int(sim.town.t.pennies)
+	var speed := sim.stat("bud_speed")
+	var bench := orc.dressing_def("bench")
+	await press(find("%d Pennies" % int(bench.cost), hud.panel_body))
+	check("the Keeper's Bench is set down for its Pennies", orc.o.dressing.get("1", "") == "bench" and int(sim.town.t.pennies) == pennies - int(bench.cost))
+	check("the Bench quickens the Graft Bud", sim.stat("bud_speed") > speed)
+	await press(find("Take it up", hud.panel_body))
+	check("taking it up gives every Penny back", orc.o.dressing.is_empty() and int(sim.town.t.pennies) == pennies)
+	orc.place(1, "bench")
+	await wait(0.4)
+	# A tree lantern and a glass tint.
+	var hang := find("Hang a lantern", hud.panel_body)
+	if hang:
+		await press(hang)
+	check("a lantern hangs from the Brass Apple", orc.lamp_on("trunk") or not orc.o.tree_lamps.is_empty())
+	# The harvest clock: gather the windfall basket.
+	hud.toggle_panel("")
+	await finish_guiding()
+	orc.o.windfall_ready = true
+	await wait(1.2)
+	var gears := float(sim.s.res.gears) if sim.s.has("res") else 0.0
+	var clocks: Array = hud.harvest.get_children()
+	await click((clocks[0] as Control).get_global_rect().get_center())
+	await wait(0.2)
+	check("clicking the glowing harvest clock gathers the windfall", not orc.o.windfall_ready)
+	# Marrow strolls the walks: a hello grows Roots, once a stroll.
+	var wk: HillWalker = main.orchard_view.walker
+	if "marrow" in sim.s.lessons:
+		wk.start()
+		var roots := int(sim.s.roots.get("marrow", 0))
+		wk.greet()
+		wk.greet()
+		check("a hello to Marrow on the walk grows Roots, once a stroll", int(sim.s.roots.get("marrow", 0)) > roots and int(sim.s.roots.get("marrow", 0)) <= roots + 2)
+	# The Camera Obscura, from the Esc menu, and back again.
+	main._open_menu("pause")
+	await wait(0.2)
+	var cam_b := find("Camera Obscura", main.menu.root)
+	check("the Esc menu offers the Camera Obscura", cam_b != null)
+	if cam_b:
+		await press(cam_b)
+	await wait(0.3)
+	check("the Camera Obscura hides the HUD and frees the camera", main.photo != null and w.photo and not hud.root.visible)
+	if main.photo:
+		main.photo.close()
+	await wait(0.3)
+	check("closing it returns to the Esc menu", not w.photo and hud.root.visible and main.menu.page == "pause")
+	main._resume()
+	hud.toggle_panel("hillside")
+	await wait(0.2)
+
+
 func world_point(at: Vector3) -> Vector2:
 	return main.world.cam.unproject_position(at)
 
@@ -1198,6 +1264,8 @@ func _run() -> void:
 			check("Schematic drawn", "self_winder" in sim.s.schematics)
 		if id == "orchard":
 			await check_orchard(sim, hud)
+		if id == "hillside":
+			await check_hillside(sim, hud)
 		if id == "movement":
 			var dial: MovementDial = hud.panel_body.find_child("Movement", true, false)
 			sim.s.jewels = maxi(int(sim.s.jewels), 3)

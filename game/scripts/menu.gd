@@ -536,6 +536,7 @@ func _tab_gameplay(b: VBoxContainer) -> void:
 	_pick(b, "Number format", "gameplay", "numbers")
 	_switch(b, "Easy hands", "gameplay", "easy_hands", "Any hold is a Clean Strike and never jams; drops and blossoms gather themselves")
 	_switch(b, "Wind to the music", "gameplay", "beat", "Clean Strikes on the beat earn a little more")
+	_switch(b, "Evenings", "gameplay", "evenings", "Dusk draws in at the end of each season and the lanterns come up")
 	_line(b, "Saves", ghost(_b("Open save folder", Game.open_save_folder)))
 	var where := Game.save_folder()
 	if OS.has_environment("APPDATA"):

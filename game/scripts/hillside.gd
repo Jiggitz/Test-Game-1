@@ -411,6 +411,10 @@ func advance(dt: float) -> void:
 	_glass_mat.emission_energy_multiplier = 1.4 + 1.4 * _lamp
 	if _halo:
 		_halo.albedo_color = Color(1, 1, 1, clampf(0.15 + 0.3 * _lamp, 0.15, 1.0))
+	# Lanterns taken down elsewhere (the tree's own) drop out of the list here.
+	for i in range(_lamps.size() - 1, -1, -1):
+		if not is_instance_valid(_lamps[i].light) or (_lamps[i].light as Node).is_queued_for_deletion():
+			_lamps.remove_at(i)
 	for l: Dictionary in _lamps:
 		var f := 1.0 + 0.07 * sin(_t * 9.0 + l.phase) + 0.05 * sin(_t * 23.0 + l.phase * 2.0)
 		(l.light as OmniLight3D).light_energy = base * f * float(l.base)

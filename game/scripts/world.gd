@@ -32,6 +32,7 @@ var hillside: Hillside           ## the terraced plots below the glasshouse (0.0
 var hill_view := false          ## the Orchard view: the camera out over the hillside
 var dusk := 0.0                 ## 0 day, 1 night: evening light, lanterns brighter
 var dusk_goal := 0.0
+var dusk_season := 0.0          ## evening drawing in at the end of each season, from Main
 var sun_col_now := Color.WHITE
 var sun_e_now := 1.0             ## the sun's strength after dusk, for SkiesView
 var _hill := 0.0
@@ -945,7 +946,7 @@ func _dusked(l: Dictionary) -> Dictionary:
 
 func advance(dt: float) -> void:
 	_t += dt
-	dusk = move_toward(dusk, dusk_goal, dt * 0.25)
+	dusk = move_toward(dusk, dusk_goal if photo else maxf(dusk_goal, dusk_season), dt * 0.25)
 	if absf(dusk - _dusk_shown) > 0.004 and not look.is_empty():
 		_dusk_shown = dusk
 		_apply_look()

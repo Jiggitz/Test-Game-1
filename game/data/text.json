@@ -186,6 +186,15 @@
         { "mood": "happy", "text": "A Prune clears the fork with the branch, so next time you can try the other side. Here's a Graft for being brave." }
       ]
     },
+    {
+      "id": "hillside", "title": "The Hillside", "who": "pim", "teach": true, "stat": "hillside_ready", "target": 1,
+      "lines": [
+        { "mood": "happy", "text": "Pennies in the purse! Come and look past the glass. Aldous cut those terraces for an orchard that never came.", "do": [ { "at": "medal:hillside", "until": "panel:hillside", "hint": "Open the Hillside" } ] },
+        { "mood": "neutral", "text": "Pick a glowing ring on a walk, then set something down. Each kind helps the tree, and taking one up gives every Penny back.", "do": [ { "at": "spot", "stat": "dressed", "more": 1, "hint": "Set something down on a walk" } ] },
+        { "mood": "happy", "text": "See the little clocks under the Pocket Watch? Harvest clocks. When one glows, click it: a basket of windfall from the Brass Apple, or a Graft Bud.", "look": "harvest" },
+        { "mood": "neutral", "text": "And at the end of every season the evening draws in. That's when the lanterns are loveliest. Here, Pennies back for your first piece, and the basket's full." }
+      ]
+    },
     { "id": "golden",    "title": "Golden Hour", "who": "pim", "teach": true, "stat": "skies:golden_seen", "target": 1, "lines": [
       { "mood": "happy", "text": "Golden Hour! Three good things at once: autumn, a Tonic, a Time Dilation, the Tuning Fork, a Gilded boon or a storm. Everything grows faster while three overlap." }] }
   ],

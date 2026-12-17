@@ -803,6 +803,8 @@ func stat_of(k: String) -> float:
 			return 0.0
 		"sapling": return 1.0 if orchard.planted() else 0.0
 		"forks_ready": return orchard.forks_waiting()
+		"hillside_ready": return 1.0 if orchard.hillside_open() and int(town.t.pennies) >= 20 else 0.0
+		"dressed": return s.orchard.dressing.size()
 		"forks": return s.orchard.forks.size()
 		"jewels_set":
 			var n := 0

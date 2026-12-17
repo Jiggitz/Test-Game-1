@@ -1767,6 +1767,21 @@ func _resolve(at: String) -> Dictionary:
 			if world.cam.is_position_behind(spot):
 				return {}
 			return {"shape": {"c": world.cam.unproject_position(spot), "r": maxf(28.0, _pixel_radius(spot, 0.18 if p[0] == "bud" else 0.6) + 8.0)}}
+		"spot":
+			# A free spot on the walks, once the Hillside is open.
+			if not world.hill_view:
+				return _resolve("medal:hillside")
+			var hs := world.hillside
+			for i in hs.spots.size():
+				if sim.orchard.spot_free(i) and not world.cam.is_position_behind(hs.spots[i]):
+					var c := world.cam.unproject_position(hs.spots[i])
+					if get_viewport().get_visible_rect().has_point(c) and (panel_open == "" or c.x < panel.position.x - 20.0):
+						if HillsidePanel.spot >= 0 and sim.orchard.spot_free(HillsidePanel.spot):
+							return _ctl(targets["dress"]) if targets.has("dress") else {"shape": {"c": c, "r": 34.0}}
+						return {"shape": {"c": c, "r": maxf(30.0, _pixel_radius(hs.spots[i], 0.55) + 6.0)}}
+			return {}
+		"harvest":
+			return _ctl(harvest) if harvest and harvest.visible else {"gone": true}
 		"fork":
 			var b := p[1]
 			if b == "any":
