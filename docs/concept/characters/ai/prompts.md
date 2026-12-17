@@ -81,19 +81,19 @@ The portraits already made are each character's **neutral** look. These are the 
 
 ### Bell (4): argues with Bram, trades blueprints
 
-- [ ] **Bell, Happy**
+- [x] **Bell, Happy** (done: bell-happy-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, bright triumphant grin, eyes sparkling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bell, Annoyed**
+- [x] **Bell, Annoyed** (done: bell-annoyed-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, rolling her eyes, arms flung wide in exasperation, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bell, Eager**
+- [x] **Bell, Eager** (done: bell-eager-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, bright eager excited expression, leaning forward, eyes wide and sparkling, big open smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bell, Smitten** (a cozy crush)
+- [x] **Bell, Smitten** (done: bell-smitten-transparent.png) (a cozy crush)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, smitten shy expression, soft rosy blush across her freckles, small bashful smile, eyes glancing away, twirling a loose curl around one finger, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
