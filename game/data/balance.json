@@ -105,10 +105,11 @@
   },
   "boxes": {
     "tin":    { "name": "Tin Music Box",    "gear_ticks": 120, "picks": 1, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "season_key"] },
-    "copper": { "name": "Copper Music Box", "gear_ticks": 300, "picks": 2, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour"] }
+    "copper": { "name": "Copper Music Box", "gear_ticks": 300, "picks": 2, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour"] },
+    "brass":  { "name": "Brass Music Box",  "gear_ticks": 900, "picks": 3, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour"] }
   },
   "tempos": [
-    { "id": "sunday_garden", "name": "Sunday Garden", "plain": "Casual", "out": 2.0, "cost": 0.6,  "frost": 0.4, "frost_most": 0.9, "offline": 1.0,  "craft": 1.3,  "roots": 2.0, "box_luck": 0 },
+    { "id": "sunday_garden", "name": "Sunday Garden", "plain": "Casual", "out": 2.0, "cost": 0.6,  "frost": 0.4, "frost_most": 0.9, "offline": 1.0,  "craft": 1.3,  "roots": 2.0, "box_luck": 0, "zone_wide": 0.75 },
     { "id": "light_frost",   "name": "Light Frost",   "plain": "Easy",   "out": 1.4, "cost": 0.8,  "frost": 0.7, "frost_most": 1.0, "offline": 0.9,  "craft": 1.1,  "roots": 1.5, "box_luck": 0 },
     { "id": "true_seasons",  "name": "True Seasons",  "plain": "Normal", "out": 1.0, "cost": 1.0,  "frost": 1.0, "frost_most": 1.0, "offline": 0.75, "craft": 1.0,  "roots": 1.0, "box_luck": 0 },
     { "id": "hard_winter",   "name": "Hard Winter",   "plain": "Hard",   "out": 0.8, "cost": 1.25, "frost": 1.4, "frost_most": 1.0, "offline": 0.6,  "craft": 1.25, "roots": 1.0, "box_luck": 0.25 }
@@ -157,5 +158,44 @@
     { "text": "Prune a fourth time",              "stat": "prunes",         "target": 4,    "craft": 150, "box": "copper" },
     { "text": "Thaw the second Ring of the valley", "stat": "thaw",         "target": 2,    "craft": 200, "box": "copper" }
   ],
+  "hands": {
+    "_note": "Active play, docs/active-play.md. Seconds unless named. Nothing here runs during the Long Tick.",
+    "wind_seconds": 1.2, "click_seconds": 0.25, "zone": 0.2, "jam_seconds": 3,
+    "strike_base": 1.5, "strike_step": 0.25, "strike_run_cap": 4, "beat_bonus": 0.15,
+    "drop_seconds": 5, "drop_ticks": 1.25, "bloom_every": 6, "bloom_max": 3, "pick_ticks": 1.5,
+    "valve_seconds": 20, "valve_mul": 1.25,
+    "squeak_every": 90, "joint_cost_share": 0.3, "joint_mul": 1.2, "joint_seconds": 60,
+    "joints": [
+      { "id": "trunk_sap",      "a": "trunk",    "b": "sap_tap" },
+      { "id": "sap_refinery",   "a": "sap_tap",  "b": "refinery" },
+      { "id": "refinery_bloom", "a": "refinery", "b": "bloom" }
+    ],
+    "gilded_every": 240, "gilded_fall": 5, "gilded_luck": 10, "gilded_yield_ticks": 30,
+    "mite_every": 20, "mite_max": 3, "mite_seconds": 60, "mite_slow": 0.25, "mite_craft": 5,
+    "surge_at": 40, "surge_warn": 5, "surge_frost": 0.6, "surge_box": ["copper", "copper", "brass", "brass", "brass"],
+    "seized_gears": [3, 5], "seized_mul": 2.0, "seized_seconds": 120, "seized_craft": 30,
+    "order_lap_mul": 3.0,
+    "orders": [
+      { "id": "strikes",   "who": "Pim",             "text": "Wind %s Clean Strikes. Show me that wrist!",             "stat": "hands:strikes", "target": 20,    "box": "tin",    "craft": 15 },
+      { "id": "sap",       "who": "Pim",             "text": "The Sap Tap is thirsty work. Draw %s Sap.",              "stat": "total:sap",     "target": 2000,  "box": "tin",    "craft": 15 },
+      { "id": "drops",     "who": "Pim",             "text": "Catch %s drops at the Sap Tap before they fall.",        "stat": "hands:drops",   "target": 15,    "box": "tin",    "craft": 15 },
+      { "id": "picks",     "who": "Pim",             "text": "Pick %s open Blossoms. Gently!",                         "stat": "hands:picks",   "target": 15,    "box": "tin",    "craft": 15 },
+      { "id": "joints",    "who": "Ottilie's notes", "text": "Every joint squeaks eventually. Oil %s of them.",         "stat": "hands:joints",  "target": 3,     "box": "tin",    "craft": 17 },
+      { "id": "oil",       "who": "Ottilie's notes", "text": "A good keeper keeps the Oil flowing. Make %s.",           "stat": "total:oil",     "target": 3000,  "box": "copper", "craft": 22 },
+      { "id": "gilded",    "who": "Pim",             "text": "Something gold keeps falling off the trunk! Catch %s.",  "stat": "hands:gilded",  "target": 2,     "box": "copper", "craft": 22 },
+      { "id": "fruit",     "who": "Ottilie's notes", "text": "Ripen %s Fruit. The Fruit is what the tree remembers.",  "stat": "total:fruit",   "target": 200,   "box": "copper", "craft": 25 },
+      { "id": "schematic", "who": "Ottilie's notes", "text": "Draw up a Schematic at the Workbench.",                  "stat": "schematics",    "target": 1,     "box": "copper", "craft": 25, "scale": false },
+      { "id": "gears",     "who": "Pim",             "text": "Make %s Gears. All of them shiny.",                      "stat": "total:gears",   "target": 50000, "box": "tin",    "craft": 17 },
+      { "id": "mites",     "who": "Marrow",          "text": "Those grey beetles are no bees of mine. Flick %s off.",  "stat": "hands:mites",   "target": 5,     "box": "copper", "craft": 25, "need_thaw": 1, "need_prunes": 1 },
+      { "id": "prune",     "who": "Marrow",          "text": "Cut it back again, {lad}. It'll thank you for it.",      "stat": "prunes",        "target": 1,     "box": "copper", "craft": 30, "need_thaw": 1, "scale": false }
+    ],
+    "hallmarks": [
+      { "id": "pim_ten",      "name": "Feathers Ruffled", "text": "You poked Pim ten times in a row. Pim would like a word." },
+      { "id": "strike_50",    "name": "Steady Wrist",     "text": "A Strike Run of 50. The mainspring hums your name." },
+      { "id": "still_winter", "name": "Let It Rest",      "text": "A whole winter without winding once. The tree didn't mind." }
+    ],
+    "visitor_thaw": 2, "visitor_seconds": 60, "visitor_seconds_small": 20, "visitor_target": 60, "visitor_target_small": 20,
+    "visitor_gap_years": 3, "visitor_page": "frost_print"
+  },
   "endless_chime": { "text": "Ripen %s Fruit in all", "stat": "total:fruit", "start": 20000, "mul": 2.5, "craft": 160, "box": "copper" }
 }

@@ -134,10 +134,11 @@
     "marrow": ["Marrow has a Favor to ask. Look in the Archive.", "Marrow shares a Schematic. Look at the Workbench."]
   },
   "pages": {
-    "note":   { "mood": "determined", "title": "The note on the bench", "body": "{name},\n\nKeep it growing. Whatever happens, keep it growing. I'll explain when I can.\n\nPim knows where the Oil is.\n\nO.V." },
+    "note":   { "mood": "determined", "title": "The note on the bench", "body": "{name},\n\nKeep it growing. Whatever happens, keep it growing. One tree holds the frost back; an orchard could push it home. I'll explain when I can.\n\nPim knows where the Oil is.\n\nO.V.\n\n(The bottom of the page is torn away.)" },
     "summer": { "mood": "worried", "title": "A good year", "body": "Eleventh harvest without a frost. They rang the bells again. Marrow sent honey.\n\nNobody asks how. I wish someone would ask how." },
     "bark":   { "mood": "sad", "title": "Tucked in the bark", "body": "It will hurt to cut it back. Do it anyway.\n\nAldous used to say a tree that is never pruned is only a very slow way of falling over." },
-    "hatch":  { "mood": "determined", "title": "Half a page, scorched", "body": "The ticking below is louder tonight. I have told Pim not to worry, and Pim has told me the same.\n\nIf the valley greens, then it is working, and I was right to go down to the Works." }
+    "hatch":  { "mood": "determined", "title": "Half a page, scorched", "body": "The ticking below is louder tonight. I have told Pim not to worry, and Pim has told me the same.\n\nIf the valley greens, then it is working, and I was right to go down to the Works." },
+    "frost_print": { "mood": "worried", "title": "Sketched from the frosted glass", "body": "(Not Ottilie's hand. Yours, the morning after: a three-toed print, longer than your forearm, pressed into the frost on the glasshouse roof.)\n\nPim won't look at it. When you ask what bird walks like that, Pim says, very quietly, \"Not one of ours.\"" }
   },
   "people": { "pim": "Pim", "marrow": "Marrow", "ottilie": "Ottilie Vane" },
   "pim_idle": ["Tick, tick, tick. Nice.", "I oiled my own knees today.", "I like it when the leaves do that.", "You're good at this, you know.", "Did you hear something under the floor? No. Me neither."]

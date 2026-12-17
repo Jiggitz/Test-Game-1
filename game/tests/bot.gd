@@ -11,13 +11,16 @@ const SKILL_PLAN: Array[String] = ["torque", "tend", "ratchet", "escapement", "w
 func _init() -> void:
 	for seed_n in 2:
 		_run(seed_n + 1)
+	_run(1, "true_seasons", true)
 	for id in ["sunday_garden", "light_frost", "hard_winter"]:
 		_run(1, id)
 	_check_save()
 	quit()
 
 
-func _run(seed_n: int, tempo := "true_seasons") -> void:
+## hands_on: a keeper who also does the active play (docs/active-play.md), to show
+## what it is worth next to the plain keeper above.
+func _run(seed_n: int, tempo := "true_seasons", hands_on := false) -> void:
 	var bal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 	var text: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/text.json"))
 	var sim = SimScript.new(bal)
@@ -25,7 +28,7 @@ func _run(seed_n: int, tempo := "true_seasons") -> void:
 	sim.sign_ledger("Bot", "Other", "they", tempo)
 	sim.begin_lessons("teach")
 	var short := tempo != "true_seasons"
-	print("\n=== keeper %d, %s replies, %s ===" % [seed_n, "warm" if seed_n == 1 else "guarded", sim.tp.name])
+	print("\n=== keeper %d, %s replies, %s%s ===" % [seed_n, "warm" if seed_n == 1 else "guarded", sim.tp.name, ", hands-on" if hands_on else ""])
 	var log_it := func(what: String) -> void:
 		print("%6.1f min  %s" % [sim.s.time / 60.0, what])
 	var on_event := func(kind: String, d: Dictionary) -> void:
@@ -56,7 +59,12 @@ func _run(seed_n: int, tempo := "true_seasons") -> void:
 			continue
 		think = 0.0
 		for i in (4 if t < 300.0 else 1):
-			sim.tend()
+			if hands_on:
+				sim.hands.strike(0.9 if sim.rng.randf() < 0.8 else 0.5)
+			else:
+				sim.tend()
+		if hands_on:
+			_hands(sim)
 		for b in sim.LIMBS:
 			if sim.s.frost[b] > 0.5:
 				sim.brush(b)
@@ -73,7 +81,35 @@ func _run(seed_n: int, tempo := "true_seasons") -> void:
 			sim.prune()
 			for id in sim.s.offer.duplicate():
 				sim.take_trait(id)
+	if hands_on:
+		var hd = sim.hands
+		print("hands: strikes %d best run %d drops %d picks %d valves %d joints %d gilded %d mites %d surges %d seized %d orders %d visitors %d hallmarks %s" % [hd.h.strikes, hd.h.best_run, hd.h.drops, hd.h.picks, hd.h.valves, hd.h.joints, hd.h.gilded, hd.h.mites, hd.h.surges, hd.h.seized_done, hd.h.orders_done, hd.h.visitors, hd.h.hallmarks])
 	print("end: ", sim.s.rings, " yield ", sim.s["yield"], " level ", sim.s.level, " warmth ", sim.s.warmth, " pending ", sim.grafts_pending())
+
+
+## A present, attentive keeper: catches most things, misses some.
+func _hands(sim) -> void:
+	var hd = sim.hands
+	hd.pump_tap()
+	hd.pick_blossom()
+	hd.nudge_valve()
+	if hd.squeak != "" and sim.rng.randf() < 0.7:
+		hd.oil_joint()
+	if hd.gilded >= 0.0 and sim.rng.randf() < 0.6:
+		hd.catch_gilded()
+	if not hd.mites.is_empty():
+		hd.flick_mite(0)
+	if not hd.surge.is_empty():
+		hd.repel_surge()
+	if not hd.visitor.is_empty():
+		hd.visitor_tick(3.0)
+	if not hd.h.seized.is_empty():
+		for i in 12:
+			if hd.h.seized.is_empty():
+				break
+			hd.turn_gear(sim.rng.randi() % hd.h.seized.turns.size())
+	for i in range(hd.h.orders.size() - 1, -1, -1):
+		hd.claim_order(i)
 
 
 func _spend(sim) -> void:

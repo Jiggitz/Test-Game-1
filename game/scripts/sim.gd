@@ -17,6 +17,7 @@ var starved: Dictionary = {}   ## branch -> yield it is waiting for, or ""
 var away := false              ## true during the Long Tick
 var rng := RandomNumberGenerator.new()
 var tp: Dictionary = {}        ## the Tempo in use, refreshed by recalc()
+var hands: Hands               ## active play: Clean Strikes, branch actions, events
 var _share := 1.0              ## how much of the tick rate holds while away
 
 var _drop_t := 0.0
@@ -32,6 +33,7 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 		if not saved.has("played"):
 			s.played = s.time
 		_bring_up_to_date()
+	hands = Hands.new(self)
 	for y in YIELDS:
 		net[y] = 0.0
 	for b: String in bal.branch_order:
@@ -54,6 +56,7 @@ func fresh_state() -> Dictionary:
 		"ledger": Ledger.blank(), "tempo": "true_seasons", "fresh_cut": false,
 		"lessons_mode": "", "learned": [], "trinkets": [], "gifted": [],
 		"free_ring": 0, "extra_choice": 0, "scarf": false,
+		"hands": {}, "easy_hands": false, "beat_on": true,
 	}
 	for y in YIELDS:
 		st["yield"][y] = 0.0
@@ -163,6 +166,8 @@ func potential(b: String) -> float:
 	if season() == "winter":
 		v *= minf(1.0, _season_fx("all_out") * stat("winter_out"))
 	v *= 1.0 - minf(0.9, float(s.frost[b]) * float(bal.frost.slow_at_full) * float(tp.frost))
+	if hands:
+		v *= hands.mite_mul(b)
 	return v * float(tp.out) * _share
 
 
@@ -195,6 +200,7 @@ func tick(dt: float) -> void:
 	if not away:
 		_tick_frost(dt)
 		_tick_drops(dt)
+		hands.tick(dt)
 	_check_progress()
 
 
