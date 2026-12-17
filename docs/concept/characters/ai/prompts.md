@@ -29,9 +29,9 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 
 ## Expression checklist (ready to paste)
 
-The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 29 images, plus a remake of Wren's main portrait.
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 36 images, 7 of them added after the story review on 2026-12-17.
 
-### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
+### Ottilie (7): the most story weight: guilt, hope and resolve once she wakes
 
 - [x] **Ottilie, Happy** (done: ottilie-happy-transparent.png)
 
@@ -51,6 +51,14 @@ The portraits already made are each character's **neutral** look. These are the 
 
 - [x] **Ottilie, Pleading** (Act V "Ottilie's Plea"; done: ottilie-pleading-transparent.png). Prompt: same base as above with "tearful pleading expression, eyes glistening with tears, hands clasped together at her chest".
 
+- [ ] **Ottilie, Flustered** (added for: Postgame romance)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, flustered rosy blush, surprised shy smile, glancing aside, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, one gloved hand tucking a curl behind her ear, the other holding a small brass screwdriver, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Ottilie, Tender** (added for: Postgame romance, "Come and See It With Me" ending)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a beautiful woman clockmaker in her early thirties, natural proportions, porcelain skin with a faint freckle dusting, large blue-grey eyes, soft tender smile, warm glistening eyes, a few snowflakes on her hat, long curly auburn-brown hair, tilted worn bronze mini top hat with brass goggles and black feathers, navy blue brocade jacket with brown fur collar, burgundy brocade corset with brass gears, gold pocket watch pendant, both gloved hands cupped together around the gold pocket watch pendant, textured fabric and scuffed brass, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
 ### Pim (4): the companion who speaks most, including the hatch scenes
 
 - [x] **Pim, Happy** (done: pim-happy-transparent.png)
@@ -69,7 +77,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, head bowed, wings drooping, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Marrow (2): grumpy on the outside, soft underneath
+### Marrow (3): grumpy on the outside, soft underneath
 
 - [x] **Marrow, Happy** (done: marrow-happy-transparent.png)
 
@@ -79,7 +87,11 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, scowling, bushy brows lowered, grumbling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Bell (4): argues with Bram, trades blueprints
+- [ ] **Marrow, Sad** (added for: His lost hive, personal arc)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting in his cupped gloved palm, quiet grief, eyes lowered to the bee, heavy brow, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Bell (5): argues with Bram, trades blueprints
 
 - [x] **Bell, Happy** (done: bell-happy-transparent.png)
 
@@ -97,7 +109,11 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, smitten shy expression, soft rosy blush across her freckles, small bashful smile, eyes glancing away, twirling a loose curl around one finger, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Bram (5): argues with Bell, the dry one
+- [ ] **Bell, Sad** (added for: Second Spring parting scene, twin worries)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint against her chest with both arms, sad downcast eyes, small trembling frown, monocle hanging loose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Bram (7): argues with Bell, the dry one
 
 - [x] **Bram, Happy** (done: bram-happy-transparent.png)
 
@@ -119,7 +135,15 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, exhausted half-asleep expression, slumped shoulders, heavy-lidded eyes, covered in soot, hair singed and sticking up, spectacles askew, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Hesk (2): drops hints about Ottilie's past
+- [ ] **Bram, Smitten** (added for: Romance confession)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, holding a small handmade brass lantern in both hands, smitten bashful smile, deep blush across his freckles, eyes meeting the viewer, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bram, Sad** (added for: Second Spring parting scene)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, hands in his pockets, shoulders slumped, sad downcast eyes, quiet frown, spectacles slipping down his nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+### Hesk (3): drops hints about Ottilie's past
 
 - [x] **Hesk, Sad** (done: hesk-sad-transparent.png)
 
@@ -128,6 +152,10 @@ The portraits already made are each character's **neutral** look. These are the 
 - [x] **Hesk, Serious** (done: hesk-serious-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, grave serious stare, warning, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Hesk, Warm** (added for: His Rooted+ ferry scene)
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, gentle warm smile, kind crinkled eyes, at peace, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 ### Wren (7): keeps the story log, reacts to journal pages, romanceable
 

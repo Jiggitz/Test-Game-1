@@ -66,7 +66,7 @@ Act I, the first two to three hours, with placeholder art but real lighting and 
 - Platform: Windows .exe with an installer. Steam only if it catches on.
 - Price: $9.99, a one-time purchase with no microtransactions.
 - Controls: mouse only. Keyboard shortcuts only if a real need comes up.
-- Dialogue: written text only for now (Pim chirps).
+- Dialogue: written text only for now (Pim chirps), with player reply choices that build Roots (relationships), romance and the six main endings. See story.md.
 - Orchard view: one tree fills the screen; the view zooms out to the hillside orchard once you plant more trees.
 
 ## Review changes (version 0.4)
