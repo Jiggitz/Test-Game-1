@@ -1,6 +1,6 @@
 # Clockwork Orchard: gameplay and progression
 
-Version 0.5, December 2026. Target: about 50 hours to finish the main story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting.
+Version 0.5, December 2026. Target: about 50 hours to finish the main story, up to 250 hours to complete everything. All times are first estimates and will change in playtesting. All times are for the **True Seasons** (Normal) Tempo; other Tempos stretch or shrink them (new-game.md), and story beats such as villager arrivals scale with them.
 
 ## How play time is counted
 
