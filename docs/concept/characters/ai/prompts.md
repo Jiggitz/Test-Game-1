@@ -71,11 +71,11 @@ The portraits already made are each character's **neutral** look. These are the 
 
 ### Marrow (2): grumpy on the outside, soft underneath
 
-- [ ] **Marrow, Happy**
+- [x] **Marrow, Happy** (done: marrow-happy-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, rare hearty laugh, eyes squeezed shut, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Marrow, Annoyed**
+- [x] **Marrow, Annoyed** (done: marrow-annoyed-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a gruff burly middle-aged beekeeper man, weathered tanned face, bushy grey-streaked beard, honey-coloured canvas apron over a rolled-sleeve shirt, beekeeper veil hat pushed back, a tiny brass clockwork bee resting on his gloved finger, scowling, bushy brows lowered, grumbling, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
