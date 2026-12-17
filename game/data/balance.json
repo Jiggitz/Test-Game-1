@@ -117,7 +117,9 @@
     "blossom_tonic":  { "name": "Blossom Tonic",  "text": "+100% Blossoms for 30 minutes.", "boost": { "stat": "blossoms", "mul": 2, "seconds": 1800 } },
     "frost_ward":     { "name": "Frost Ward",     "text": "Keeps the Stillness off your branches for one winter." },
     "season_key":     { "name": "Season Key",     "text": "Winds the calendar on to the next season." },
-    "borrowed_hour":  { "name": "Borrowed Hour",  "text": "Break it, and an hour of growing happens at once.", "hours": 1 }
+    "borrowed_hour":  { "name": "Borrowed Hour",  "text": "Break it, and an hour of growing happens at once.", "hours": 1 },
+    "wax_seal":       { "name": "Wax Seal",       "text": "Seals one marked Fruit, so it keeps through a Prune." },
+    "graft_cutting":  { "name": "Graft Cutting",  "text": "A cutting from the old orchard, for the Grafting Bench." }
   },
   "boxes": {
     "tin":    { "name": "Tin Music Box",    "gear_ticks": 120, "picks": 1, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "season_key"] },
@@ -139,7 +141,8 @@
     { "id": "prune",  "name": "Prune for the first time",      "stat": "prunes",       "target": 1, "give": "extra_choice", "text": "One more Graft trait to choose from" }
   ],
   "trinkets": [
-    { "id": "gold_star", "name": "Pim's Gold Star", "fx": { "torque": 1.05 }, "text": "+5% Torque, for good. Pim made it for a keeper who knows every lesson." }
+    { "id": "gold_star", "name": "Pim's Gold Star", "fx": { "torque": 1.05 }, "text": "+5% Torque, for good. Pim made it for a keeper who knows every lesson." },
+    { "id": "smoker", "name": "Marrow's Smoker", "fx": {}, "text": "Rust Mites leave twice as fast. Marrow swears by it." }
   ],
   "roots": { "favor": 3, "tiers": [ { "name": "Budding", "at": 2 }, { "name": "Rooted", "at": 10 } ] },
   "favors": [
@@ -212,6 +215,66 @@
     ],
     "visitor_thaw": 2, "visitor_seconds": 60, "visitor_seconds_small": 20, "visitor_target": 60, "visitor_target_small": 20,
     "visitor_gap_years": 3, "visitor_page": "frost_print"
+  },
+  "skies": {
+    "_note": "Skies, Marks, Golden Hour and Pocket Tools, docs/active-play.md 4, 5 and 7. Seconds unless named.",
+    "spell_chance": 0.6, "spell_len": [0.34, 1.0],
+    "kinds": [
+      { "id": "rain",   "name": "Rain",   "act": 1, "need_thaw": 1, "fx": { "sap": 1.25 },        "mark": "rain",   "text": "Rain runs down the glass. Sap +25%." },
+      { "id": "wind",   "name": "Wind",   "act": 1, "need_thaw": 1, "fx": {},                     "mark": "",       "text": "Petals blow past the glass. Click them for Blossoms." },
+      { "id": "storm",  "name": "Storm",  "act": 2, "fx": {},                                     "mark": "storm",  "text": "Lightning finds the copper rod. Click a strike for 2x Gears." },
+      { "id": "fog",    "name": "Fog",    "act": 3, "fx": { "frost": 1.3 },                       "mark": "",       "text": "Fog. The Stillness creeps 30% faster." },
+      { "id": "aurora", "name": "Aurora", "act": 3, "fx": { "frost": 0.8 },                       "mark": "moon",   "text": "Night-blue light. Frost is slower." }
+    ],
+    "petal_every": 4, "petal_max": 4, "petal_ticks": 1.5, "petal_life": 7,
+    "bolt_every": 20, "bolt_life": 3, "bolt_mul": 2, "bolt_seconds": 30,
+    "marks": [
+      { "id": "rain",   "name": "Rain-kissed",   "mul": 2 },
+      { "id": "frost",  "name": "Frosted",       "mul": 3 },
+      { "id": "storm",  "name": "Storm-charged", "mul": 5 },
+      { "id": "moon",   "name": "Moonlit",       "mul": 4 },
+      { "id": "gilded", "name": "Gilded",        "mul": 10 },
+      { "id": "prism",  "name": "Prismatic",     "mul": 20 }
+    ],
+    "mark_cap": 50, "gilded_chance": 0.02, "golden_gilded_mul": 5, "satchel_fruit_max": 30,
+    "golden_needs": 3, "golden_mul": 1.5,
+    "tools": [
+      { "id": "fork",    "name": "Tuning Fork", "text": "Every branch ticks in step: 2x all Yield for 15 seconds.", "cool": 300,  "need": "prune" },
+      { "id": "bellows", "name": "Bellows",     "text": "Melts all frost and drives off Rust Mites and a gathering surge.", "cool": 480, "need": "prune" },
+      { "id": "snips",   "name": "Snips",       "text": "Snip a dead twig: 30 seconds of Blossoms and Fruit at once.", "cool": 180, "need": "thaw" },
+      { "id": "oilcan",  "name": "Oil Can",     "text": "Oils every joint at once, at no Oil cost: 1.2x on every branch for 60 seconds.", "cool": 240, "need": "bought" }
+    ],
+    "tool_slots": 2, "swap_max": 2, "swap_every": 600, "fork_mul": 2, "fork_seconds": 15, "snips_seconds": 30
+  },
+  "town": {
+    "_note": "Pennies, the market, the Honey Cart, Pim's Errands, Seasonal Trials, the Harvest Fair and the Fruit Almanac. Pennies are kept through every reset.",
+    "crate_min": 100, "crate_bloom_ticks": 120, "crate_pennies": 5, "price_min": 0.6, "price_max": 1.6, "price_step": 0.25,
+    "marked_pennies": 4, "demand_mul": 1.5, "order_pennies": 8,
+    "cart": [
+      { "id": "frost_ward",    "price": 40, "kind": "item" },
+      { "id": "wax_seal",      "price": 12, "kind": "seal" },
+      { "id": "sap_tonic",     "price": 18, "kind": "item" },
+      { "id": "oil_tonic",     "price": 18, "kind": "item" },
+      { "id": "blossom_tonic", "price": 22, "kind": "item" },
+      { "id": "minor_dilation","price": 30, "kind": "item" },
+      { "id": "oilcan",        "price": 60, "kind": "tool" },
+      { "id": "smoker",        "price": 90, "kind": "trinket", "rare": true }
+    ],
+    "cart_size": 4,
+    "errands": [
+      { "id": "market", "name": "To the market",       "hours": 0.1667, "text": "Pennies and the town's news.", "pennies": [10, 20], "demand": true },
+      { "id": "river",  "name": "Along the river",     "hours": 1,      "text": "A Tonic, Pennies, and whatever washes up.", "pennies": [15, 30], "item": ["sap_tonic", "oil_tonic", "blossom_tonic"] },
+      { "id": "orchard","name": "To the old orchard",  "hours": 8,      "text": "Graft cuttings and Seeds from Aldous's old trees, rarely a Trinket.", "pennies": [20, 40], "cuttings": [1, 3], "trinket_chance": 0.15 }
+    ],
+    "trials": [
+      { "id": "fruit",    "text": "Ripen Fruit this Year",               "stat": "total:fruit",  "tiers": [500, 2000, 6000],   "fx": "fruit" },
+      { "id": "strikes",  "text": "Wind Clean Strikes this Year",        "stat": "hands:strikes","tiers": [40, 120, 250],      "fx": "tend" },
+      { "id": "oil",      "text": "Make Oil this Year",                  "stat": "total:oil",    "tiers": [2000, 8000, 25000], "fx": "oil" },
+      { "id": "picks",    "text": "Pick Blossoms by hand this Year",     "stat": "hands:picks",  "tiers": [30, 90, 200],       "fx": "blossoms" }
+    ],
+    "trial_scale": 1.6, "trial_fx": [1.01, 1.02, 1.03],
+    "fair_base": 3.0, "fair_growth": 1.35, "fair_judges": ["Marrow", "the miller's boy", "old Mrs Tamsley"],
+    "likes": { "marrow": ["rain", "gilded"] }
   },
   "endless_chime": { "text": "Ripen %s Fruit in all", "stat": "total:fruit", "start": 20000, "mul": 2.5, "craft": 160, "box": "copper" }
 }

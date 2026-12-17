@@ -18,6 +18,8 @@ var away := false              ## true during the Long Tick
 var rng := RandomNumberGenerator.new()
 var tp: Dictionary = {}        ## the Tempo in use, refreshed by recalc()
 var hands: Hands               ## active play: Clean Strikes, branch actions, events
+var skies: Skies               ## the sky, Marks, Golden Hour, Pocket Tools
+var town: Town                 ## Pennies, market, Honey Cart, Errands, Trials, the Fair
 var _share := 1.0              ## how much of the tick rate holds while away
 
 var _drop_t := 0.0
@@ -34,6 +36,8 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 			s.played = s.time
 		_bring_up_to_date()
 	hands = Hands.new(self)
+	skies = Skies.new(self)
+	town = Town.new(self)
 	for y in YIELDS:
 		net[y] = 0.0
 	for b: String in bal.branch_order:
@@ -56,7 +60,7 @@ func fresh_state() -> Dictionary:
 		"ledger": Ledger.blank(), "tempo": "true_seasons", "fresh_cut": false,
 		"lessons_mode": "", "learned": [], "trinkets": [], "gifted": [],
 		"free_ring": 0, "extra_choice": 0, "scarf": false,
-		"hands": {}, "easy_hands": false, "beat_on": true,
+		"hands": {}, "easy_hands": false, "beat_on": true, "skies": {}, "town": {},
 	}
 	for y in YIELDS:
 		st["yield"][y] = 0.0
@@ -115,6 +119,8 @@ func recalc() -> void:
 		var r := int(s.skills.get(k.id, 0))
 		if r > 0:
 			_apply({k.stat: 1.0 + float(k.per) * r})
+	if s.get("town", {}).has("medals"):
+		_apply(s.town.medals)
 
 
 func _apply(d: Dictionary) -> void:
@@ -127,6 +133,8 @@ func stat(k: String) -> float:
 	for b: Dictionary in s.boosts:
 		if b.stat == k:
 			v *= float(b.mul)
+	if skies:
+		v *= skies.mul(k)
 	return v
 
 
@@ -207,6 +215,8 @@ func tick(dt: float) -> void:
 	for y in YIELDS:
 		net[y] = lerpf(net[y], (s["yield"][y] - before[y]) / maxf(dt, 0.0001), k)
 	_auto(dt)
+	skies.tick(dt)
+	town.tick(dt)
 	if not away:
 		_tick_frost(dt)
 		_tick_drops(dt)
@@ -478,6 +488,7 @@ func brush(b: String) -> bool:
 		return false
 	s.frost[b] = 0.0
 	s.brushes = int(s.get("brushes", 0)) + 1
+	skies.note_brush()
 	event.emit("brushed", {"branch": b})
 	return true
 
@@ -487,6 +498,7 @@ func catch_fruit(golden: bool) -> float:
 	gain("fruit", n)
 	if golden:
 		give_box("tin")
+	town.add_fruit(skies.marks_now())
 	return n
 
 
@@ -532,6 +544,8 @@ func prune() -> bool:
 	_check_learned()
 	s.offer = _roll_offer(3 + int(s.extra_choice))
 	s.extra_choice = 0
+	skies.on_prune()
+	town.on_prune()
 	recalc()
 	add_craft(float(bal.keeper.prune_craft))
 	event.emit("pruned", {"grafts": g})
@@ -688,6 +702,8 @@ func use_item(id: String) -> bool:
 	if int(s.items.get(id, 0)) <= 0:
 		return false
 	var d: Dictionary = bal.items[id]
+	if id in ["wax_seal", "graft_cutting"]:
+		return false   # used from the Satchel's Fruit, and at the Grafting Bench
 	if d.has("boost"):
 		var left := float(d.boost.seconds) * stat("boost_len")
 		var merged := false

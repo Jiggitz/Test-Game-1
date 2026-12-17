@@ -9,6 +9,14 @@ const SimScript := preload("res://scripts/sim.gd")
 const SKILL_PLAN: Array[String] = ["torque", "tend", "ratchet", "escapement", "warmth", "balance_wheel", "ember_sap", "pendulum"]
 
 func _init() -> void:
+	# --spread: plain and hands-on keepers over six seeds each, to see past luck
+	# (a Borrowed Hour from a Music Box can move a Thaw ring by ten minutes).
+	if "--spread" in OS.get_cmdline_user_args():
+		for hands_on: bool in ([true] if "--hands" in OS.get_cmdline_user_args() else [false, true]):
+			for seed_n in 6:
+				_run(seed_n + 1, "true_seasons", hands_on)
+		quit()
+		return
 	for seed_n in 2:
 		_run(seed_n + 1)
 	_run(1, "true_seasons", true)
@@ -84,6 +92,8 @@ func _run(seed_n: int, tempo := "true_seasons", hands_on := false) -> void:
 	if hands_on:
 		var hd = sim.hands
 		print("hands: strikes %d best run %d drops %d picks %d valves %d joints %d gilded %d mites %d surges %d seized %d orders %d visitors %d hallmarks %s" % [hd.h.strikes, hd.h.best_run, hd.h.drops, hd.h.picks, hd.h.valves, hd.h.joints, hd.h.gilded, hd.h.mites, hd.h.surges, hd.h.seized_done, hd.h.orders_done, hd.h.visitors, hd.h.hallmarks])
+		var tw = sim.town
+		print("town: pennies %d (made %d) marked %d almanac %d errands %d medals %s ribbons %s skies seen %s golden hours %d" % [tw.t.pennies, tw.t.pennies_total, tw.t.fruit.size(), tw.t.almanac.size(), tw.t.errands_done, tw.t.medals, tw.t.ribbons, sim.skies.k.seen, sim.skies.k.golden_seen])
 	print("end: ", sim.s.rings, " yield ", sim.s["yield"], " level ", sim.s.level, " warmth ", sim.s.warmth, " pending ", sim.grafts_pending())
 
 
@@ -110,6 +120,29 @@ func _hands(sim) -> void:
 			hd.turn_gear(sim.rng.randi() % hd.h.seized.turns.size())
 	for i in range(hd.h.orders.size() - 1, -1, -1):
 		hd.claim_order(i)
+	# Skies and Stalls (0.0.1.05).
+	var sk = sim.skies
+	var tw = sim.town
+	if not sk.petals.is_empty():
+		sk.catch_petal(0)
+	if sk.bolt >= 0.0:
+		sk.catch_bolt()
+	for id: String in sk.k.slots:
+		# Save the Tuning Fork for autumn, when it can make a Golden Hour.
+		if id != "fork" or sim.season() == "autumn":
+			sk.use_tool(id)
+	if tw.market_open():
+		if tw.crates_held() > 0 and float(tw.t.price) >= 1.0:
+			tw.sell_crates(tw.crates_held())
+		tw.send("market" if tw.t.errands_done % 4 != 3 else "river")
+		if tw.fair_open() and tw.t.fair_entry.is_empty() and not tw.t.fruit.is_empty():
+			tw.enter_fair(tw._plainest())
+		while tw.t.fruit.size() > 5:
+			tw.sell_fruit(tw._plainest())
+	if tw.cart_open():
+		for id: String in tw.t.cart.duplicate():
+			if id != "wax_seal":
+				tw.buy(id)
 
 
 func _spend(sim) -> void:

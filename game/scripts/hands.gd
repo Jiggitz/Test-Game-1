@@ -129,8 +129,9 @@ func _tick_gilded(dt: float) -> void:
 
 ## Rust Mites ride the frost, from the first winter after the first Prune.
 func _tick_mites(dt: float) -> void:
+	var smoke := 2.0 if "smoker" in sim.s.trinkets else 1.0
 	for i in range(mites.size() - 1, -1, -1):
-		mites[i].left -= dt
+		mites[i].left -= dt * smoke
 		if mites[i].left <= 0.0:
 			var b: String = mites[i].branch
 			mites.remove_at(i)
@@ -348,6 +349,10 @@ func catch_gilded() -> Dictionary:
 		return {}
 	gilded = -1.0
 	h.gilded = int(h.gilded) + 1
+	# The next Fruit caught is Gilded, and the boon counts toward Golden Hour.
+	if sim.skies:
+		sim.skies.k.next_gilded = true
+	sim.s.boosts.append({"name": "Gilded boon", "stat": "tend", "mul": 1.1, "left": 120.0})
 	var got := {}
 	if int(h.gilded_miss) + 1 >= int(cfg.gilded_luck):
 		sim.give_box("copper", false)
@@ -430,7 +435,7 @@ func thaw_seized() -> void:
 # --- The Commission Board --------------------------------------------------------
 
 func board_open() -> bool:
-	return sim.s.fittings.size() >= 1
+	return sim.s.fittings.size() >= 1 or int(sim.s.prunes) > 0
 
 
 func _tick_orders() -> void:
@@ -491,6 +496,8 @@ func claim_order(i: int) -> bool:
 	h.orders_done = int(h.orders_done) + 1
 	sim.add_craft(float(d.craft))
 	sim.give_box(d.box, false)
+	if sim.town and sim.town.market_open():
+		sim.town.add_pennies(int(sim.bal.town.order_pennies))
 	sim.event.emit("order_done", {"text": order_text(o), "box": d.box})
 	return true
 
