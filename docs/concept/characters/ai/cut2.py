@@ -35,7 +35,7 @@ edge = dist < 5
 grey = (chroma < 12) & (d < 45) & (lab[...,0] > 110)
 fade = np.clip((d - 12) / 33, 0, 1)
 alpha = np.where(edge & grey, np.minimum(alpha, fade), alpha)
-if name.startswith(('ottilie2','bell','bram-')):
+if name.startswith(('ottilie2','bell','bram-','wren')):
     light = (chroma < 10) & (lab[...,0] > bg[0] - 25)
     for _ in range(3):
         transp = (alpha < 0.5).astype(np.uint8)
