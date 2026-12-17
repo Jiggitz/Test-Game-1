@@ -110,6 +110,15 @@ func _orchard(dir: String, sim: Sim, hud: Hud) -> void:
 	await _shot(dir, "4-fork-choice")
 	orc.choose_fork("bloom", "b")
 	await _shot(dir, "5-fork-taken")
+	hud.select("")
+	for br: String in ["trunk", "sap_tap", "refinery"]:
+		sim.s.rings[br] = maxi(int(sim.s.rings[br]), 30)
+	main.world.tree.set_rings(sim.s.rings)
+	orc.choose_fork("trunk", "a")
+	orc.choose_fork("sap_tap", "b")
+	orc.choose_fork("refinery", "a")
+	await get_tree().create_timer(2.0).timeout
+	await _shot(dir, "6-forks-on-tree")
 
 
 ## Progressive Jewels and the developer menu with the 2026storyonly story check.

@@ -19,6 +19,7 @@ var _bud: MeshInstance3D
 var _bud_light: OmniLight3D
 var _leaves: Array[Node3D] = []
 var _grown := -1
+var _forks: Dictionary = {}       ## branch -> {"side", "node", "spin"}: the fork's look on the tree
 var _t := 0.0
 
 
@@ -126,6 +127,7 @@ func _add(mesh: Mesh, mat: Material) -> MeshInstance3D:
 func advance(dt: float) -> void:
 	_t += dt
 	var orc := sim.orchard
+	_advance_forks(dt)
 	_root.visible = orc.planted()
 	if not _root.visible:
 		return
@@ -186,3 +188,116 @@ func click(id: String) -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(_root):
 		_root.queue_free()
+	for b in _forks:
+		if is_instance_valid(_forks[b].node):
+			_forks[b].node.queue_free()
+
+
+# --- Branch Forks on the tree ---------------------------------------------------------
+## Each fork puts its own fitting on the branch's gear: a glowing collar in the fork's
+## colour and a small emblem that turns beside it, so the tree shows what you chose.
+
+const FORK_LOOK := {
+	"sap_tap:a": {"col": Color(1.0, 0.66, 0.2), "emblem": "drop"},
+	"sap_tap:b": {"col": Color(0.95, 0.78, 0.35), "emblem": "gear"},
+	"refinery:a": {"col": Color(0.55, 0.40, 0.85), "emblem": "flask"},
+	"refinery:b": {"col": Color(0.40, 0.85, 0.75), "emblem": "can"},
+	"bloom:a": {"col": Color(1.0, 0.62, 0.78), "emblem": "dome"},
+	"bloom:b": {"col": Color(0.95, 0.35, 0.25), "emblem": "apples"},
+	"trunk:a": {"col": Color(0.95, 0.80, 0.40), "emblem": "coil"},
+	"trunk:b": {"col": Color(0.70, 0.85, 1.0), "emblem": "anchor"},
+}
+
+
+func _advance_forks(dt: float) -> void:
+	var orc := sim.orchard
+	for b in _forks.keys():
+		if orc.fork_of(b) != _forks[b].side:
+			_forks[b].node.queue_free()
+			_forks.erase(b)
+	for b: String in orc.o.forks:
+		if not _forks.has(b):
+			_forks[b] = {"side": orc.fork_of(b), "node": _fork_node(b, orc.fork_of(b)), "grow": 0.0}
+			world.sparks(world.tree.gear_pos(b), FORK_LOOK[b + ":" + orc.fork_of(b)].col)
+	for b in _forks:
+		var f: Dictionary = _forks[b]
+		var n: Node3D = f.node
+		f.grow = minf(1.0, float(f.grow) + dt * 1.5)
+		var r := world.tree.gear_radius(b)
+		n.global_position = world.tree.gear_pos(b) + ClockTree.FRONT * 0.06
+		var k := r * (0.6 + 0.4 * ease(float(f.grow), 0.4))
+		n.scale = Vector3(k, k, k)
+		var em: Node3D = n.get_child(1)
+		em.rotation.y = _t * 0.8
+		em.position = Vector3(1.3, 0.6 + 0.06 * sin(_t * 2.0), 0.3)
+		em.scale = Vector3.ONE * 1.5
+
+
+func _fork_node(b: String, side: String) -> Node3D:
+	var look: Dictionary = FORK_LOOK[b + ":" + side]
+	var col: Color = look.col
+	var n := Node3D.new()
+	world.add_child(n)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = col
+	glow.metallic = 0.7
+	glow.roughness = 0.25
+	glow.emission_enabled = true
+	glow.emission = col
+	glow.emission_energy_multiplier = 0.9
+	# The collar: a bright ring round the branch's gear, facing out like the gear.
+	var ring := MeshInstance3D.new()
+	var tor := TorusMesh.new()
+	tor.inner_radius = 1.02
+	tor.outer_radius = 1.14
+	ring.mesh = tor
+	ring.material_override = glow
+	ring.basis = ClockTree._facing(ClockTree.FRONT) * Basis(Vector3.RIGHT, PI / 2)
+	n.add_child(ring)
+	var em := Node3D.new()
+	n.add_child(em)
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.88, 0.70, 0.36)
+	brass.metallic = 0.85
+	brass.roughness = 0.3
+	match String(look.emblem):
+		"drop":
+			_em(em, Meshes.lathe([Vector2(0, -0.3), Vector2(0.18, -0.2), Vector2(0.2, -0.05), Vector2(0.08, 0.15), Vector2(0, 0.32)], 18), glow)
+		"gear":
+			var g := _em(em, Meshes.gear(0.28, 10, 0.08), brass)
+			g.rotation.x = PI / 2
+		"flask":
+			_em(em, Meshes.lathe([Vector2(0, -0.28), Vector2(0.22, -0.24), Vector2(0.24, -0.05), Vector2(0.08, 0.1), Vector2(0.07, 0.3), Vector2(0, 0.31)], 18), glow)
+		"can":
+			_em(em, Meshes.lathe([Vector2(0, -0.2), Vector2(0.18, -0.2), Vector2(0.18, 0.08), Vector2(0.05, 0.2), Vector2(0.03, 0.34), Vector2(0, 0.34)], 18), brass)
+			_em(em, SphereMesh.new(), glow).scale = Vector3.ONE * 0.12
+		"dome":
+			_em(em, Meshes.lathe([Vector2(0.26, -0.15), Vector2(0.26, 0.0), Vector2(0.2, 0.18), Vector2(0, 0.28)], 20), glow)
+			_em(em, Meshes.lathe([Vector2(0.3, -0.2), Vector2(0.3, -0.14), Vector2(0, -0.14)], 20), brass)
+		"apples":
+			for i in 3:
+				var a := _em(em, SphereMesh.new(), glow)
+				a.scale = Vector3.ONE * 0.2
+				a.position = Vector3(cos(TAU * i / 3.0), 0, sin(TAU * i / 3.0)) * 0.22
+		"coil":
+			for i in 4:
+				var c := TorusMesh.new()
+				c.inner_radius = 0.16
+				c.outer_radius = 0.21
+				_em(em, c, glow).position.y = -0.18 + i * 0.12
+		"anchor":
+			var g := _em(em, Meshes.gear(0.22, 14, 0.06), brass)
+			g.rotation.x = PI / 2
+			var bar := BoxMesh.new()
+			bar.size = Vector3(0.5, 0.06, 0.06)
+			_em(em, bar, glow).position.y = 0.3
+	return n
+
+
+func _em(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
+	return m
