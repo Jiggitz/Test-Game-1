@@ -572,7 +572,6 @@ func _build_night() -> void:
 
 func _open_night(big: bool) -> void:
 	night.visible = true
-	world.pim.cheer()
 	Game.sfx.play("thud", 0.8, 0.45)
 	if big:
 		hud.say("The glass is frosting over... something's on the roof. Wind the tree! Keep it ticking, loud as you can!", 7.0)

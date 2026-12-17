@@ -9,7 +9,7 @@ All numbers here are first values for True Seasons (Normal). They live in `game/
 1. **Optional, never punishing.** Nothing here happens while the game is closed, nothing expires for good, and a missed event only means a bonus not collected. This keeps the "no pressure" pacing rule.
 2. **Hands-on pays more, but only a little.** Before an action can be automated, doing it by hand is the intended way to play. Once a Contraption, skill or Pocket Tool automates it, a perfect hands-on player earns at most **1.5x** what an idle player earns over the same ten minutes. `tests/bot.gd` checks this with an idle bot and a perfect bot.
 3. **Every action gets automated later.** Each row below names the Contraption, skill or Finish that takes it over.
-4. **Mouse only, gentle timing.** Every timing action has a wide target and a setting, **Settings > Gameplay > Easy hands**, that makes it automatic at the plain-click value. Sunday Garden widens every target by 75%.
+4. **Mouse only, gentle timing.** Every timing action has a wide target and a setting, **Settings > Gameplay > Easy hands**: any hold is a Clean Strike (no run bonus, never jams), and Sap drops and blossoms gather themselves. Sunday Garden widens every target by 75%.
 5. **It must change the screen.** Every system shows on the 3D tree, the hillside or the valley, not only in numbers.
 6. **One new thing at a time.** Each system opens with its own short Pim's Lesson using the gold ring (see [new-game.md](new-game.md#3-pims-lessons-tutorial-with-rewards)), and joins the others only after.
 7. **The core rule.** Harder versions pay more: higher tiers of every challenge drop higher-tier Music Boxes or rarer Marks.
@@ -19,12 +19,12 @@ All numbers here are first values for True Seasons (Normal). They live in `game/
 The mainspring is no longer a button to hammer.
 
 - **Press and hold** on the mainspring to wind it. A brass dial around the key fills over about 1.2 seconds. The last **20%** of the dial before the top is the **gold zone** (35% on Sunday Garden).
-- **Release in the gold zone:** a **Clean Strike**. It pays `2 + 0.5 x Strike Run` plain tends, so a run of six or more pays 5x. A chime rises a note with each strike in the run.
+- **Release in the gold zone:** a **Clean Strike**. It pays `1.5 + 0.25 x Strike Run` plain tends, with the run counting up to 3, so a steady run pays 2.25x. (Tuned in 0.0.1.04 so hands-on play stays within 1.5x of idle; tests/bot.gd checks it.) A chime rises a note with each strike in the run.
 - **Release early:** a plain tend (1x), and the Strike Run resets.
 - **Hold past the top (overwind):** the spring **jams** for 3 seconds with a twang and a puff of steam. Nothing is lost, the run resets.
 - **A quick click** still works and gives a plain tend, so nobody is forced to time anything.
-- **Ticking to the music:** a soft pulse on the key marks the beat of the current act's track. A Clean Strike released on the beat (within 0.15 s) adds **+15%**. Off in Settings if it bothers anyone; the bonus then applies to every Clean Strike at half value.
-- **Automated by:** Strong Wrist and Ratchet Wheel skills (already built) raise its value; the **Self-Winder** contraption winds Clean Strikes on its own at 60% of a perfect run; the keystone **Perpetual Motion** keeps it always wound.
+- **Ticking to the music:** a soft pulse on the key marks the beat of the current act's track. A Clean Strike released on the beat (within 0.15 s) adds **+15%**. Off in Settings (Wind to the music) if it bothers anyone; the bonus then applies to every Clean Strike at half value, as it does when no track with a beat is playing (the Original Theme).
+- **Automated by:** Strong Wrist and Ratchet Wheel skills (already built) raise its value; the **Self-Winder** contraption winds Clean Strikes on its own at 60% of a perfect run (from 0.0.1.05); the keystone **Perpetual Motion** keeps it always wound.
 
 ## 2. Branch hand-actions
 
@@ -33,16 +33,16 @@ Each branch has one small action that fits what it is, so clicking goes where th
 | Branch | Action | Pays | Automated by |
 |---|---|---|---|
 | **Trunk** | Clean Strike winding (above) | Gears | Self-Winder |
-| **Sap Tap** | A drop swells at the tap every 4 s. Click it when full. | 6 ticks of Sap at once | Drip Funnel (Workbench) |
-| **Refinery** | A pressure needle drifts. Click the valve to nudge it back into the green band. | Refinery runs +50% while in the green; it drifts out after about 20 s | Governor Valve (Workbench) |
-| **Bloom** | Blossoms open one at a time, about every 6 s. Click an open one. | 10 ticks of Blossoms | Marrow's bees (Honey Cart) |
+| **Sap Tap** | A drop swells at the tap over 5 s. Click it when it glows. | 1.25 ticks of Sap at once | Drip Funnel (Workbench) |
+| **Refinery** | A pressure needle drifts. Click the valve to nudge it back into the green band. | Oil runs 1.25x while in the green; it drifts out after 20 s | Governor Valve (Workbench) |
+| **Bloom** | Blossoms open one at a time, about every 6 s. Up to 3 wait open. Click an open one. | 1.5 ticks of Blossoms | Marrow's bees (Honey Cart) |
 | **New branches** (later blueprints) | Each gets its own action, designed with its blueprint | Its own Yield | Its own Contraption |
 
 ## 3. Things that happen on the tree
 
 | Event | When | What the player does | Reward | Taken over by |
 |---|---|---|---|---|
-| **Squeaky joints** | Once the Refinery makes Oil, a joint between branches starts to creak about every 90 s. | Click it to oil it (costs a little Oil, as oiling does now). | +40% on both branches for 60 s. A creaking joint is never slower than normal; ignoring it only misses the bonus. | Oil Can Pocket Tool; Click Spring skill |
+| **Squeaky joints** | Once the Refinery makes Oil, a joint between branches starts to creak about every 90 s. | Click it to oil it (costs a little Oil, as oiling does now). | 1.2x on both branches for 60 s. A creaking joint is never slower than normal; ignoring it only misses the bonus. | Oil Can Pocket Tool; Click Spring skill |
 | **Gilded Gears** | A gold gear shakes loose and tumbles down the trunk, about every 4 minutes on average. | Click it before it reaches the roots (about 5 s). | A boon: Yield worth 2 minutes, a Minor Dilation, a Tonic, or a Tin box. **Pim's Luck**: a Copper box is guaranteed if none came in the last 10 Gilded Gears. | Fruit Catcher contraption (60% value) |
 | **Rust Mites** | Only on branches touched by frost, from the first winter after the first Prune. Grey beetles land, slowing that branch by 25%. They leave on their own after 60 s. | Click to flick them off. | Craft, and from Act IV a little Rootflow. A Mite sometimes carries a torn page corner (story). | Marrow's bees; Ward Lantern skill |
 | **The Stillness surges** | Once a winter, from the first Thaw ring. A grey wave gathers at the edge of the glasshouse for 5 s, then lunges at your strongest branch. | Use the Bellows, a Frost Ward, or tend that branch to drive it back. | A Copper box. The surge gets smarter each act (see progression.md) and its box tier rises with it. | Great Ward; Living Warmth keystone |

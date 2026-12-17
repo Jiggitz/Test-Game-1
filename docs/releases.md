@@ -2,6 +2,23 @@
 
 The build name has one source: `application/config/version` in game/project.godot, shown as "Pre Release Beta <version>" (Game.CHANNEL). The window title, the main menu, the pause menu, saves and the Ledger all read it. The Windows file version in export_presets.cfg must match it with plain numbers (0.0.1.02 becomes 0.0.1.2); the smoke test checks that.
 
+## Pre Release Beta 0.0.1.04: Hands On
+
+Windows file version 0.0.1.4. The first of the three active-play betas Rob approved (docs/active-play.md), built on 0.0.1.03.
+
+- **Clean Strikes:** hold the Trunk's gear to wind the mainspring. A brass dial fills over 1.2 s; let go in the gold (the last 20%, 35% on Sunday Garden) for a Clean Strike worth 1.5x a tend, rising by 0.25x for each Strike in a row up to 2.25x. Let go early for a plain tend; hold too long and the spring jams for 3 s. A quick click is still a plain tend, so nothing has to be timed.
+- **Ticking to the music:** each act's track has its beat (100, 108, 84, 88 and 76 BPM, from tools/music/v3). A Clean Strike on the beat earns 15% more. With Settings > Gameplay > Wind to the music off, or the Original Theme playing, every Clean Strike gets half of that.
+- **Branch actions:** a drop swells under the Sap Tap (click it when it glows), blossoms open on the Bloom (pick them, up to 3 wait), and the Refinery has a pressure gauge (click it back into the green for 1.25x Oil for 20 s).
+- **Things that happen on the tree:** squeaky joints between branches (oil one for 1.2x on both for 60 s), Gilded Gears that tumble down the trunk (catch one for a boon; Pim's Luck makes every tenth a Copper box), Rust Mites in winters after the first Prune (they slow a frosted branch by 25% until flicked), and once a winter from the first Thaw ring, a Stillness surge that gathers on your strongest branch for 5 s (click it to drive it off for a Copper box). A frozen branch can seize into a small gear puzzle that pays when solved.
+- **The Commission Board:** a new medallion after the first Fitting. Three requests at a time from Pim, the valley and Ottilie's notes, each paying a Music Box and Craft. Hallmarks, little secrets of the tree, are listed there once found.
+- **The Night Visitor:** the first winter after the second Thaw ring, the glass frosts over and something lands on the roof. Keep the tree ticking until it backs away. It leaves a page behind. It comes back now and then until Act III.
+- **Easy hands:** Settings > Gameplay. Any hold is a Clean Strike that never jams (no run bonus), and Sap drops and blossoms gather themselves.
+- **Lessons:** each new system gets a short lesson from Pim the first time it appears, with the gold ring from 0.0.1.03, and a small gift (a splash of that branch's Yield, the first request half done, a Tin box for the first tree event). Skipping the lessons still gives the gifts.
+- **Story:** Ottilie's note now has a torn bottom and a new line about the orchard; a new page, "Sketched from the frosted glass", comes from the Night Visitor.
+- **Fixes:** boosts show their real strength (x1.25, not x1); the Audio tab no longer errors on a computer with no audio devices listed.
+- **Pacing (tests/bot.gd, True Seasons):** a keeper who never uses the new actions prunes at about 21 min and reaches the first Thaw ring at about 43 min, as before. A keeper who uses them all prunes at 18 min and thaws at 29 min, about 1.5x faster, which is the limit in docs/active-play.md. Nothing in active play runs while the game is closed.
+- **Tests:** the smoke test holds the mainspring for a Clean Strike, overwinds it into a jam, taps the Sap drop and catches a Gilded Gear with the mouse, and does the new lessons' gold-ring steps.
+
 ## Pre Release Beta 0.0.1.03
 
 Windows file version 0.0.1.3. From Rob's playtest of 0.0.1.02.
