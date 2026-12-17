@@ -29,7 +29,7 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 
 ## Expression checklist (ready to paste)
 
-The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 21 images.
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 24 images.
 
 ### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
 
@@ -97,7 +97,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a spirited young adult woman inventor, freckles, messy copper-red hair tied up with a pencil through it, brass magnifier monocle, oil-smudged cheek, patched green work overalls covered in tool loops, holding a rolled blueprint, smitten shy expression, soft rosy blush across her freckles, small bashful smile, eyes glancing away, twirling a loose curl around one finger, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-### Bram (2): argues with Bell, the dry one
+### Bram (5): argues with Bell, the dry one
 
 - [ ] **Bram, Happy**
 
@@ -106,6 +106,18 @@ The portraits already made are each character's **neutral** look. These are the 
 - [ ] **Bram, Annoyed**
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, arms crossed, exasperated raised eyebrow, pinching the bridge of his nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bram, Cute**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, sheepish endearing grin, scratching the back of his head, faint blush, spectacles slightly crooked, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bram, Desperate**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, comically desperate frantic expression, wide panicked eyes, clutching a sputtering smoking brass gadget, begging for help, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+
+- [ ] **Bram, Exhausted**
+
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, exhausted half-asleep expression, slumped shoulders, heavy-lidded eyes, covered in soot, hair singed and sticking up, spectacles askew, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 ### Hesk (2): drops hints about Ottilie's past
 
