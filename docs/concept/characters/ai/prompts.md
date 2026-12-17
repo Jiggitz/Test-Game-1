@@ -99,23 +99,23 @@ The portraits already made are each character's **neutral** look. These are the 
 
 ### Bram (5): argues with Bell, the dry one
 
-- [ ] **Bram, Happy**
+- [x] **Bram, Happy** (done: bram-happy-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, arms crossed, reluctant lopsided smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bram, Annoyed**
+- [x] **Bram, Annoyed** (done: bram-annoyed-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, arms crossed, exasperated raised eyebrow, pinching the bridge of his nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bram, Cute**
+- [x] **Bram, Cute** (done: bram-cute-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, sheepish endearing grin, scratching the back of his head, faint blush, spectacles slightly crooked, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bram, Desperate**
+- [x] **Bram, Desperate** (done: bram-desperate-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, comically desperate frantic expression, wide panicked eyes, clutching a sputtering smoking brass gadget, begging for help, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Bram, Exhausted**
+- [x] **Bram, Exhausted** (done: bram-exhausted-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a lanky young adult man inventor, freckles, messy copper-red hair, round brass spectacles, oil-smudged cheek, patched green work overalls with tool loops, exhausted half-asleep expression, slumped shoulders, heavy-lidded eyes, covered in soot, hair singed and sticking up, spectacles askew, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
