@@ -121,7 +121,7 @@ The portraits already made are each character's **neutral** look. These are the 
 
 ### Hesk (2): drops hints about Ottilie's past
 
-- [x] **Hesk, Sad** (done: hesk-sad-transparent.png)
+- [ ] **Hesk, Sad**
 
   > Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, faraway sorrowful look, remembering, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
