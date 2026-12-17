@@ -28,10 +28,12 @@ static func fresh() -> Dictionary:
 		"planted": false, "bud_t": 0.0, "bud_ready": false, "buds": 0,
 		"cuttings": {}, "tries": 0, "joins": 0, "hybrids": [], "plain": {},
 		"last": {}, "forks": {},
+		"dressing": {}, "tree_lamps": [], "tint": "clear", "windfall_t": 0.0, "windfall_ready": false, "windfalls": 0,
 	}
 
 
 func tick(dt: float) -> void:
+	_tick_windfall(dt)
 	if not o.planted:
 		return
 	# Cuttings from Pim's Errands arrive as plain Graft Cuttings: each takes a kind.
@@ -42,7 +44,7 @@ func tick(dt: float) -> void:
 			add_cutting(_random_kind())
 	# A Graft Bud swells every 15 minutes, and waits on the twig until it is picked.
 	if not o.bud_ready:
-		o.bud_t = float(o.bud_t) + dt
+		o.bud_t = float(o.bud_t) + dt * sim.stat("bud_speed")
 		if float(o.bud_t) >= float(cfg.bud_seconds):
 			o.bud_t = 0.0
 			o.bud_ready = true
@@ -61,7 +63,7 @@ func _plant() -> void:
 
 
 func bud_left() -> float:
-	return 0.0 if o.bud_ready else maxf(0.0, float(cfg.bud_seconds) - float(o.bud_t))
+	return 0.0 if o.bud_ready else maxf(0.0, float(cfg.bud_seconds) - float(o.bud_t)) / sim.stat("bud_speed")
 
 
 func pick_bud() -> int:
@@ -176,6 +178,11 @@ func fx() -> Dictionary:
 			d[k] = float(d.get(k, 1.0)) * float(h.fx[k])
 	for k in o.plain:
 		d[k] = float(d.get(k, 1.0)) * float(o.plain[k])
+	# Hillside dressing: each kind placed works once, however many stand.
+	for kind_id: String in dressed_kinds():
+		var dd := dressing_def(kind_id)
+		for k in dd.get("fx", {}):
+			d[k] = float(d.get(k, 1.0)) * float(dd.fx[k])
 	return d
 
 
@@ -244,3 +251,117 @@ func on_prune() -> void:
 		for i in int(cfg.cuttings_per_prune):
 			add_cutting(_random_kind())
 	o.tries = mini(int(o.tries) + 1, int(cfg.tries_most))
+
+
+# --- The hillside: dressing, decorating, the windfall ---------------------------------------
+
+func hillside_open() -> bool:
+	return bool(o.planted)
+
+
+func dressing_def(id: String) -> Dictionary:
+	for d: Dictionary in cfg.dressing:
+		if d.id == id:
+			return d
+	return {}
+
+
+func dressed_kinds() -> Array:
+	var a: Array = []
+	for k in o.dressing:
+		if not o.dressing[k] in a:
+			a.append(o.dressing[k])
+	return a
+
+
+func spot_free(i: int) -> bool:
+	return not o.dressing.has(str(i))
+
+
+## Sets something down in a spot along the walks, paid in Pennies.
+func place(i: int, id: String) -> bool:
+	var d := dressing_def(id)
+	if d.is_empty() or not spot_free(i) or i < 0 or i >= int(cfg.spots) or int(sim.town.t.pennies) < int(d.cost):
+		return false
+	sim.town.t.pennies = int(sim.town.t.pennies) - int(d.cost)
+	o.dressing[str(i)] = id
+	sim.recalc()
+	sim.event.emit("dressed", {"name": d.name, "spot": i})
+	return true
+
+
+## Takes it up again, with every Penny back: moving things round is never a loss.
+func take_up(i: int) -> bool:
+	var key := str(i)
+	if not o.dressing.has(key):
+		return false
+	var d := dressing_def(o.dressing[key])
+	o.dressing.erase(key)
+	sim.town.add_pennies(int(d.get("cost", 0)))
+	sim.recalc()
+	sim.event.emit("dressed", {"name": "", "spot": i})
+	return true
+
+
+func lamp_on(b: String) -> bool:
+	return b in o.tree_lamps
+
+
+## Decorating: hang a lantern from a branch of the Brass Apple (or take it down, refunded).
+func toggle_lamp(b: String) -> bool:
+	var cost := int(cfg.tree_lamp_cost)
+	if b in o.tree_lamps:
+		o.tree_lamps.erase(b)
+		sim.town.add_pennies(cost)
+	else:
+		if int(sim.town.t.pennies) < cost:
+			return false
+		sim.town.t.pennies = int(sim.town.t.pennies) - cost
+		o.tree_lamps.append(b)
+	sim.event.emit("decorated", {})
+	return true
+
+
+func set_tint(id: String) -> void:
+	if cfg.tints.has(id):
+		o.tint = id
+		sim.event.emit("decorated", {})
+
+
+## The Brass Apple's harvest clock: a windfall basket every ten minutes, waiting to be
+## gathered. It never spoils.
+func _tick_windfall(dt: float) -> void:
+	if o.windfall_ready or int(sim.s.rings.get("trunk", 0)) <= 0:
+		return
+	o.windfall_t = float(o.windfall_t) + dt
+	if float(o.windfall_t) >= float(cfg.windfall_seconds):
+		o.windfall_t = 0.0
+		o.windfall_ready = true
+		sim.event.emit("windfall", {})
+
+
+func windfall_left() -> float:
+	return 0.0 if o.windfall_ready else maxf(0.0, float(cfg.windfall_seconds) - float(o.windfall_t))
+
+
+## What the basket holds now: a share of every branch's work.
+func windfall_gift() -> Dictionary:
+	var g := {}
+	for b: String in sim.bal.branch_order:
+		var y: String = sim.bal.branches[b].makes
+		var n := sim.potential(b) * float(cfg.windfall_ticks)
+		if n > 0.0:
+			g[y] = float(g.get(y, 0.0)) + n
+	return g
+
+
+func gather_windfall() -> Dictionary:
+	if not o.windfall_ready:
+		return {}
+	var g := windfall_gift()
+	for y in g:
+		sim.gain(y, g[y])
+	o.windfall_ready = false
+	o.windfalls = int(o.windfalls) + 1
+	sim.event.emit("gathered", {"got": g})
+	return g

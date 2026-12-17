@@ -255,9 +255,9 @@ func strike(frac: float, beat := 0, quick := false) -> Dictionary:
 	# Ticking to the music. With the beat switched off, or no beat to follow, every
 	# Clean Strike gets half the bonus instead.
 	if not sim.s.get("beat_on", true) or beat < 0 or easy():
-		mul *= 1.0 + float(cfg.beat_bonus) * 0.5
+		mul *= 1.0 + float(cfg.beat_bonus) * 0.5 * sim.stat("beat")
 	elif beat > 0:
-		mul *= 1.0 + float(cfg.beat_bonus)
+		mul *= 1.0 + float(cfg.beat_bonus) * sim.stat("beat")
 	# The Heavy Mainspring fork makes every Clean Strike's bonus half again as big.
 	mul = 1.0 + (mul - 1.0) * sim.stat("strike")
 	var n: float = sim.tend() * mul

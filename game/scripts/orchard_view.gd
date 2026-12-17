@@ -19,6 +19,11 @@ var _bud: MeshInstance3D
 var _bud_light: OmniLight3D
 var _leaves: Array[Node3D] = []
 var _grown := -1
+var _dress_sig := ""
+var _lamp_sig := ""
+var _tint := ""
+var _tree_lamps: Dictionary = {}    ## branch -> lantern node hung from it
+var _basket: Node3D
 var _forks: Dictionary = {}       ## branch -> {"side", "node", "spin"}: the fork's look on the tree
 var _t := 0.0
 
@@ -128,6 +133,7 @@ func advance(dt: float) -> void:
 	_t += dt
 	var orc := sim.orchard
 	_advance_forks(dt)
+	_advance_hillside(dt)
 	_root.visible = orc.planted()
 	if not _root.visible:
 		return
@@ -146,6 +152,121 @@ func advance(dt: float) -> void:
 		_bud.scale = Vector3(p, p, p)
 
 
+# --- The hillside, decorating and the windfall ------------------------------------------
+
+func _advance_hillside(dt: float) -> void:
+	var orc := sim.orchard
+	var hs := world.hillside
+	var sig := JSON.stringify(orc.o.dressing)
+	if sig != _dress_sig:
+		_dress_sig = sig
+		hs.dress(orc.o.dressing)
+	hs.show_spots(world.hill_view, orc.o.dressing)
+	for i in hs.spot_marks.size():
+		var m := hs.spot_marks[i]
+		if m.visible:
+			var k := 1.0 + 0.12 * sin(_t * 3.0 + i) + (0.35 if i == HillsidePanel.spot else 0.0)
+			m.scale = Vector3(k, 1, k)
+	world.gather_missed = sim.stat("gather") > 1.0
+	if String(orc.o.tint) != _tint:
+		_tint = orc.o.tint
+		var c: Array = orc.cfg.tints[_tint].col
+		world.set_glass_tint(Color(c[0], c[1], c[2]))
+	var ls := JSON.stringify(orc.o.tree_lamps)
+	if ls != _lamp_sig:
+		_lamp_sig = ls
+		for b in _tree_lamps.keys():
+			if not b in orc.o.tree_lamps:
+				_tree_lamps[b].queue_free()
+				_tree_lamps.erase(b)
+		for b: String in orc.o.tree_lamps:
+			if not _tree_lamps.has(b):
+				_tree_lamps[b] = _hang_lamp()
+	for b in _tree_lamps:
+		var n: Node3D = _tree_lamps[b]
+		n.visible = b == "trunk" or world.tree.limbs.has(b)
+		if not n.visible:
+			continue
+		var at := world.tree.gear_pos(b)
+		var r := world.tree.gear_radius(b)
+		n.global_position = at + Vector3(0.0, -r - 0.45, 0.0) + ClockTree.FRONT * 0.15
+		n.rotation.z = sin(_t * 1.1 + at.x) * 0.06
+	# The windfall basket under the tree, when one is waiting.
+	if _basket == null:
+		_basket = _make_basket()
+	_basket.visible = bool(orc.o.windfall_ready) and not world.hill_view
+	if _basket.visible:
+		_basket.position.y = 1.02 + 0.03 * sin(_t * 2.5)
+
+
+## A little lantern on a brass chain, hung under a branch's gear.
+func _hang_lamp() -> Node3D:
+	var n := Node3D.new()
+	world.add_child(n)
+	var chain := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.012
+	cm.bottom_radius = 0.012
+	cm.height = 0.4
+	chain.mesh = cm
+	chain.position.y = 0.32
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.86, 0.66, 0.30)
+	brass.metallic = 0.85
+	brass.roughness = 0.3
+	chain.material_override = brass
+	n.add_child(chain)
+	var lamp := world.hillside.lantern_post(Vector3(0, -0.32, 0), n, 0.3)
+	lamp.scale = Vector3.ONE * 0.6
+	return n
+
+
+func _make_basket() -> Node3D:
+	var n := Node3D.new()
+	n.position = Vector3(-1.1, 1.02, 0.9)
+	world.add_child(n)
+	var wicker := StandardMaterial3D.new()
+	wicker.albedo_color = Color(0.62, 0.42, 0.20)
+	wicker.roughness = 0.85
+	var m := MeshInstance3D.new()
+	m.mesh = Meshes.lathe([Vector2(0.0, 0.0), Vector2(0.17, 0.0), Vector2(0.24, 0.18), Vector2(0.26, 0.22), Vector2(0.22, 0.2), Vector2(0.15, 0.03), Vector2(0, 0.03)], 20)
+	m.material_override = wicker
+	n.add_child(m)
+	var apple := StandardMaterial3D.new()
+	apple.albedo_color = Color(0.86, 0.34, 0.14)
+	apple.metallic = 0.4
+	apple.roughness = 0.35
+	var am := SphereMesh.new()
+	am.radius = 0.07
+	am.height = 0.13
+	for k in 5:
+		var a := MeshInstance3D.new()
+		a.mesh = am
+		a.material_override = apple
+		a.position = Vector3(cos(k * 1.3) * 0.1, 0.19 + (k % 2) * 0.05, sin(k * 1.3) * 0.1)
+		n.add_child(a)
+	var h := MeshInstance3D.new()
+	var tor := TorusMesh.new()
+	tor.inner_radius = 0.2
+	tor.outer_radius = 0.23
+	h.mesh = tor
+	h.material_override = wicker
+	h.rotation.x = PI / 2
+	h.position.y = 0.2
+	n.add_child(h)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.8, 0.45)
+	glow.light_energy = 0.6
+	glow.omni_range = 1.4
+	glow.position.y = 0.4
+	n.add_child(glow)
+	return n
+
+
+func basket_pos() -> Vector3:
+	return _basket.global_position + Vector3(0, 0.15, 0) if _basket else Vector3.ZERO
+
+
 func bud_pos() -> Vector3:
 	return _bud.global_position
 
@@ -162,6 +283,11 @@ func _near(at: Vector3, mouse: Vector2, px: float) -> bool:
 
 ## What the mouse is over, or "".
 func pick(mouse: Vector2) -> String:
+	if world.hill_view:
+		var i := world.hillside.spot_at(mouse, world.cam)
+		return "spot:%d" % i if i >= 0 else ""
+	if _basket and _basket.visible and _near(basket_pos(), mouse, 40.0):
+		return "basket"
 	if not _root.visible:
 		return ""
 	if _bud.visible and _near(_bud.global_position, mouse, 30.0):
@@ -172,6 +298,20 @@ func pick(mouse: Vector2) -> String:
 
 
 func click(id: String) -> void:
+	if id.begins_with("spot:"):
+		HillsidePanel.spot = int(id.trim_prefix("spot:"))
+		if hud.panel_open == "hillside":
+			hud._fill_panel()
+		Game.sfx.note(14, 0.12)
+		return
+	if id == "basket":
+		var at := basket_pos()
+		var g := sim.orchard.gather_windfall()
+		if not g.is_empty():
+			world.sparks(at, Color(1.0, 0.7, 0.35))
+			hud.float_text(at, "Windfall gathered", Color(1.0, 0.8, 0.5))
+			Game.sfx.tune([0, 4, 7, 12], 0.07, 0.35)
+		return
 	if id == "bud":
 		var at := _bud.global_position
 		var g := sim.orchard.pick_bud()
@@ -188,6 +328,18 @@ func click(id: String) -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(_root):
 		_root.queue_free()
+	if is_instance_valid(_basket):
+		_basket.queue_free()
+	for b in _tree_lamps:
+		if is_instance_valid(_tree_lamps[b]):
+			_tree_lamps[b].queue_free()
+	if world and world.hillside:
+		world.hillside.dress({})
+		world.hillside.show_spots(false, {})
+	if world:
+		world.hill_view = false
+		world.gather_missed = false
+		world.set_glass_tint(Color(0.85, 0.95, 0.92))
 	for b in _forks:
 		if is_instance_valid(_forks[b].node):
 			_forks[b].node.queue_free()

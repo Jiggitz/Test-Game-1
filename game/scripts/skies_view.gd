@@ -168,7 +168,7 @@ func advance(dt: float) -> void:
 ## A petal drifts across the glasshouse along its own path.
 func _petal_pos(i: int) -> Vector3:
 	var p: Dictionary = sim.skies.petals[i]
-	var life := float(sim.skies.cfg.petal_life)
+	var life := float(sim.skies.cfg.petal_life) * sim.stat("petal_life")
 	var k := 1.0 - float(p.left) / life
 	var a := float(p.seed) * TAU
 	var from := Vector3(cos(a), 0, sin(a)) * 3.5

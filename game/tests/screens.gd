@@ -160,22 +160,41 @@ func _dev(dir: String, sim: Sim, hud: Hud) -> void:
 	await _shot(dir, "9-story-check")
 
 
-## The hillside (0.0.1.07): the Orchard view by day and at dusk, with dressing placed.
+## The hillside (0.0.1.07): the Orchard view by day and at dusk, dressed the real way.
 func _hill(dir: String, sim: Sim, hud: Hud) -> void:
 	var w: World = main.world
-	w.hillside.dress({"0": "lantern", "1": "bee_box", "2": "chime", "5": "bench", "6": "windbreak", "9": "lantern", "11": "lantern"})
+	var orc: Orchard = sim.orchard
+	if not orc.planted():
+		orc._plant()
+	sim.town.add_pennies(400)
+	var lay := {0: "lantern", 1: "bee_box", 2: "chime", 5: "bench", 6: "windbreak", 9: "lantern", 11: "lantern"}
+	for i: int in lay:
+		orc.place(i, lay[i])
+	for b: String in sim.bal.branch_order:
+		if (b == "trunk" or sim.bud_open(b)) and not orc.lamp_on(b):
+			orc.toggle_lamp(b)
+	orc.set_tint("amber")
+	orc.o.windfall_ready = true
+	orc.o.bud_t = float(sim.bal.orchard.bud_seconds) * 0.6
 	hud.root.visible = Game.args.get("hud", "") == "1"
 	sim.s.season = 1
 	w.set_season("summer", true)
-	w.hill_view = true
+	hud.toggle_panel("hillside")
 	await get_tree().create_timer(3.5).timeout
+	hud.root.visible = false
 	await _shot(dir, "h1-day")
+	hud.root.visible = true
+	await _shot(dir, "h4-hillside-panel")
+	hud.root.visible = false
 	w.dusk_goal = 1.0
 	w.dusk = 0.99
 	await get_tree().create_timer(1.0).timeout
 	await _shot(dir, "h2-dusk")
+	hud.toggle_panel("hillside")
+	await get_tree().create_timer(4.0).timeout
+	await _shot(dir, "h5-tree-lanterns-dusk")
 	w.dusk = 0.0
 	w.dusk_goal = 0.0
-	w.hill_view = false
-	await get_tree().create_timer(4.0).timeout
-	await _shot(dir, "h3-from-glasshouse")
+	hud.root.visible = true
+	await get_tree().create_timer(3.0).timeout
+	await _shot(dir, "h3-harvest-clocks")

@@ -35,6 +35,7 @@ var dusk_goal := 0.0
 var sun_col_now := Color.WHITE
 var sun_e_now := 1.0             ## the sun's strength after dusk, for SkiesView
 var _hill := 0.0
+var gather_missed := false       ## the Keeper's Bench gathers missed Fruit
 var _dusk_shown := -1.0
 var falling: Array = []
 var look: Dictionary = {}
@@ -626,6 +627,10 @@ func _build_valley() -> void:
 	face.rotation.x = PI / 2
 
 
+func set_glass_tint(c: Color) -> void:
+	_glass.set_shader_parameter("tint", c)
+
+
 func _near_hill(p: Vector3) -> bool:
 	var d := Vector2(p.x, p.z).length()
 	var da := absf(wrapf(atan2(p.z, p.x) - HILL_A, -PI, PI))
@@ -798,6 +803,10 @@ func _advance_fruit(dt: float) -> void:
 		f.node.position = p
 		f.node.rotation.x += f.v.z * dt * 5.0
 		f.node.rotation.z -= f.v.x * dt * 5.0
+		if f.age > 10.0 and gather_missed:
+			# The Keeper's Bench: Pim gathers what you missed.
+			catch_at(i)
+			continue
 		if f.age > 10.0:
 			f.node.scale *= 1.0 - minf(1.0, dt * 4.0)
 			if f.age > 11.0:

@@ -32,6 +32,7 @@ var guide: GuideLayer
 var hands_view: HandsView        ## set by HandsView, for the guiding ring
 var skies_view: SkiesView        ## set by SkiesView
 var orchard_view: OrchardView    ## set by OrchardView
+var harvest: HarvestClocks       ## the staggered harvest clocks under the Chime Clock
 var lesson_hint: Label
 var _steps: Array = []          ## what this line of the lesson asks the player to do
 var _step: Dictionary = {}
@@ -182,9 +183,12 @@ func _build_watch() -> void:
 	p.tooltip_text = "The Chime Clock. Its blue hand sweeps toward your next Chime, and the bell rings when you reach it.\nThe teal arc round the rim is Craft toward your next Keeper Level."
 	_pin(p, Control.PRESET_TOP_LEFT, Vector2(20, 18))
 	watch_panel = p
+	harvest = HarvestClocks.new()
+	harvest.setup(self)
+	_pin(harvest, Control.PRESET_TOP_LEFT, Vector2(20, 156))
 	boosts_box = VBoxContainer.new()
 	boosts_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pin(boosts_box, Control.PRESET_TOP_LEFT, Vector2(30, 158))
+	_pin(boosts_box, Control.PRESET_TOP_LEFT, Vector2(30, 222))
 
 
 func _build_year() -> void:
@@ -240,7 +244,7 @@ func _build_ribbon() -> void:
 func _build_medals() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for m: Array in [["shears", "Prune the tree"], ["orchard", "The Graft Sapling"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["town", "Hollowmere"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
+	for m: Array in [["shears", "Prune the tree"], ["hillside", "The Orchard view"], ["orchard", "The Graft Sapling"], ["workbench", "The Workbench"], ["board", "The Commission Board"], ["town", "Hollowmere"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
 		var id: String = m[0]
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
@@ -481,6 +485,9 @@ func toggle_panel(id: String) -> void:
 	if id != "" and panel_open == "":
 		panel.position.x = root.size.x + 20.0
 	panel_open = id
+	world.hill_view = id == "hillside"
+	if id != "hillside":
+		HillsidePanel.spot = -1
 	if id != "":
 		Game.sfx.play("wind", 0.5)
 		_fill_panel()
@@ -506,6 +513,7 @@ func _fill_panel() -> void:
 		"board": Board.fill(self)
 		"town": TownPanel.fill(self)
 		"orchard": OrchardPanel.fill(self)
+		"hillside": HillsidePanel.fill(self)
 		"movement": _panel_movement()
 		"satchel": _panel_satchel()
 		"archive": _panel_archive()
@@ -1433,6 +1441,13 @@ func _on_event(kind: String, d: Dictionary) -> void:
 				toast("A hybrid takes: %s! %s" % [d.name, d.text], OrchardView.BUD)
 			else:
 				toast("The join holds: %s a little stronger" % " and ".join(d.names), OrchardView.GREEN)
+		"dressed", "decorated":
+			if panel_open == "hillside":
+				_fill_panel.call_deferred()
+			if kind == "dressed" and d.name != "":
+				toast("Set down on the hillside: " + d.name, TEAL)
+		"windfall":
+			toast("A windfall basket waits under the Brass Apple", SOFT)
 		"forked":
 			toast("The %s forks: the %s" % [sim.bal.branches[d.branch].name, d.name], TEAL)
 			_rebuild_card()
@@ -1526,7 +1541,9 @@ func refresh() -> void:
 	for f: Dictionary in sim.bal.schematics:
 		if not f.id in sim.s.schematics and sim.schematic_known(f) and sim.can_pay(sim.schematic_cost(f)):
 			ready_n += 1
+	_medal("hillside", sim.orchard.hillside_open(), 0)
 	_medal("orchard", sim.orchard.planted(), OrchardPanel.ready_count(sim))
+	harvest.refresh()
 	_medal("workbench", sim.s.total.blossoms > 0.0, ready_n)
 	_medal("board", sim.hands.board_open(), Board.ready_count(sim))
 	_medal("town", sim.town.market_open(), 0)

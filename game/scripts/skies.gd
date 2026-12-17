@@ -114,7 +114,7 @@ func _tick_petals(dt: float) -> void:
 	_petal_t += dt
 	if _petal_t >= float(cfg.petal_every) and petals.size() < int(cfg.petal_max):
 		_petal_t = sim.rng.randf_range(-1.0, 1.0)
-		petals.append({"left": float(cfg.petal_life), "seed": sim.rng.randf()})
+		petals.append({"left": float(cfg.petal_life) * sim.stat("petal_life"), "seed": sim.rng.randf()})
 		sim.event.emit("petal", {})
 
 
