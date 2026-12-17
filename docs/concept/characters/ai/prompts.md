@@ -53,19 +53,19 @@ The portraits already made are each character's **neutral** look. These are the 
 
 ### Pim (4): the companion who speaks most, including the hatch scenes
 
-- [ ] **Pim, Happy**
+- [x] **Pim, Happy** (done: pim-happy-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, chirping with beak open, wings slightly raised, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Pim, Worried**
+- [x] **Pim, Worried** (done: pim-worried-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, feathers ruffled, eyes wide, leaning back nervously, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Pim, Determined**
+- [x] **Pim, Determined** (done: pim-determined-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, chest puffed out, standing tall and brave, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
-- [ ] **Pim, Sad**
+- [x] **Pim, Sad** (done: pim-sad-transparent.png)
 
   > Hand-painted digital illustration, visual novel character art, a small cute clockwork sparrow companion, polished brass and copper feathers with fine engraved detail, large round teal glass eyes with a soft glow, tiny visible gears turning in a glass window on its chest, wind-up key on its back, head bowed, wings drooping, perched on a brass gear, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
