@@ -45,6 +45,7 @@ func _ready() -> void:
 	copper.set_shader_parameter("engrave_scale", 14.0)
 	var dark := ClockTree.metal(Color(0.30, 0.20, 0.12), 0.45, 0.3, 5.0)
 	var russet := _feathers(Color(0.55, 0.24, 0.11), Color(0.30, 0.12, 0.06), 0.25, 0.55)
+	var plumage := _feathers(Color(0.86, 0.42, 0.18), Color(0.42, 0.14, 0.07), 0.3, 0.5)
 	var flame := _feathers(Color(0.90, 0.46, 0.20), Color(0.55, 0.16, 0.07), 0.3, 0.4)
 	var wing_a := _feathers(Color(0.93, 0.52, 0.24), Color(0.42, 0.13, 0.07), 0.35, 0.4)
 	var wing_b := _feathers(Color(0.80, 0.33, 0.16), Color(0.33, 0.10, 0.05), 0.35, 0.42)
@@ -58,7 +59,7 @@ func _ready() -> void:
 
 	_body = Node3D.new()
 	add_child(_body)
-	_build_body(brass, plain, copper, russet, fluff, cream)
+	_build_body(brass, plain, copper, russet, plumage, fluff, cream)
 	_build_head(brass, plain, copper, flame, fluff, cream)
 	_build_wings(brass, wing_a, wing_b, capped)
 	_build_tail(wing_a, wing_b)
@@ -146,65 +147,61 @@ func _plume(parent: Node3D, mat: Material, root: Vector3, along: Vector3, face: 
 
 # --- Body ---------------------------------------------------------------------------------
 
-func _build_body(brass: Material, plain: Material, copper: Material, russet: Material, fluff: Material, fluff_ball: Material) -> void:
+func _build_body(brass: Material, plain: Material, copper: Material, russet: Material, plumage: Material, fluff: Material, fluff_ball: Material) -> void:
 	var core := _part(_body, _ball(0.29), russet, Vector3.ZERO)
 	core.scale = Vector3(0.95, 1.0, 1.12)
 	core.rotation.x = 0.35
-	# Russet scale-feathers on the flanks and back, overlapping like shingles.
-	for row in 6:
+	# Orange-red feathers over the flanks, belly and back, overlapping like shingles;
+	# only the middle of the chest, under the plate, goes without.
+	for row in 7:
 		for k in 13:
 			var a := TAU * (k + row * 0.5) / 13.0
-			var e := 0.8 - row * 0.27
-			if cos(a) > 0.5:
+			var e := 0.8 - row * 0.25
+			if cos(a) > 0.7 and e > -0.75:
 				continue
 			var d := Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e))
 			var at := core.transform * (d * 0.3)
 			var normal := (core.basis.inverse().transposed() * d).normalized()
-			_plume(_body, russet, at, Vector3(0, -1, -0.2), normal, 0.13, 0.12)
-	# The engraved breastplate, and its rivets.
-	var plate := _part(_body, _ball(0.29), brass, Vector3(0, -0.08, 0.1))
-	plate.scale = Vector3(0.9, 0.82, 0.8)
-	plate.rotation.x = 0.35
-	var rivet := _ball(0.014)
-	for k in 9:
-		var a := -PI * 0.55 + k * PI * 0.1375
-		_part(_body, rivet, plain, Vector3(sin(a) * 0.24, -0.02 + cos(a) * 0.2, 0.25 - absf(sin(a)) * 0.07))
-	# A glass window in the chest with gears turning behind it.
-	var win := Vector3(0, -0.05, 0.345)
+			_plume(_body, plumage if (k + row) % 3 != 0 else russet, at, Vector3(0, -1, -0.2), normal, 0.14, 0.13)
+	# The engraved chest plate: a shield over the middle of the chest only, in a
+	# softer, satin brass so it doesn't glare.
+	var satin := ClockTree.metal(Color(0.86, 0.66, 0.30), 0.34, 0.25, 5.0)
+	satin.set_shader_parameter("engrave", 1.0)
+	satin.set_shader_parameter("engrave_scale", 14.0)
+	var plate := _part(_body, _ball(0.29), satin, Vector3(0, -0.02, 0.115))
+	plate.scale = Vector3(0.72, 0.86, 0.85)
+	var rivet := _ball(0.012)
+	# A small round window set into the plate: a brass bezel cup, gears inside
+	# it and the glass flush with its rim.
+	var win := Vector3(0, -0.03, 0.364)
+	var bezel := _part(_body, Meshes.lathe([Vector2(0.07, 0.0), Vector2(0.088, 0.0), Vector2(0.092, -0.006), Vector2(0.092, -0.035), Vector2(0.07, -0.035)], 32, false), plain, win)
+	bezel.rotation.x = PI / 2
 	var back := CylinderMesh.new()
-	back.top_radius = 0.13
-	back.bottom_radius = 0.13
-	back.height = 0.02
+	back.top_radius = 0.071
+	back.bottom_radius = 0.071
+	back.height = 0.004
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.10, 0.06, 0.03)
-	var bk := _part(_body, back, dark, win - Vector3(0, 0, 0.035))
-	bk.rotation.x = PI / 2 - 0.12
-	var copper2 := ClockTree.metal(COPPER, 0.25, 0.3, 5.0)
-	for g: Array in [[Vector3(-0.035, 0.03, 0.0), 0.075, 12, plain], [Vector3(0.05, -0.04, 0.008), 0.055, 10, copper2], [Vector3(0.02, 0.07, 0.015), 0.035, 8, plain]]:
-		var n := _part(_body, Meshes.gear(g[1], g[2], 0.014), g[3], win + g[0] - Vector3(0, 0, 0.02))
-		n.rotation.x = -0.12
+	_part(_body, back, dark, win - Vector3(0, 0, 0.01)).rotation.x = PI / 2
+	var copper2 := ClockTree.metal(COPPER, 0.3, 0.3, 5.0)
+	for g: Array in [[Vector3(-0.02, 0.018, 0.0), 0.042, 11, plain], [Vector3(0.03, -0.022, 0.005), 0.03, 9, copper2], [Vector3(0.012, 0.042, 0.009), 0.02, 7, plain]]:
+		var n := _part(_body, Meshes.gear(g[1], g[2], 0.006), g[3], win + g[0] * Vector3(1, 1, 0.4) - Vector3(0, 0, 0.007))
 		_gears.append(n)
 	_gears[0].name = "ChestGear"
 	var glass := StandardMaterial3D.new()
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color = Color(0.7, 0.95, 0.95, 0.12)
-	glass.roughness = 0.02
-	glass.metallic_specular = 1.0
+	glass.albedo_color = Color(0.7, 0.95, 0.95, 0.1)
+	glass.roughness = 0.05
 	glass.rim_enabled = true
-	glass.rim = 0.4
+	glass.rim = 0.25
 	var pane := CylinderMesh.new()
-	pane.top_radius = 0.13
-	pane.bottom_radius = 0.13
-	pane.height = 0.006
-	_part(_body, pane, glass, win + Vector3(0, 0, 0.012)).rotation.x = PI / 2 - 0.12
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.125
-	ring.outer_radius = 0.165
-	ring.rings = 40
-	_part(_body, ring, brass, win + Vector3(0, 0, 0.01)).rotation.x = PI / 2 - 0.12
+	pane.top_radius = 0.071
+	pane.bottom_radius = 0.071
+	pane.height = 0.002
+	_part(_body, pane, glass, win - Vector3(0, 0, 0.002)).rotation.x = PI / 2
 	for k in 6:
-		var a := TAU * k / 6.0 + 0.3
-		_part(_body, rivet, plain, win + Vector3(cos(a) * 0.146, sin(a) * 0.146, 0.03))
+		var a := TAU * k / 6.0 + 0.5
+		_part(_body, rivet, plain, win + Vector3(cos(a) * 0.08, sin(a) * 0.08, 0.002))
 	# The cream bib between the head and the breastplate, its lower edge in soft scallops.
 	var bib := _part(_body, _ball(0.2), fluff_ball, Vector3(0, 0.15, 0.13))
 	bib.scale = Vector3(1.05, 0.7, 0.9)

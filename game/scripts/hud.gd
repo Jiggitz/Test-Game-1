@@ -40,6 +40,10 @@ var bark: PanelContainer
 var bark_l: Label
 var bark_t := 0.0
 var toasts: VBoxContainer
+const TOAST_MAX := 3
+var _toast_wait: Array = []      ## toasts waiting for room: [text, colour]
+var watch_panel: PanelContainer
+var year_panel: PanelContainer
 var veil: ColorRect
 var modal: PanelContainer
 var modal_mid: CenterContainer
@@ -157,6 +161,7 @@ func _build_watch() -> void:
 	v.add_child(level_l)
 	p.tooltip_text = "The Chime Clock. Its blue hand sweeps toward your next Chime, and the bell rings when you reach it.\nThe teal arc round the rim is Craft toward your next Keeper Level."
 	_pin(p, Control.PRESET_TOP_LEFT, Vector2(20, 18))
+	watch_panel = p
 	boosts_box = VBoxContainer.new()
 	boosts_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pin(boosts_box, Control.PRESET_TOP_LEFT, Vector2(30, 158))
@@ -184,6 +189,7 @@ func _build_year() -> void:
 	year.custom_minimum_size = Vector2(86, 88)
 	h.add_child(year)
 	_pin(p, Control.PRESET_TOP_RIGHT, Vector2(-20, 18))
+	year_panel = p
 
 
 func _build_ribbon() -> void:
@@ -1096,23 +1102,52 @@ func _build_toasts() -> void:
 	toasts = VBoxContainer.new()
 	toasts.alignment = BoxContainer.ALIGNMENT_BEGIN
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toasts.add_theme_constant_override("separation", 8)
 	_pin(toasts, Control.PRESET_CENTER_TOP, Vector2(0, 22))
 
 
+## Toasts stack down the top centre, between the Chime and Season panels, three at
+## a time; more wait their turn. If the gap is too narrow they drop below the panels.
 func toast(s: String, col := CREAM) -> void:
+	if toasts.get_child_count() >= TOAST_MAX:
+		_toast_wait.append([s, col])
+		return
+	var w := _toast_width()
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	p.add_child(label(s, 17, col, true))
+	var l := label(s, 17, col, true)
+	if l.get_minimum_size().x > w:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = w
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
 	toasts.add_child(p)
-	if toasts.get_child_count() > 4:
-		toasts.get_child(0).queue_free()
 	var tw := p.create_tween()
 	p.modulate.a = 0.0
 	tw.tween_property(p, "modulate:a", 1.0, 0.25)
 	tw.tween_interval(3.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.5)
-	tw.tween_callback(p.queue_free)
+	tw.tween_callback(func() -> void:
+		toasts.remove_child(p)
+		p.queue_free()
+		if not _toast_wait.is_empty():
+			var next: Array = _toast_wait.pop_front()
+			toast(next[0], next[1]))
+
+
+## How wide a toast may be, and where the stack sits, so it never covers the corner panels.
+func _toast_width() -> float:
+	var left := watch_panel.get_rect().end.x if watch_panel else 0.0
+	var right := year_panel.position.x if year_panel else root.size.x
+	var gap := minf(root.size.x / 2.0 - left, right - root.size.x / 2.0) * 2.0 - 32.0
+	var top := 22.0
+	if gap < 300.0:
+		gap = minf(root.size.x - 80.0, 560.0)
+		top = maxf(watch_panel.get_rect().end.y if watch_panel else 0.0, year_panel.get_rect().end.y if year_panel else 0.0) + 12.0
+	toasts.offset_top = top
+	toasts.offset_bottom = top
+	return minf(gap, 560.0) - 24.0
 
 
 func float_text(at: Vector3, s: String, col := Color(1.0, 0.88, 0.55)) -> void:
