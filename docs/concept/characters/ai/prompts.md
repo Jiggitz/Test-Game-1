@@ -22,14 +22,14 @@ Hand-painted digital illustration, visual novel character art, waist-up portrait
 Hand-painted digital illustration, visual novel character art, waist-up portrait of a very old ferryman, long white beard, deep wrinkles, pale wise eyes, wide-brimmed oilskin hat, heavy dark blue wool coat with brass buttons, holding a lantern with a soft amber glow, faint knowing smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 ## Wren (archivist)
-Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, eager curious smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+Remake 2026-12-17 (first version had three arms). Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, both arms wrapped around a stack of old journal pages tied with string, hugging it to her chest, eager curious smile, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 ## Aldous Vane (Ottilie's late husband, seen in sketches)
 Hand-painted digital illustration, visual novel character art, waist-up portrait of a gentle handsome man in his thirties, warm brown eyes, tidy dark hair, soft stubble, cream shirt with rolled sleeves and a green gardener's waistcoat, holding a small seedling in a brass pot, warm tender smile, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 ## Expression checklist (ready to paste)
 
-The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 29 images.
+The portraits already made are each character's **neutral** look. These are the extra expressions each one needs. Every prompt below is complete: copy it as is, no swapping. Aldous needs none (he only appears in sketches). Total: 29 images, plus a remake of Wren's main portrait.
 
 ### Ottilie (4): the most story weight: guilt, hope and resolve once she wakes
 
@@ -133,28 +133,28 @@ The portraits already made are each character's **neutral** look. These are the 
 
 - [ ] **Wren, Worried**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, anxious frown, clutching the pages tighter, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, both arms wrapped tightly around a stack of old journal pages tied with string, hugging it to her chest, anxious frown, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 - [ ] **Wren, Amazed**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, wide-eyed amazed gasp, mouth open in wonder, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, left arm holding a stack of old journal pages tied with string against her side, right hand raised to her cheek, wide-eyed amazed gasp, mouth open in wonder, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 - [ ] **Wren, Laughing**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, laughing brightly, eyes crinkled with joy, one ink-stained hand half covering her mouth, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, left arm holding a stack of old journal pages tied with string against her side, right hand half covering her mouth, laughing brightly, eyes crinkled with joy, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 - [ ] **Wren, Teasing**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held in one arm, playful teasing smirk, one eyebrow raised, peeking over the top of her glasses, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, left arm holding a stack of old journal pages tied with string against her side, right index finger tipping her glasses down, playful teasing smirk, one eyebrow raised, peeking over the top of her glasses, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 - [ ] **Wren, Flustered**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a stack of old journal pages tied with string held to her chest, rosy blushing cheeks, shy flustered smile, glancing away, pushing her glasses up her nose, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, left arm holding a stack of old journal pages tied with string against her side, right index finger pushing her glasses up her nose, rosy blushing cheeks, shy flustered smile, glancing away, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 - [ ] **Wren, Tender**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, holding a single pressed flower in both hands, soft tender smile, warm gentle eyes, head tilted slightly, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, both hands together in front of her chest holding a single pressed flower, soft tender smile, warm gentle eyes, head tilted slightly, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
 
 - [ ] **Wren, Tearful**
 
-  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, large round glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, a single journal page held in both hands, teary eyes, quietly crying, lips pressed together, a tear on her cheek, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
+  > Hand-painted digital illustration, visual novel character art, waist-up portrait of a bright young adult woman archivist, short dark curly bob haircut, freckles, large round brass glasses, ink-stained fingers, cream blouse with a brown waistcoat and many pockets, both hands holding a single journal page in front of her, teary eyes, quietly crying, lips pressed together, a tear on her cheek, correct anatomy, exactly two arms and two hands, clean ink linework, soft cel shading, painterly brushwork, isolated on plain flat light grey background
