@@ -29,7 +29,10 @@ The spec is `docs/new-game.md`. The arrival talks, Ledger prompts and Tempo note
 
 - `scripts/sim.gd`: all the rules, no rendering. The game, the Long Tick and the pacing test share it.
 - `scripts/ledger.gd`: checks names and fills in the words for the player.
-- `scripts/game.gd`: saving, settings, frame-rate cap.
+- `scripts/game.gd`: the three save slots, and the settings for sound, window and keys.
+- `scripts/settings.gd`: every option, its default and its choices. `world.gd` applies the graphics ones.
+- `scripts/menu.gd`: main menu, pause menu, Load Game and Settings.
+- `scripts/ui_kit.gd`: fonts, plates and buttons shared by the menus and the HUD.
 - `scripts/world.gd`, `clock_tree.gd`, `pim.gd`, `meshes.gd`: the 3D scene, all built in code.
 - `scripts/hud.gd`, `dials.gd`, `icons.gd`: the interface.
 - `scripts/sfx.gd`: placeholder sound, made at start-up.
@@ -40,9 +43,12 @@ The spec is `docs/new-game.md`. The arrival talks, Ledger prompts and Tempo note
 godot --headless --path game -s tests/bot.gd          pacing: an automatic keeper plays 2.5 hours
 godot --path game -- --test                           plays the real game with mouse clicks and checks it
 godot --path game -- --test --skip                    the same, for a player who skips the lessons
-godot --path game -- --test --old=save.json           the same, for an orchard from an earlier version
-godot --path game -- --shot=out.png --season=autumn   takes a screenshot (nothing is saved)
+godot --path game -- --test --oldhome=folder          the same, for an orchard.json from an earlier version
+godot --path game -- --test --change --home=folder    changes every setting, then
+godot --path game -- --test --kept --home=folder      checks they survived a restart
+godot --path game -- --shot=out.png --season=autumn   takes a screenshot
+godot --path game -- --shot=out.png --menu=load       the same for main, load, pause or settings-audio
 godot --headless --path game --export-release Windows writes ../build/ClockworkOrchard.exe
 ```
 
-Saves are in `%APPDATA%/ClockworkOrchard`.
+Tests and screenshots save in a throwaway folder, never the player's own. See `docs/saves.md` for where saves are kept.

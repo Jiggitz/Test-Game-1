@@ -35,6 +35,11 @@ var goal: Dictionary = {}
 var yaw := 0.57
 var pitch := 0.15
 var zoom := 1.0
+var turn_speed := 1.0
+var invert := false
+var drifting := false           ## the slow camera behind the main menu
+var _drift := 0.0
+var _petal_share := 1.0
 var at_desk := false            ## look at the Ledger on Ottilie's workbench
 var _desk := 0.0
 var _yaw_v := 0.0
@@ -614,7 +619,7 @@ func _dot_mat(additive: bool) -> StandardMaterial3D:
 
 func _build_particles() -> void:
 	_motes = GPUParticles3D.new()
-	_motes.amount = 340
+	_motes.amount = 340             # the most, at High particle density
 	_motes.lifetime = 16.0
 	_motes.preprocess = 16.0
 	_motes.visibility_aabb = AABB(Vector3(-11, 0, -11), Vector3(22, 13, 22))
@@ -774,16 +779,46 @@ func set_thaw(r: float, at_once := false) -> void:
 		_thaw = r
 
 
-func set_quality(q: int) -> void:
-	env.ssao_enabled = q >= 1
-	env.volumetric_fog_enabled = q >= 2
-	env.ssr_enabled = q >= 2
-	env.ssr_max_steps = 48
+## Graphics and camera options, straight from the settings.
+func apply_options(o: Settings) -> void:
+	var g: Dictionary = o.all.graphics
 	var vp := get_viewport()
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	vp.scaling_3d_scale = [0.75, 1.0, 1.0][q]
-	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
-	_motes.amount = [120, 240, 340][q]
+	sun.shadow_enabled = g.shadows != "off"
+	var tier: int = {"off": 0, "low": 0, "medium": 1, "high": 2, "ultra": 3}[g.shadows]
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][tier], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_ULTRA][tier])
+	vp.msaa_3d = {"msaa2": Viewport.MSAA_2X, "msaa4": Viewport.MSAA_4X}.get(g.aa, Viewport.MSAA_DISABLED)
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if g.aa == "fxaa" else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_scale = g.render_scale / 100.0
+	env.ssao_enabled = g.ssao
+	env.glow_enabled = g.glow
+	env.volumetric_fog_enabled = g.mist
+	env.ssr_enabled = g.mist
+	env.ssr_max_steps = 96 if g.preset == "ultra" else 48
+	env.adjustment_brightness = g.brightness / 100.0
+	var many: float = {"low": 0.35, "medium": 0.7, "high": 1.0}[g.particles]
+	_motes.amount_ratio = many
+	for sp in _spark_pool:
+		sp.amount_ratio = many
+	_petal_share = many
+	turn_speed = o.read("controls", "sensitivity") / 100.0
+	invert = o.read("controls", "invert")
+
+
+## A clean stage for another orchard: the main menu, a new game or a loaded one.
+func settle(s: Sim) -> void:
+	for f: Dictionary in falling:
+		f.node.queue_free()
+	falling.clear()
+	show_ring("")
+	at_desk = false
+	yaw = 0.57
+	_yaw_v = 0.0
+	_pitch_goal = 0.15
+	_zoom_goal = 1.0
+	tree.set_rings(s.s.rings, true)
+	set_season(s.season(), true)
+	set_thaw(s.thaw_radius(), true)
 
 
 func _apply_look() -> void:
@@ -837,16 +872,16 @@ func advance(dt: float) -> void:
 	core_mat.emission_energy_multiplier = 2.6 + 0.8 * sin(_t * 2.0)
 	_hatch_light.light_energy = 0.5 + 0.25 * maxf(0.0, sin(_t * TAU * 0.5))
 	_petals.position = tree.fork + Vector3(0, 2.6 * tree.size(), 0)
-	_petals.amount_ratio = clampf(tree.size() * 1.2 - 0.3, 0.0, 1.0)
+	_petals.amount_ratio = clampf(tree.size() * 1.2 - 0.3, 0.0, 1.0) * _petal_share
 	_advance_fruit(dt)
 	_advance_cam(dt)
 	pim.advance(dt, cam.global_position)
 
 
 func drag(rel: Vector2) -> void:
-	_yaw_v = -rel.x * 0.0035
+	_yaw_v = -rel.x * 0.0035 * turn_speed
 	yaw += _yaw_v
-	_pitch_goal = clampf(_pitch_goal + rel.y * 0.003, -0.10, 0.85)
+	_pitch_goal = clampf(_pitch_goal + rel.y * 0.003 * turn_speed * (-1.0 if invert else 1.0), -0.10, 0.85)
 
 
 func zoom_by(f: float) -> void:
@@ -866,6 +901,18 @@ func _advance_cam(dt: float) -> void:
 	var p := pitch + sin(_t * 0.11) * 0.012
 	var pos := target + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * dist
 	pos.y = maxf(pos.y, 0.7)
+	_drift = move_toward(_drift, 1.0 if drifting else 0.0, dt * 0.7)
+	if _drift > 0.0:
+		# A slow look around the glasshouse, with the tree off to the right of the menu.
+		var k := smoothstep(0.0, 1.0, _drift)
+		var a := y + sin(_t * 0.045) * 0.55 * k
+		var far := lerpf(dist, 13.6 + sin(_t * 0.06) * 0.9, k)
+		var lift := p + (0.05 + sin(_t * 0.05) * 0.06) * k
+		pos = target + Vector3(sin(a) * cos(lift), sin(lift), cos(a) * cos(lift)) * far
+		pos.y = maxf(pos.y, 0.7)
+		cam.h_offset = -2.6 * k
+	elif cam.h_offset != 0.0:
+		cam.h_offset = 0.0
 	_desk = move_toward(_desk, 1.0 if at_desk else 0.0, dt * 0.8)
 	var d := smoothstep(0.0, 1.0, _desk)
 	if d > 0.0:

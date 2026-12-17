@@ -29,6 +29,8 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 	s = fresh_state()
 	if not saved.is_empty():
 		_merge(s, saved)
+		if not saved.has("played"):
+			s.played = s.time
 		_bring_up_to_date()
 	for y in YIELDS:
 		net[y] = 0.0
@@ -40,7 +42,7 @@ func _init(balance: Dictionary, saved: Dictionary = {}) -> void:
 
 func fresh_state() -> Dictionary:
 	var st := {
-		"v": 3, "time": 0.0, "yield": {}, "made": {}, "total": {}, "rings": {},
+		"v": 3, "time": 0.0, "played": 0.0, "yield": {}, "made": {}, "total": {}, "rings": {},
 		"fittings": [], "schematics": [], "traits": [], "offer": [],
 		"grafts": 0, "prunes": 0, "season": 0, "season_t": 0.0, "seasons_seen": 0,
 		"frost": {}, "ward": 0, "boosts": [], "items": {}, "boxes": {"tin": 0, "copper": 0},
@@ -891,11 +893,22 @@ func find_page(id: String) -> void:
 	event.emit("page", {"id": id})
 
 
+static var number_style := "short"   ## "short", "full" or "scientific", from the settings
+
+
 static func fmt(n: float) -> String:
 	if n < 10.0 and n != floorf(n):
 		return "%.1f" % n
 	if n < 1000.0:
 		return str(int(n))
+	if number_style == "scientific":
+		var p := floori(log(n) / log(10.0) + 0.0000001)
+		return "%.2fe%d" % [n / pow(10.0, p), p]
+	if number_style == "full":
+		var digits := "%.0f" % floorf(n)
+		for i in range(digits.length() - 3, 0, -3):
+			digits = digits.insert(i, ",")
+		return digits
 	var units := ["K", "M", "B", "T", "Qa", "Qi"]
 	var i := -1
 	while n >= 1000.0 and i < units.size() - 1:

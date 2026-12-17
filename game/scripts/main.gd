@@ -1,8 +1,9 @@
 extends Node3D
-## Joins the Sim, the World and the HUD, and turns mouse input into tending.
+## Joins the Sim, the World, the HUD and the menus, and turns input into tending.
 
 var world: World
-var hud: Hud
+var hud: Hud                    ## null behind the main menu
+var menu: Menu
 var sim: Sim
 var _down := Vector2.ZERO
 var _dragging := false
@@ -13,30 +14,112 @@ var _idle := 40.0
 
 func _ready() -> void:
 	sim = Game.sim
-	if Game.args.has("shot"):
-		_stage()
 	world = World.new()
 	add_child(world)
-	world.set_quality(int(Game.settings.quality) if not Game.args.has("quality") else int(Game.args.quality))
-	world.tree.set_rings(sim.s.rings, true)
-	world.set_season(sim.season(), true)
-	world.set_thaw(sim.thaw_radius(), true)
-	world.tree.advance(0.05, 0.0)
-	world.snap_cam()
-	world.fruit_caught.connect(_on_caught)
-	hud = Hud.new()
-	add_child(hud)
-	hud.setup(world)
-	sim.event.connect(_on_event)
-	Game.sfx.season = sim.season()
-	if not Game.report.is_empty():
-		hud.show_report(Game.report)
-		Game.report = {}
+	world.apply_options(Game.opts)
+	Game.opts.changed.connect(func(_tab: String) -> void: world.apply_options(Game.opts))
+	menu = Menu.new()
+	add_child(menu)
+	menu.chosen.connect(_on_chosen)
 	if Game.args.has("shot"):
+		if Game.args.get("menu", "") in ["", "pause"]:
+			Game.start({})
+			_stage()
+			_enter()
+		else:
+			_to_menu()
 		_shoot()
-	elif Game.args.has("test") and ResourceLoader.exists("res://tests/smoke.gd"):
+		return
+	_to_menu()
+	if Game.args.has("test") and ResourceLoader.exists("res://tests/smoke.gd"):
 		add_child(load("res://tests/smoke.gd").new())
 
+
+# --- Menus -------------------------------------------------------------------------
+
+func _to_menu() -> void:
+	if hud:
+		hud.queue_free()
+		hud = null
+	Game.showcase()
+	sim = Game.sim
+	world.drifting = true
+	_set_the_stage()
+	menu.show_main()
+
+
+## Opens the orchard that Game is holding.
+func _enter() -> void:
+	menu.shut()
+	if hud:
+		hud.queue_free()
+	sim = Game.sim
+	world.drifting = false
+	_set_the_stage()
+	hud = Hud.new()
+	add_child(hud)
+	hud.menu_wanted.connect(_open_menu)
+	hud.setup(world)
+	sim.event.connect(_on_event)
+	if Game.rescued:
+		hud.toast("The last save was damaged, so this is its backup", UiKit.WARN)
+
+
+func _set_the_stage() -> void:
+	_pressed = false
+	world.settle(sim)
+	world.tree.advance(0.05, 0.0)
+	world.snap_cam()
+	Game.sfx.season = sim.season()
+
+
+func _open_menu(page: String) -> void:
+	_pressed = false
+	get_viewport().gui_release_focus()
+	Game.paused = true
+	menu.show_pause()
+	if page == "settings":
+		menu.show_settings("gameplay")
+
+
+func _resume() -> void:
+	menu.shut()
+	Game.paused = false
+
+
+func _on_chosen(what: String, slot: int) -> void:
+	match what:
+		"new":
+			Game.new_orchard(slot)
+			_enter()
+		"load":
+			if Game.open_slot(slot):
+				_enter()
+			else:
+				menu.show_load()
+		"resume":
+			_resume()
+		"leave":
+			Game.save()
+			_to_menu()
+		"quit":
+			Game.quit()
+		"ledger_name":
+			_resume()
+			hud._ledger_name()
+		"ledger_tempo":
+			_resume()
+			if hud.panel_open != "settings":
+				hud.toggle_panel("settings")
+		"lessons":
+			_resume()
+			if hud.panel_open != "satchel":
+				hud.toggle_panel("satchel")
+
+
+## Nothing in the orchard can be touched just now.
+func _busy() -> bool:
+	return hud == null or Game.paused or hud.blocks_world() or hud._arriving
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.25)
@@ -47,15 +130,19 @@ func _process(dt: float) -> void:
 	world.tree.spin = 2.2 if sim.oiled_left() > 0.0 else (1.6 if sim.speed() > 1.0 else 1.0)
 	world.pim.scarf.visible = sim.s.scarf
 	world.advance(dt)
+	_tick += dt
+	if _tick >= 1.0:
+		_tick = fmod(_tick, 1.0)
+		Game.sfx.play("tick", 0.16, randf_range(0.95, 1.05), "Ambience")
+	if hud == null or Game.paused:
+		return
 	hud.advance(dt)
+	if not _busy():
+		_steer(dt)
 	if sim.has_fx("auto_catch"):
 		for i in range(world.falling.size() - 1, -1, -1):
 			if world.falling[i].age > 1.6:
 				world.catch_at(i)
-	_tick += dt
-	if _tick >= 1.0:
-		_tick = fmod(_tick, 1.0)
-		Game.sfx.play("tick", 0.10, randf_range(0.95, 1.05))
 	_idle -= dt
 	if _idle <= 0.0:
 		_idle = randf_range(50.0, 100.0)
@@ -63,8 +150,34 @@ func _process(dt: float) -> void:
 			hud.say(Game.text.pim_idle.pick_random(), 4.5)
 
 
+## Keys held down, and the mouse resting at the edge of the screen.
+func _steer(dt: float) -> void:
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	var turn := Input.get_axis("key_left", "key_right")
+	if turn == 0.0 and Game.focused and Game.opts.read("controls", "edge"):
+		var x := get_viewport().get_mouse_position().x
+		var w := get_viewport().get_visible_rect().size.x
+		turn = -1.0 if x < 6.0 else (1.0 if x > w - 6.0 else 0.0)
+	var rise := Input.get_axis("key_down", "key_up")
+	if turn != 0.0 or rise != 0.0:
+		world.drag(Vector2(-turn * 420.0, rise * 260.0 * (-1.0 if world.invert else 1.0)) * dt)
+	var closer := Input.get_axis("key_out", "key_in")
+	if closer != 0.0:
+		world.zoom_by(exp(-closer * dt * 1.2))
+
+
 func _unhandled_input(e: InputEvent) -> void:
-	if hud.blocks_world() or hud._arriving:
+	if hud == null or Game.paused:
+		return
+	if e.is_action_pressed("key_pause"):
+		get_viewport().set_input_as_handled()
+		_open_menu("pause")
+		return
+	if _busy():
+		return
+	if e.is_action_pressed("key_tend"):
+		_wind()
 		return
 	if e is InputEventMouseButton:
 		match e.button_index:
@@ -85,7 +198,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		if _pressed:
 			if _dragging or e.position.distance_to(_down) > 7.0:
 				_dragging = true
-				world.drag(e.relative)
+				if Game.opts.read("controls", "drag"):
+					world.drag(e.relative)
 		else:
 			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if _pick(e.position) != "" else Input.CURSOR_ARROW)
 
@@ -124,11 +238,7 @@ func _click(mouse: Vector2) -> void:
 	if hit.begins_with("fruit:"):
 		world.catch_at(int(hit.trim_prefix("fruit:")))
 	elif hit == "trunk":
-		var at := world.tree.gear_pos("trunk")
-		hud.float_text(at, "+" + Sim.fmt(sim.tend()))
-		world.tree.pulse("trunk")
-		world.sparks(at)
-		Game.sfx.play("wind", 0.5, randf_range(0.95, 1.1))
+		_wind()
 		if hud.selected != "trunk":
 			hud.select("trunk")
 	elif hit == "pim":
@@ -143,6 +253,14 @@ func _click(mouse: Vector2) -> void:
 		hud.select(hit)
 	else:
 		hud.select("")
+
+
+func _wind() -> void:
+	var at := world.tree.gear_pos("trunk")
+	hud.float_text(at, "+" + Sim.fmt(sim.tend()))
+	world.tree.pulse("trunk")
+	world.sparks(at)
+	Game.sfx.play("wind", 0.5, randf_range(0.95, 1.1))
 
 
 func _on_caught(golden: bool, at: Vector3) -> void:
@@ -193,8 +311,10 @@ func _on_event(kind: String, d: Dictionary) -> void:
 
 # --- Screenshots for checking the look -------------------------------------------------
 # godot --path game -- --shot=out.png --season=autumn --rings=30,25,18,12 --card=refinery
+# godot --path game -- --shot=out.png --menu=main|load|pause|settings-audio
 
 func _stage() -> void:
+	sim = Game.sim
 	var a: Dictionary = Game.args
 	var r: PackedStringArray = str(a.get("rings", "30,25,18,12")).split(",")
 	for i in 4:
@@ -244,7 +364,19 @@ func _shoot() -> void:
 		world._pitch_goal = float(a.pitch)
 	if a.has("nohud"):
 		hud.visible = false
+	if a.has("ui"):
+		Game.opts.change("video", "ui_scale", int(a.ui))
+	if a.has("quality"):
+		Game.opts.change("graphics", "preset", a.quality)
 	await get_tree().create_timer(1.0).timeout
+	match str(a.get("menu", "")).get_slice("-", 0):
+		"load":
+			_sample_saves()
+			menu.show_load()
+		"pause":
+			_open_menu("pause")
+		"settings":
+			menu.show_settings(a.menu.get_slice("-", 1))
 	if a.has("card"):
 		hud.select(a.card)
 	if a.has("panel"):
@@ -276,4 +408,21 @@ func _shoot() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(a.shot)
 	print("fps ", Engine.get_frames_per_second(), "  primitives ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	Game.tidy()
 	get_tree().quit()
+
+
+## Two made-up orchards, in the throwaway folder that screenshots use.
+func _sample_saves() -> void:
+	for d: Array in [[1, "Rowan", "true_seasons", 7, 15420.0, 3600.0], [2, "Tamsin", "sunday_garden", 3, 2520.0, 180000.0]]:
+		Game.start({}, d[0])
+		Game.sim.sign_ledger(d[1], "Female", "they", d[2])
+		Game.sim.s.lessons_mode = "teach"
+		Game.sim.s.level = d[3]
+		Game.sim.s.played = d[4]
+		Game.save()
+		var s: Dictionary = Game.read_slot(d[0]).state
+		s.saved_at -= d[5]
+		Game._write(Game.slot_path(d[0]), s)
+	Game.showcase()
+	sim = Game.sim

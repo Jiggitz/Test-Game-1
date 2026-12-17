@@ -1,6 +1,6 @@
 extends Node
 ## Drives the real game with real mouse events and checks what happens.
-## Run: godot --path game -- --test            (nothing is saved)
+## Run: godot --path game -- --test            (saves go to a throwaway folder)
 
 var main: Node
 var fails := 0
@@ -31,6 +31,9 @@ func click(at: Vector2) -> void:
 
 
 func press(b: Control) -> void:
+	# A page that was only just built needs a moment to lay itself out.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await click(b.get_global_rect().get_center())
 
 
@@ -306,8 +309,8 @@ func check_ledger_save() -> void:
 		check("with gifts for lessons already done", "tend" in m.s.learned and "prune" in m.s.learned and m.s.schematics.count("frost_brush") == 1 and m.s["yield"].blossoms == 313.0)
 
 
-## The shorter ways in: --skip for a keeper who knows the way, --old=<save> for an
-## orchard kept by an earlier version.
+## The shorter ways in: --skip for a keeper who knows the way, --oldhome=<folder> for
+## an orchard kept by an earlier version.
 func arrive_short(old: bool) -> void:
 	var sim: Sim = Game.sim
 	var hud: Hud = main.hud
@@ -330,7 +333,7 @@ func arrive_short(old: bool) -> void:
 	await press(find("Sign the Ledger", hud.modal))
 	await wait(0.4)
 	check("signed", sim.s.ledger.signed)
-	if Game.args.has("old"):
+	if Game.args.has("oldhome"):
 		check("an old keeper isn't asked about lessons", not old and not hud._arriving and not hud.reply_box.visible and sim.s.lessons_mode == "teach")
 		check("and the orchard is as it was", int(sim.s.rings.trunk) == rings and rings > 1)
 		return
@@ -447,10 +450,314 @@ func _ready() -> void:
 	_run()
 
 
+# --- Menus, slots and settings --------------------------------------------------------
+
+func tap(k: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func in_menu(text: String, under := "") -> Button:
+	return find(text, main.menu.root.find_child(under, true, false) if under != "" else main.menu.root)
+
+
+func put(n: int, who: String, at: float) -> void:
+	Game.start({}, n)
+	Game.sim.sign_ledger(who, "Female")
+	Game.sim.begin_lessons("teach")
+	Game.save()
+	var s: Dictionary = Game.read_slot(n).state
+	s.saved_at = at
+	Game._write(Game.slot_path(n), s)
+
+
+func spoil(p: String) -> void:
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string("{\"v\": 3, \"rings\": {\"tru")
+	f.close()
+
+
+func check_main_menu() -> void:
+	var menu: Menu = main.menu
+	check("the game opens on the main menu, over a grown tree", menu.page == "main" and main.hud == null and not Game.playing and main.world.tree.size() > 0.6)
+	for s: String in ["New Game", "Continue", "Load Game", "Settings", "Quit"]:
+		check("button: " + s, in_menu(s) != null and in_menu(s).text == s)
+	check("Continue is greyed out with no saves", in_menu("Continue").disabled and Game.latest_slot() == 0)
+	var from: Vector3 = main.world.cam.position
+	await wait(0.5)
+	check("the camera drifts", main.world.cam.position.distance_to(from) > 0.0005)
+	await tap(KEY_DOWN)
+	check("arrow keys skip what is greyed out", get_viewport().gui_get_focus_owner().text == "Load Game")
+	await tap(KEY_ENTER)
+	check("Enter opens Load Game", menu.page == "load" and in_menu("Load", "Slot1") == null)
+	await tap(KEY_ESCAPE)
+	check("Esc goes back", menu.page == "main")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_DPAD_DOWN
+	pad.pressed = true
+	Input.parse_input_event(pad)
+	await wait(0.1)
+	check("a gamepad moves the focus too", get_viewport().gui_get_focus_owner().text == "Load Game")
+
+
+func check_slots() -> void:
+	var menu: Menu = main.menu
+	var now := Time.get_unix_time_from_system()
+	put(1, "Ada", now - 300.0)
+	put(2, "Bram", now - 30.0)
+	Game.start({}, 3)
+	check("nothing is saved before the Ledger is signed", not Game.save() and Game.look_at_slot(3).is_empty())
+	put(3, "Cleo", now - 900.0)
+	main._to_menu()
+	check("Continue picks the latest orchard", Game.latest_slot() == 2 and not in_menu("Continue").disabled)
+	await press(in_menu("Load Game"))
+	var words: Array = menu.root.find_child("Slot1", true, false).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	check("a slot shows who, act, level, Tempo, time and date %s" % [words], "Ada" in words[0] and "Act I" in words[1] and "Keeper Level 1" in words[1] and "True Seasons" in words[1] and "Played" in words[2] and "Saved" in words[2])
+	await shot("m-load")
+	await press(in_menu("Load", "Slot1"))
+	check("Load opens that slot", Game.playing and Game.slot == 1 and Game.sim.s.ledger.name == "Ada" and main.hud != null and menu.page == "")
+	main._on_chosen("leave", 0)
+	await press(in_menu("New Game"))
+	check("with every slot full, New Game asks which to replace", menu.page == "new" and not Game.playing)
+	await press(in_menu("Replace", "Slot3"))
+	check("and asks again before replacing", menu.page == "confirm")
+	await press(in_menu("Keep it"))
+	check("Keep it changes nothing", menu.page == "new" and Game.read_slot(3).state.ledger.name == "Cleo")
+	await press(in_menu("Replace", "Slot3"))
+	await press(in_menu("Replace it"))
+	check("a new orchard waits for its Ledger before it replaces the old one", Game.slot == 3 and not Game.sim.s.ledger.signed and Game.read_slot(3).state.ledger.name == "Cleo")
+	main._on_chosen("leave", 0)
+	check("leaving early keeps the old orchard", Game.read_slot(3).state.ledger.name == "Cleo")
+	await press(in_menu("Load Game"))
+	await press(in_menu("Delete", "Slot3"))
+	check("Delete asks first", menu.page == "confirm" and not Game.look_at_slot(3).is_empty())
+	await press(in_menu("Delete it"))
+	check("then empties the slot, backup and all", Game.look_at_slot(3).is_empty() and not FileAccess.file_exists(Game.slot_path(3) + ".bak") and Game.read_slot(1).state.ledger.name == "Ada")
+	# The backup.
+	Game.open_slot(1)
+	Game.sim.s.grafts = 5
+	Game.save()
+	Game.sim.s.grafts = 6
+	Game.save()
+	Game.playing = false
+	check("each save keeps the one before it", int(Game._read_save(Game.slot_path(1)).grafts) == 6 and int(Game._read_save(Game.slot_path(1) + ".bak").grafts) == 5)
+	spoil(Game.slot_path(1))
+	await press(in_menu("Back"))
+	await press(in_menu("Load Game"))
+	await press(in_menu("Load", "Slot1"))
+	check("a damaged save opens from its backup", Game.slot == 1 and Game.rescued and int(Game.sim.s.grafts) == 5)
+	Game.save()
+	check("and the damaged file never becomes the backup", int(Game._read_save(Game.slot_path(1) + ".bak").grafts) == 5 and not Game.look_at_slot(1).rescued and FileAccess.file_exists(Game.slot_path(1) + ".broken"))
+	DirAccess.remove_absolute(Game.slot_path(1))
+	Game.opts.change("gameplay", "autosave", 30)
+	Game._save_t = 29.9
+	await wait(0.4)
+	check("autosave", FileAccess.file_exists(Game.slot_path(1)))
+	Game.opts.reset("gameplay")
+	main._on_chosen("leave", 0)
+	spoil(Game.slot_path(2))
+	spoil(Game.slot_path(2) + ".bak")
+	check("with both files damaged, the slot says so and isn't reused", Game.look_at_slot(2).has("broken") and Game.empty_slot() == 3 and Game.latest_slot() == 1)
+	await press(in_menu("Load Game"))
+	check("and can only be deleted", in_menu("Load", "Slot2") == null and in_menu("Delete", "Slot2") != null)
+	for n in range(1, 4):
+		Game.delete_slot(n)
+	main._to_menu()
+
+
+## Moves every setting off its default.
+func scramble() -> void:
+	var i := 0
+	for t: String in Settings.TABS:
+		for k: String in Settings.DEFAULTS[t]:
+			var id := t + "." + k
+			var v: Variant = Settings.DEFAULTS[t][k]
+			if id == "video.monitor":
+				continue
+			if Settings.CHOICES.has(id):
+				v = Settings.CHOICES[id].filter(func(o: Array) -> bool: return o[1] != v)[-1 if id == "graphics.preset" else 0][1]
+			elif Settings.RANGES.has(id):
+				v = Settings.RANGES[id][0] + 20
+			elif v is bool:
+				v = not v
+			else:
+				i += 1
+				v = KEY_F1 + i
+			Game.opts.change(t, k, v)
+
+
+func check_scrambled(when: String) -> void:
+	var o: Dictionary = Game.opts.all
+	var same: Array = []
+	for t: String in Settings.TABS:
+		for k: String in Settings.DEFAULTS[t]:
+			if o[t][k] == Settings.DEFAULTS[t][k] and k != "monitor":
+				same.append(t + "." + k)
+	check("%s: every setting keeps its change %s" % [when, same], same.is_empty())
+	var ok := true
+	for b: Array in [["Master", "master"], ["Music", "music"], ["Effects", "effects"], ["Ambience", "ambience"], ["Interface", "interface"]]:
+		ok = ok and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(b[0]))), o.audio[b[1]] / 100.0)
+	check(when + ": volumes apply", ok)
+	var w: World = main.world
+	var vp := get_viewport()
+	check(when + ": graphics apply", not w.sun.shadow_enabled and vp.msaa_3d == Viewport.MSAA_DISABLED and vp.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED and not w.env.ssao_enabled and not w.env.glow_enabled and not w.env.volumetric_fog_enabled and is_equal_approx(w._motes.amount_ratio, 0.35) and is_equal_approx(vp.scaling_3d_scale, 0.7) and is_equal_approx(w.env.adjustment_brightness, 0.7))
+	check(when + ": camera options apply", is_equal_approx(w.turn_speed, 0.45) and w.invert)
+	check(when + ": UI scale, frame cap and numbers apply", is_equal_approx(get_window().content_scale_factor, 0.8) and Engine.max_fps == 30 and Sim.fmt(48200.0) == "48,200")
+	check(when + ": keys apply", InputMap.action_get_events("key_tend")[0].physical_keycode == o.controls.key_tend and o.controls.key_tend != KEY_SPACE)
+
+
+func check_settings() -> void:
+	var menu: Menu = main.menu
+	await press(in_menu("Settings"))
+	for t: String in Settings.TABS:
+		await press(menu.root.find_child("Tab_" + t, true, false))
+		await wait(0.15)
+		check("settings tab: " + t, menu.page == "settings" and menu.tab == t)
+		await shot("m-" + t)
+	await press(menu.root.find_child("Tab_audio", true, false))
+	await wait(0.1)
+	var s: HSlider = menu.root.find_child("music", true, false)
+	await click(s.get_global_rect().position + s.size * Vector2(0.25, 0.5))
+	check("a slider moves by mouse (%d)" % Game.opts.read("audio", "music"), absi(Game.opts.read("audio", "music") - 25) <= 5)
+	await press(in_menu("Restore defaults"))
+	check("Restore defaults puts this tab back", Game.opts.read("audio", "music") == 80 and s.value == 80.0)
+	await press(menu.root.find_child("Tab_graphics", true, false))
+	await wait(0.1)
+	await press(in_menu("Low", "preset"))
+	check("a preset moves the rest", Game.opts.read("graphics", "shadows") == "low" and Game.opts.read("graphics", "render_scale") == 75)
+	await press(in_menu("Off", "glow"))
+	check("one change makes it Custom", Game.opts.read("graphics", "preset") == "custom")
+	await press(in_menu("On", "glow"))
+	check("and putting it back makes it Low again", Game.opts.read("graphics", "preset") == "low")
+	await press(menu.root.find_child("Tab_controls", true, false))
+	await wait(0.1)
+	await press(menu.root.find_child("key_tend", true, false))
+	await tap(KEY_F)
+	check("a key can be changed", Game.opts.read("controls", "key_tend") == KEY_F and menu.page == "settings")
+	Game.opts.rebind("key_left", KEY_F)
+	check("a key in use is swapped, never doubled", Game.opts.read("controls", "key_left") == KEY_F and Game.opts.read("controls", "key_tend") == KEY_A)
+	Game.opts.reset_keys()
+	check("Reset keys", Game.opts.read("controls", "key_tend") == KEY_SPACE and Game.opts.read("controls", "key_left") == KEY_A)
+	scramble()
+	check_scrambled("changed")
+	var again := Settings.new()
+	again.recall(Game.home + "settings.cfg")
+	check("settings.cfg holds every one of them", again.all == Game.opts.all)
+	var f := FileAccess.open(Game.home + "odd.cfg", FileAccess.WRITE)
+	f.store_string("[audio]\nmaster=900\nmusic=\"loud\"\neffects=15\n[video]\nmode=\"sideways\"\n")
+	f.close()
+	again.recall(Game.home + "odd.cfg")
+	check("nonsense in the file falls back to defaults", again.all.audio.master == 80 and again.all.audio.music == 80 and again.all.audio.effects == 15 and again.all.video.mode == "windowed")
+	for t: String in Settings.TABS:
+		Game.opts.reset(t)
+	check("defaults restore everything", Game.opts.all == Settings.DEFAULTS)
+	Game.sfx.note(0, 0.1)
+	Game._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var hushed := AudioServer.is_bus_mute(0)
+	Game.opts.change("audio", "mute_away", false)
+	check("muted in the background only if asked", hushed and not AudioServer.is_bus_mute(0))
+	Game._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	Game.opts.reset("audio")
+	# The real window, then back to the size the checks use.
+	Game.hold_window = false
+	for m: Array in [["borderless", Window.MODE_FULLSCREEN], ["fullscreen", Window.MODE_EXCLUSIVE_FULLSCREEN], ["windowed", Window.MODE_MAXIMIZED]]:
+		Game.opts.change("video", "mode", m[0])
+		await wait(0.7)
+		check("display mode: " + m[0], get_window().mode == m[1])
+	Game.opts.change("video", "resolution", "1280x720")
+	await wait(0.7)
+	check("window size %s" % get_window().size, get_window().size == Vector2i(1280, 720))
+	Game.opts.change("video", "vsync", false)
+	check("VSync switches off", DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED)
+	Game.opts.change("video", "resolution", "1600x900")
+	await wait(0.5)
+	Game.opts.reset("gameplay")
+	Game.hold_window = true
+	Game.opts.reset("video")
+	for scale: int in [80, 150]:
+		Game.opts.change("video", "ui_scale", scale)
+		await wait(0.2)
+		for t: String in Settings.TABS:
+			menu.show_settings(t)
+			await wait(0.1)
+			check("%s fits at UI scale %d%%" % [t, scale], get_viewport().get_visible_rect().encloses(in_menu("Back").get_global_rect()) and get_viewport().get_visible_rect().encloses(menu.root.find_child("Tab_controls", true, false).get_global_rect()))
+	Game.opts.reset("video")
+	menu.show_main()
+
+
+## In a running orchard: Esc, Save, the Ledger rows, keys, leaving and coming back.
+func check_pause() -> void:
+	var menu: Menu = main.menu
+	main.hud.toggle_panel("")
+	main.hud.close_modal()
+	await tap(KEY_ESCAPE)
+	check("Esc opens the pause menu", menu.page == "pause" and Game.paused)
+	for s: String in ["Resume", "Settings", "Save", "Main Menu", "Quit"]:
+		check("pause button: " + s, in_menu(s) != null)
+	await shot("m-pause")
+	var t: float = Game.sim.s.time
+	var tends := int(Game.sim.s.tends)
+	await wait(0.4)
+	await click(main.world.cam.unproject_position(main.world.tree.gear_pos("trunk")) + Vector2(0, 4))
+	check("the tree rests while paused", Game.sim.s.time == t and int(Game.sim.s.tends) == tends)
+	DirAccess.remove_absolute(Game.slot_path(Game.slot))
+	await press(in_menu("Save"))
+	check("Save saves", FileAccess.file_exists(Game.slot_path(Game.slot)))
+	await press(in_menu("Settings"))
+	menu.show_settings("gameplay")
+	await wait(0.1)
+	check("the Ledger shows in Gameplay", menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.sim.s.ledger.name))
+	await shot("m-ledger")
+	await press(in_menu("Open"))
+	check("Pim's Lessons open from Settings", menu.page == "" and main.hud.panel_open == "satchel" and not Game.paused)
+	main.hud.toggle_panel("")
+	await tap(KEY_SPACE)
+	check("Space winds the mainspring", int(Game.sim.s.tends) == tends + 1)
+	var yaw: float = main.world.yaw
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_D
+	e.pressed = true
+	Input.parse_input_event(e)
+	await wait(0.4)
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	check("the camera turns by key", absf(main.world.yaw - yaw) > 0.2)
+	await wait(0.5)
+	var who: String = Game.sim.s.ledger.name
+	var prunes := int(Game.sim.s.prunes)
+	await tap(KEY_ESCAPE)
+	await press(in_menu("Main Menu"))
+	await wait(0.2)
+	check("Main Menu leaves, and Continue is ready", menu.page == "main" and main.hud == null and not in_menu("Continue").disabled)
+	await press(in_menu("Continue"))
+	await wait(0.3)
+	check("Continue picks up where you left off", Game.playing and Game.sim.s.ledger.name == who and int(Game.sim.s.prunes) == prunes and main.hud.sim == Game.sim and main.sim == Game.sim)
+
+
+func done() -> void:
+	print("RESULT: ", "all good" if fails == 0 else "%d failed" % fails)
+	Game.tidy()
+	get_tree().quit(fails)
+
+
 func _run() -> void:
-	var sim: Sim = Game.sim
-	var hud: Hud = main.hud
-	var world: World = main.world
+	if Game.args.has("change"):
+		scramble()
+		done()
+		return
+	if Game.args.has("kept"):
+		await wait(1.0)
+		check_scrambled("after a restart")
+		check("after a restart: display mode", get_window().mode == Window.MODE_FULLSCREEN and DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED)
+		done()
+		return
 	check_data()
 	check_roots()
 	check_names()
@@ -459,11 +766,29 @@ func _run() -> void:
 	check_lessons()
 	check_ledger_save()
 	await wait(1.5)
-	if Game.args.has("skip") or Game.args.has("old"):
-		await arrive_short(Game.args.has("old"))
-		print("RESULT: ", "all good" if fails == 0 else "%d failed" % fails)
-		get_tree().quit(fails)
+	if Game.args.has("oldhome"):
+		check("the old orchard is in slot 1, and its first copy stays", not Game.read_slot(1).is_empty() and FileAccess.file_exists(Game.args.oldhome + "/orchard.json"))
+		await press(in_menu("Continue"))
+		await arrive_short(true)
+		Game.save()
+		Game._bring_old_save()
+		check("it is brought over only once", Game.read_slot(1).state.ledger.get("signed", false))
+		done()
 		return
+	if Game.args.has("skip"):
+		await press(in_menu("New Game"))
+		await arrive_short(false)
+		done()
+		return
+	await check_main_menu()
+	await check_slots()
+	await check_settings()
+	await press(in_menu("New Game"))
+	check("New Game takes the first empty slot", Game.slot == 1 and Game.playing)
+	await wait(0.5)
+	var sim: Sim = Game.sim
+	var hud: Hud = main.hud
+	var world: World = main.world
 	await arrive()
 	check("Pim starts out worried", hud.lesson_pic.texture == hud.face("pim", "worried"))
 	await press(hud.lesson_more)
@@ -631,6 +956,9 @@ func _run() -> void:
 	await press(find("Keep it", hud.modal))
 	check("identity can change later", sim.s.ledger.identity == "Non-binary" and sim.s.ledger.name == "Tamsin" and not hud.veil.visible)
 	sim.set_tempo("true_seasons")
+	await check_pause()
+	sim = Game.sim
+	hud = main.hud
 	# Save, load and the Long Tick, on a separate path in memory.
 	sim.s.saved_at = Time.get_unix_time_from_system() - 3600.0
 	var copy: Dictionary = JSON.parse_string(JSON.stringify(sim.s))
@@ -644,7 +972,7 @@ func _run() -> void:
 	Game._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check("quiet mode in the background", Engine.max_fps <= 10)
 	Game._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
-	check("full speed in front", Engine.max_fps == int(Game.settings.fps))
+	check("full speed in front", Engine.max_fps == int(Game.opts.read("video", "fps")))
 	# Frame rate, uncapped, with a talk on screen and the moods changing.
 	hud.close_modal()
 	hud.start_talk(talk("marrow"))
@@ -664,5 +992,4 @@ func _run() -> void:
 			hud._set_face(hud.face("marrow", ["happy", "annoyed", "neutral"].pick_random()))
 	var fps := (Engine.get_frames_drawn() - f0) * 1000.0 / (Time.get_ticks_msec() - t0)
 	check("holds 60 frames per second (%.0f uncapped, slowest frame %.1f ms)" % [fps, worst], fps >= 60.0)
-	print("RESULT: ", "all good" if fails == 0 else "%d failed" % fails)
-	get_tree().quit(fails)
+	done()

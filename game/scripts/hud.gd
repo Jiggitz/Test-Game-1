@@ -1,14 +1,9 @@
 class_name Hud
-extends CanvasLayer
+extends UiKit
 ## Everything drawn over the world: watch, Year dial, Yield ribbon, medallions,
 ## the pinned branch card, sliding panels, Pim's Lessons and notices.
 
-const CREAM := Color(0.98, 0.93, 0.79)
-const SOFT := Color(0.85, 0.77, 0.58)
-const TEAL := Color(0.50, 0.88, 0.77)
-const BRASS := Color(0.79, 0.63, 0.29)
-const INK := Color(0.17, 0.10, 0.03)
-const WARN := Color(0.95, 0.65, 0.45)
+signal menu_wanted(page: String)
 
 var world: World
 var sim: Sim
@@ -16,10 +11,6 @@ var txt: Dictionary
 var selected := ""
 var amount := 1                 ## 1, 10 or -1 for "Grow all"
 var panel_open := ""
-
-var body_font: SystemFont
-var bold_font: SystemFont
-var title_font: SystemFont
 
 var root: Control
 var watch: Dial
@@ -32,6 +23,7 @@ var season_key: Button
 var boosts_box: VBoxContainer
 var res: Dictionary = {}
 var medals: Dictionary = {}
+var medal_strip: HBoxContainer
 var card: PanelContainer
 var card_w: Dictionary = {}
 var panel: PanelContainer
@@ -73,11 +65,7 @@ func setup(w: World) -> void:
 	world = w
 	sim = Game.sim
 	txt = Game.text
-	body_font = _font(400)
-	bold_font = _font(700)
-	title_font = SystemFont.new()
-	title_font.font_names = PackedStringArray(["Cinzel", "Constantia", "Palatino Linotype", "Georgia", "serif"])
-	title_font.font_weight = 700
+	make_fonts()
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,108 +86,19 @@ func setup(w: World) -> void:
 		if not sim.s.read.has(id):
 			_queue_page(id)
 	_arriving = not (sim.s.ledger.signed and sim.begun())
+	# The report comes first, so no conversation starts underneath it.
+	if not Game.report.is_empty() and Game.opts.read("gameplay", "report"):
+		show_report(Game.report)
+	Game.report = {}
 	refresh()
 	_arrive()
 
 
-# --- Look -----------------------------------------------------------------------
-
-func _font(weight: int) -> SystemFont:
-	var f := SystemFont.new()
-	f.font_names = PackedStringArray(["Spectral", "Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
-	f.font_weight = weight
-	f.multichannel_signed_distance_field = false
-	return f
-
-
-static func box(bg: Color, border: Color, radius := 14, width := 2, pad := 14) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(width)
-	s.set_corner_radius_all(radius)
-	s.content_margin_left = pad
-	s.content_margin_right = pad
-	s.content_margin_top = pad * 0.7
-	s.content_margin_bottom = pad * 0.7
-	s.anti_aliasing = true
-	return s
-
-
-func plate(pad := 14, radius := 14) -> StyleBoxFlat:
-	var s := box(Color(0.10, 0.062, 0.03, 0.90), BRASS, radius, 2, pad)
-	s.shadow_color = Color(0, 0, 0, 0.4)
-	s.shadow_size = 10
-	s.shadow_offset = Vector2(0, 5)
-	return s
-
-
-func _theme() -> Theme:
-	var t := Theme.new()
-	t.default_font = body_font
-	t.default_font_size = 17
-	t.set_color("font_color", "Label", CREAM)
-	t.set_stylebox("panel", "PanelContainer", plate())
-	var norm := box(Color(0.88, 0.69, 0.32), Color(0.35, 0.23, 0.07), 9, 1, 14)
-	var hov := box(Color(0.98, 0.83, 0.48), Color(0.35, 0.23, 0.07), 9, 1, 14)
-	var prs := box(Color(0.72, 0.53, 0.20), Color(0.35, 0.23, 0.07), 9, 1, 14)
-	var dis := box(Color(0.25, 0.18, 0.10, 0.9), Color(0.42, 0.32, 0.18), 9, 1, 14)
-	t.set_stylebox("normal", "Button", norm)
-	t.set_stylebox("hover", "Button", hov)
-	t.set_stylebox("pressed", "Button", prs)
-	t.set_stylebox("disabled", "Button", dis)
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		t.set_color(c, "Button", INK)
-	t.set_color("font_disabled_color", "Button", Color(0.70, 0.60, 0.43))
-	t.set_font("font", "Button", bold_font)
-	t.set_font_size("font_size", "Button", 16)
-	t.set_stylebox("panel", "TooltipPanel", box(Color(0.10, 0.06, 0.03, 0.97), BRASS, 8, 1, 10))
-	t.set_color("font_color", "TooltipLabel", CREAM)
-	t.set_constant("separation", "VBoxContainer", 6)
-	t.set_constant("separation", "HBoxContainer", 10)
-	return t
-
-
-func label(s: String, px := 17, col := CREAM, bold := false) -> Label:
-	var l := Label.new()
-	l.text = s
-	l.add_theme_font_size_override("font_size", px)
-	l.add_theme_color_override("font_color", col)
-	if bold:
-		l.add_theme_font_override("font", bold_font)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
-
-
-func title(s: String, px := 22) -> Label:
-	var l := label(s, px, Color(0.99, 0.90, 0.66))
-	l.add_theme_font_override("font", title_font)
-	return l
-
-
-func para(s: String, width: float, px := 16, col := SOFT) -> Label:
-	var l := label(s, px, col)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = width
-	return l
-
-
-func button(s: String, f: Callable) -> Button:
-	var b := Button.new()
-	b.text = s
-	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.pressed.connect(f)
-	return b
-
-
-func ghost(b: Button) -> Button:
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(st, box(Color(0.3, 0.2, 0.1, 0.9 if st == "hover" else 0.5), BRASS, 9, 1, 12))
-	for c: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(c, CREAM)
-	return b
+## A short wait that ends quietly if the HUD is put away meanwhile.
+func _beat(sec: float) -> void:
+	var tw := create_tween()
+	tw.tween_interval(sec)
+	await tw.finished
 
 
 func _pin(c: Control, preset: Control.LayoutPreset, off: Vector2) -> void:
@@ -213,8 +112,16 @@ func _pin(c: Control, preset: Control.LayoutPreset, off: Vector2) -> void:
 	c.offset_bottom += off.y
 
 
+## The medallions move up a row when the window is too narrow to sit beside the ribbon.
+func _fit_docks() -> void:
+	var tight := root.size.x < 1400.0
+	if medal_strip and tight != (medal_strip.offset_bottom < -30.0):
+		medal_strip.offset_top = -104.0 if tight else -18.0
+		medal_strip.offset_bottom = -104.0 if tight else -18.0
+
+
 ## A bottom strip that keeps its content aligned as parts appear and vanish.
-func _dock(c: Control, align: BoxContainer.AlignmentMode) -> void:
+func _dock(c: Control, align: BoxContainer.AlignmentMode) -> HBoxContainer:
 	var strip := HBoxContainer.new()
 	strip.alignment = align
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -227,6 +134,7 @@ func _dock(c: Control, align: BoxContainer.AlignmentMode) -> void:
 	strip.offset_bottom = -18
 	c.size_flags_vertical = Control.SIZE_SHRINK_END
 	strip.add_child(c)
+	return strip
 
 
 # --- Corners ----------------------------------------------------------------------
@@ -326,7 +234,7 @@ func _build_medals() -> void:
 		b.add_child(badge)
 		h.add_child(b)
 		medals[id] = {"b": b, "badge": badge}
-	_dock(h, BoxContainer.ALIGNMENT_END)
+	medal_strip = _dock(h, BoxContainer.ALIGNMENT_END)
 
 
 # --- The branch card -----------------------------------------------------------------
@@ -504,7 +412,7 @@ func toggle_panel(id: String) -> void:
 
 func _place_panel() -> void:
 	var w := 500.0
-	panel.size = Vector2(w, root.size.y - 260.0)
+	panel.size = Vector2(w, root.size.y - (260.0 if root.size.x >= 1400.0 else 330.0))
 	panel.position.y = 148.0
 
 
@@ -754,42 +662,9 @@ func _panel_settings() -> void:
 			p.modulate = Color(0.8, 1.0, 0.92)
 			p.tooltip_text = tempo_levers(d)
 	panel_body.add_child(para("You can lower the Tempo at any time. It can be raised just after a Prune, before the first new Ring.", 420, 15))
-	panel_body.add_child(label("Settings", 18, TEAL, true))
-	var st := Game.settings
-	var choice := func(name: String, key: String, opts: Array) -> void:
-		var h := HBoxContainer.new()
-		var l := label(name, 17)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(l)
-		for o: Array in opts:
-			var b := button(o[0], func() -> void:
-				st[key] = o[1]
-				Game.apply_settings()
-				world.set_quality(int(st.quality))
-				_fill_panel())
-			if st[key] != o[1]:
-				ghost(b)
-			h.add_child(b)
-		panel_body.add_child(h)
-	choice.call("Picture detail", "quality", [["Low", 0], ["Medium", 1], ["High", 2]])
-	choice.call("Frames per second", "fps", [["30", 30], ["60", 60], ["120", 120]])
-	choice.call("Full screen", "fullscreen", [["Off", false], ["On", true]])
-	choice.call("Volume", "volume", [["Off", 0.0], ["Soft", 0.35], ["Full", 0.7]])
-	choice.call("Music box", "music", [["Off", false], ["On", true]])
-	panel_body.add_child(para("The orchard is kept every 20 seconds and whenever you leave. With the window in the background it draws only a few frames per second, and the tree keeps ticking.", 420, 15))
-	panel_body.add_child(button("Close the game", Game.quit))
-	panel_body.add_child(ghost(button("Start a new orchard", _confirm_over)))
+	panel_body.add_child(button("Settings", func() -> void: menu_wanted.emit("settings")))
+	panel_body.add_child(ghost(button("Main menu, saves and quitting", func() -> void: menu_wanted.emit("pause"))))
 	panel_body.add_child(para("Act I prototype %s. Character portraits were made with AI tools." % ProjectSettings.get_setting("application/config/version"), 420, 14))
-
-
-func _confirm_over() -> void:
-	var v := _open_modal("Start a new orchard?", 460)
-	v.add_child(para("You begin again from the first tick. Your present orchard is set aside as a backup file, but the game can't bring it back by itself.", 460, 17))
-	var h := HBoxContainer.new()
-	h.alignment = BoxContainer.ALIGNMENT_END
-	h.add_child(ghost(button("Keep this one", close_modal)))
-	h.add_child(button("Start anew", Game.start_over))
-	v.add_child(h)
 
 
 # --- Arriving, and the Apprentice's Ledger -------------------------------------------------
@@ -805,13 +680,13 @@ func _arrive() -> void:
 		show_page("note", func() -> void: start_talk(txt.arrival.greet, _open_ledger))
 	else:
 		while veil.visible:
-			await get_tree().create_timer(0.3).timeout
+			await _beat(0.3)
 		start_talk(txt.arrival.again, _open_ledger)
 
 
 func _open_ledger() -> void:
 	world.at_desk = true
-	await get_tree().create_timer(1.1).timeout
+	await _beat(1.1)
 	_ledger_name()
 
 
@@ -1299,7 +1174,7 @@ func open_box(tier: String) -> void:
 	v.add_child(line)
 	Game.sfx.tune([0, 7, 12, 16, 19] if tier == "tin" else [0, 4, 7, 12, 11, 12, 16, 19, 24], 0.15, 0.4)
 	Game.sfx.play("wind", 0.7)
-	await get_tree().create_timer(0.9).timeout
+	await _beat(0.9)
 	if not veil.visible or not is_instance_valid(line):
 		return
 	line.text = "The lid springs open. Inside:"
@@ -1413,13 +1288,20 @@ func _on_event(kind: String, d: Dictionary) -> void:
 
 func _queue_page(id: String) -> void:
 	while veil.visible or lesson.visible or _arriving:
-		await get_tree().create_timer(0.5).timeout
+		await _beat(0.5)
 	show_page(id)
 
 
 # --- Every frame --------------------------------------------------------------------------------------
 
 func advance(dt: float) -> void:
+	_fit_docks()
+	if veil.visible:
+		# A tall page shrinks to fit a small window or a large UI scale.
+		if world.at_desk:
+			modal_mid.offset_left = clampf(root.size.x - modal.size.x - 24.0, 0.0, 440.0)
+		modal_mid.pivot_offset = modal_mid.size * 0.5
+		modal_mid.scale = Vector2.ONE * minf(1.0, (root.size.y - 24.0) / maxf(1.0, modal.size.y))
 	watch.a = sim.chime_progress()
 	watch.b = sim.s.craft / sim.craft_needed()
 	year.season = int(sim.s.season)
@@ -1428,7 +1310,7 @@ func advance(dt: float) -> void:
 		res[y].n.text = Sim.fmt(floorf(sim.s["yield"][y]))
 	if lesson.visible and lesson_text.visible_ratio < 1.0:
 		_type += dt
-		lesson_text.visible_ratio = minf(1.0, _type * 48.0 / maxf(1.0, lesson_text.text.length()))
+		lesson_text.visible_ratio = minf(1.0, _type * Game.opts.text_speed() / maxf(1.0, lesson_text.text.length()))
 		if lesson_text.visible_ratio >= 1.0:
 			_offer_replies()
 	if lesson.visible:
