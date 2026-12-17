@@ -17,7 +17,7 @@ func setup(h: Hud) -> void:
 		var c := _Clock.new()
 		c.id = id
 		c.hud = hud
-		c.custom_minimum_size = Vector2(150, 58)
+		c.custom_minimum_size = Vector2(176, 58)
 		add_child(c)
 		_clocks.append(c)
 

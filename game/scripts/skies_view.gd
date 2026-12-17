@@ -153,6 +153,9 @@ func advance(dt: float) -> void:
 		_spark.global_position = world.tree.canopy_point() if not _spark.has_meta("at") else _spark.get_meta("at")
 		_spark.scale = Vector3.ONE * (1.0 + 0.25 * sin(_t * 18.0))
 	_flash.light_energy = move_toward(_flash.light_energy, 0.0, dt * 30.0)
+	if hud.year_panel:
+		_label.offset_top = hud.year_panel.position.y + hud.year_panel.size.y + 6.0
+		_label.offset_bottom = _label.offset_top + 54.0
 	var parts: Array = sk.golden_parts()
 	if sk.golden():
 		_label.text = "Golden Hour: all Yield +%d%%\n%s" % [roundi((float(sk.cfg.golden_mul) - 1.0) * 100.0), ", ".join(parts)]

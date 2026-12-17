@@ -210,7 +210,7 @@ func _build_year() -> void:
 	v.add_child(season_key)
 	year = Dial.new()
 	year.mode = "year"
-	year.custom_minimum_size = Vector2(86, 88)
+	year.custom_minimum_size = Vector2(132, 138)
 	h.add_child(year)
 	_pin(p, Control.PRESET_TOP_RIGHT, Vector2(-20, 18))
 	year_panel = p
