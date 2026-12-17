@@ -45,6 +45,7 @@ func _process(dt: float) -> void:
 		world.tree.set_bud(id, sim.bud_open(id) and int(sim.s.rings[id]) == 0)
 	world.set_thaw(sim.thaw_radius())
 	world.tree.spin = 2.2 if sim.oiled_left() > 0.0 else (1.6 if sim.speed() > 1.0 else 1.0)
+	world.pim.scarf.visible = sim.s.scarf
 	world.advance(dt)
 	hud.advance(dt)
 	if sim.has_fx("auto_catch"):
@@ -58,12 +59,12 @@ func _process(dt: float) -> void:
 	_idle -= dt
 	if _idle <= 0.0:
 		_idle = randf_range(50.0, 100.0)
-		if not hud.lesson.visible:
+		if not hud.lesson.visible and not hud._arriving:
 			hud.say(Game.text.pim_idle.pick_random(), 4.5)
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if hud.blocks_world():
+	if hud.blocks_world() or hud._arriving:
 		return
 	if e is InputEventMouseButton:
 		match e.button_index:
@@ -225,6 +226,9 @@ func _stage() -> void:
 			sim.s.frost[Sim.LIMBS[i]] = float(str(a.frost).split(",")[i])
 	if a.has("fresh"):
 		sim.s = sim.fresh_state()
+	if not a.has("arrive"):
+		sim.s.lessons_mode = "teach"
+		sim.sign_ledger(a.get("name", "Rowan"), a.get("identity", "Non-binary"), a.get("pronoun", "they"), a.get("tempo", "true_seasons"))
 	sim.recalc()
 
 
@@ -247,6 +251,18 @@ func _shoot() -> void:
 		hud.toggle_panel(a.panel)
 	if a.has("page"):
 		hud.show_page(a.page)
+	match a.get("arrive", ""):
+		"name", "tempo":
+			hud.close_modal()
+			world.at_desk = true
+			hud._draft = {"name": a.get("name", "Rowan"), "identity": a.get("identity", "Female"), "pronoun": "they", "tempo": a.get("tempo", "true_seasons")}
+			hud._ledger_name() if a.arrive == "name" else hud._ledger_tempo()
+		"ask":
+			hud.close_modal()
+			sim.sign_ledger(a.get("name", "Rowan"), a.get("identity", "Female"))
+			hud._ask_lessons()
+			for i in 3:
+				hud._next_line()
 	if a.has("talk"):
 		for l: Dictionary in Game.text.lessons:
 			if l.id == a.talk:

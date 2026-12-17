@@ -35,6 +35,8 @@ var goal: Dictionary = {}
 var yaw := 0.57
 var pitch := 0.15
 var zoom := 1.0
+var at_desk := false            ## look at the Ledger on Ottilie's workbench
+var _desk := 0.0
 var _yaw_v := 0.0
 var _pitch_goal := 0.15
 var _zoom_goal := 1.0
@@ -367,6 +369,14 @@ func _build_props() -> void:
 			Meshes.box_into(st, Vector3(0.15, 1.4, 0.15), Transform3D(Basis.IDENTITY, Vector3(x, 0.7, z)))
 	var bench_xf := Transform3D(Basis(Vector3.UP, 0.75), Vector3(-9.2, 0, -5.6))
 	_mesh(st.commit(), wood).transform = bench_xf
+	# The Apprentice's Ledger, lying open.
+	var book := Meshes.begin()
+	Meshes.box_into(book, Vector3(1.0, 0.04, 0.68), Transform3D(Basis.IDENTITY, Vector3(0.72, 1.49, 0.22)))
+	_mesh(book.commit(), _flat(Color(0.36, 0.11, 0.08), 0.6)).transform = bench_xf
+	var leaves := Meshes.begin()
+	for s: float in [-1.0, 1.0]:
+		Meshes.box_into(leaves, Vector3(0.46, 0.05, 0.6), Transform3D(Basis(Vector3.BACK, 0.07 * s), Vector3(0.72 + 0.235 * s, 1.54, 0.22)))
+	_mesh(leaves.commit(), _flat(Color(0.93, 0.87, 0.72), 0.9)).transform = bench_xf
 	var bits := Meshes.begin()
 	for k in 5:
 		var h := 0.3 + 0.12 * (k % 3)
@@ -856,6 +866,11 @@ func _advance_cam(dt: float) -> void:
 	var p := pitch + sin(_t * 0.11) * 0.012
 	var pos := target + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * dist
 	pos.y = maxf(pos.y, 0.7)
+	_desk = move_toward(_desk, 1.0 if at_desk else 0.0, dt * 0.8)
+	var d := smoothstep(0.0, 1.0, _desk)
+	if d > 0.0:
+		pos = pos.lerp(Vector3(-6.0, 3.3, -3.4), d)
+		target = target.lerp(Vector3(-7.4, 1.5, -6.6), d)
 	cam.position = pos
 	cam.look_at(target)
 

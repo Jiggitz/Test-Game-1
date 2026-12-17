@@ -90,6 +90,23 @@
     "tin":    { "name": "Tin Music Box",    "gear_ticks": 120, "picks": 1, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "season_key"] },
     "copper": { "name": "Copper Music Box", "gear_ticks": 300, "picks": 2, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour"] }
   },
+  "tempos": [
+    { "id": "sunday_garden", "name": "Sunday Garden", "plain": "Casual", "out": 2.0, "cost": 0.6,  "frost": 0.4, "frost_most": 0.9, "offline": 1.0,  "craft": 1.3,  "roots": 2.0, "box_luck": 0 },
+    { "id": "light_frost",   "name": "Light Frost",   "plain": "Easy",   "out": 1.4, "cost": 0.8,  "frost": 0.7, "frost_most": 1.0, "offline": 0.9,  "craft": 1.1,  "roots": 1.5, "box_luck": 0 },
+    { "id": "true_seasons",  "name": "True Seasons",  "plain": "Normal", "out": 1.0, "cost": 1.0,  "frost": 1.0, "frost_most": 1.0, "offline": 0.75, "craft": 1.0,  "roots": 1.0, "box_luck": 0 },
+    { "id": "hard_winter",   "name": "Hard Winter",   "plain": "Hard",   "out": 0.8, "cost": 1.25, "frost": 1.4, "frost_most": 1.0, "offline": 0.6,  "craft": 1.25, "roots": 1.0, "box_luck": 0.25 }
+  ],
+  "lesson_rewards": [
+    { "id": "tend",   "name": "Wind the mainspring",           "stat": "tends",        "target": 5, "give": "gears",        "amount": 50, "text": "50 Gears" },
+    { "id": "branch", "name": "Grow your first Branch",        "stat": "rings:trunk",  "target": 2, "give": "free_ring",    "text": "The Sap Tap's first Ring, free" },
+    { "id": "season", "name": "See the season change",         "stat": "seasons_seen", "target": 1, "give": "box",          "text": "A Tin Music Box" },
+    { "id": "page",   "name": "Read a journal page",           "stat": "pages_new",    "target": 1, "give": "scarf",        "text": "A tiny brass scarf for Pim" },
+    { "id": "frost",  "name": "Come through your first frost", "stat": "first_frost",  "target": 1, "give": "frost_brush",  "text": "The Frost Brush Schematic" },
+    { "id": "prune",  "name": "Prune for the first time",      "stat": "prunes",       "target": 1, "give": "extra_choice", "text": "One more Graft trait to choose from" }
+  ],
+  "trinkets": [
+    { "id": "gold_star", "name": "Pim's Gold Star", "fx": { "torque": 1.05 }, "text": "+5% Torque, for good. Pim made it for a keeper who knows every lesson." }
+  ],
   "roots": { "favor": 3, "tiers": [ { "name": "Budding", "at": 2 }, { "name": "Rooted", "at": 10 } ] },
   "favors": [
     { "id": "marrow_oil", "who": "marrow", "name": "Something for the hinges", "need_thaw": 1, "need_tier": 1, "stat": "season_oil", "target": 4000, "text": "Make 4,000 Oil in one season.", "box": "copper" },
@@ -98,7 +115,7 @@
   "chimes": [
     { "text": "Wind the mainspring 10 times",     "stat": "tends",          "target": 10,   "craft": 20 },
     { "text": "Grow the Trunk to Ring 5",         "stat": "rings:trunk",    "target": 5,    "craft": 25 },
-    { "text": "Grow the Sap Tap",                 "stat": "rings:sap_tap",  "target": 1,    "craft": 25, "page": "note" },
+    { "text": "Grow the Sap Tap",                 "stat": "rings:sap_tap",  "target": 1,    "craft": 50 },
     { "text": "Add your first Fitting",           "stat": "fittings",       "target": 1,    "craft": 25 },
     { "text": "Grow the Sap Tap to Ring 5",       "stat": "rings:sap_tap",  "target": 5,    "craft": 30, "box": "tin" },
     { "text": "Grow the Refinery",                "stat": "rings:refinery", "target": 1,    "craft": 35 },

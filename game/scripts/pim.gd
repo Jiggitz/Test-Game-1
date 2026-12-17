@@ -17,6 +17,7 @@ var _key: Node3D
 var _wings: Array[Node3D] = []
 var _tail: Node3D
 var _body: Node3D
+var scarf: Node3D            ## the reward for reading a first journal page
 
 
 func _ready() -> void:
@@ -93,6 +94,20 @@ func _ready() -> void:
 			var f := _part(w, feather, copper if k % 2 == 0 else brass, Vector3(0.015 * s * (k % 3), 0.02 - 0.03 * k, -0.02 * k))
 			f.scale = Vector3(1.0, 0.78 + 0.05 * k, 1.0)
 			f.rotation = Vector3(-2.2 - 0.09 * k, 0.12 * s, 1.45 * s * 0.15)
+	scarf = Node3D.new()
+	scarf.position = Vector3(0, 0.2, 0.08)
+	scarf.rotation.x = 0.2
+	scarf.visible = false
+	_body.add_child(scarf)
+	var wrap_mesh := TorusMesh.new()
+	wrap_mesh.inner_radius = 0.15
+	wrap_mesh.outer_radius = 0.25
+	var gold := ClockTree.metal(Color(1.0, 0.82, 0.38), 0.3, 0.2, 4.0)
+	_part(scarf, wrap_mesh, gold, Vector3.ZERO).scale = Vector3(1.0, 1.1, 1.0)
+	for k in 2:
+		var end := BoxMesh.new()
+		end.size = Vector3(0.09, 0.24 - 0.05 * k, 0.025)
+		_part(scarf, end, gold, Vector3(0.12 + 0.07 * k, -0.11, 0.2 - 0.03 * k)).rotation = Vector3(-0.25, 0.3, 0.15 + 0.25 * k)
 	_tail = Node3D.new()
 	_tail.position = Vector3(0, -0.06, -0.28)
 	_body.add_child(_tail)

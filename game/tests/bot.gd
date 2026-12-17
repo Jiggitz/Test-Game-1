@@ -8,20 +8,29 @@ const SimScript := preload("res://scripts/sim.gd")
 func _init() -> void:
 	for seed_n in 2:
 		_run(seed_n + 1)
+	for id in ["sunday_garden", "light_frost", "hard_winter"]:
+		_run(1, id)
 	_check_save()
 	quit()
 
 
-func _run(seed_n: int) -> void:
+func _run(seed_n: int, tempo := "true_seasons") -> void:
 	var bal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 	var text: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/text.json"))
 	var sim = SimScript.new(bal)
 	sim.rng.seed = seed_n
-	print("\n=== keeper %d, %s replies ===" % [seed_n, "warm" if seed_n == 1 else "guarded"])
+	sim.sign_ledger("Bot", "Other", "they", tempo)
+	sim.begin_lessons("teach")
+	var short := tempo != "true_seasons"
+	print("\n=== keeper %d, %s replies, %s ===" % [seed_n, "warm" if seed_n == 1 else "guarded", sim.tp.name])
 	var log_it := func(what: String) -> void:
 		print("%6.1f min  %s" % [sim.s.time / 60.0, what])
 	var on_event := func(kind: String, d: Dictionary) -> void:
-		if kind == "chime":
+		if kind == "learned":
+			log_it.call("Lesson learned: %s" % d.name)
+		elif kind == "trinket":
+			log_it.call(d.name)
+		elif kind == "chime" and not short:
 			log_it.call("Chime: " + d.text)
 		elif kind == "pruned":
 			log_it.call("PRUNED for %d Grafts" % d.grafts)
@@ -56,7 +65,8 @@ func _run(seed_n: int) -> void:
 				var open: Array = l.replies.filter(sim.fits)
 				sim.answer(l.id, open[0] if seed_n == 1 else open[-1])
 		if sim.can_prune() and (sim.grafts_pending() >= sim.prune_min() + (0 if sim.s.prunes == 0 else 2)):
-			print("         rings ", sim.s.rings, "  fruit ", sim.fmt(sim.s.made.fruit))
+			if not short:
+				print("         rings ", sim.s.rings, "  fruit ", sim.fmt(sim.s.made.fruit))
 			sim.prune()
 			for id in sim.s.offer.duplicate():
 				sim.take_trait(id)
@@ -92,6 +102,7 @@ func _spend(sim) -> void:
 func _check_save() -> void:
 	var bal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 	var a = SimScript.new(bal)
+	a.begin_lessons("teach")
 	for i in 4000:
 		a.tick(0.5)
 		a.tend()

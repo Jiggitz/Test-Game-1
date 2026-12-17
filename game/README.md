@@ -18,9 +18,17 @@ Conversations are the `lessons` in `data/text.json`. Each line has a `mood`, whi
 
 Roots tiers and what a Favor adds are under `roots` in `data/balance.json`. Make sure the most guarded replies still reach Budding, because it opens the Favor that a Chime asks for. `tests/smoke.gd` checks this.
 
+## The Apprentice's Ledger
+
+The spec is `docs/new-game.md`. The arrival talks, Ledger prompts and Tempo notes are in `data/text.json`. Tempo numbers and lesson rewards are in `data/balance.json` (`tempos`, `lesson_rewards`, `trinkets`). Suggested and blocked names are in `data/names.json`.
+
+- Never write a gender for the player. Use `{name}` `{they}` `{them}` `{their}` `{theirs}` `{themself}` `{theyre}` `{theyve}` `{lad}` `{young}` `{title}`, and `{is|are}` for verbs (he or she first, then they). `{They}` starts a sentence.
+- `teach: true` marks a talk or line that is left out when the player skips the lessons. `title` lets it be heard again from the Satchel.
+
 ## Code
 
 - `scripts/sim.gd`: all the rules, no rendering. The game, the Long Tick and the pacing test share it.
+- `scripts/ledger.gd`: checks names and fills in the words for the player.
 - `scripts/game.gd`: saving, settings, frame-rate cap.
 - `scripts/world.gd`, `clock_tree.gd`, `pim.gd`, `meshes.gd`: the 3D scene, all built in code.
 - `scripts/hud.gd`, `dials.gd`, `icons.gd`: the interface.
@@ -31,6 +39,8 @@ Roots tiers and what a Favor adds are under `roots` in `data/balance.json`. Make
 ```
 godot --headless --path game -s tests/bot.gd          pacing: an automatic keeper plays 2.5 hours
 godot --path game -- --test                           plays the real game with mouse clicks and checks it
+godot --path game -- --test --skip                    the same, for a player who skips the lessons
+godot --path game -- --test --old=save.json           the same, for an orchard from an earlier version
 godot --path game -- --shot=out.png --season=autumn   takes a screenshot (nothing is saved)
 godot --headless --path game --export-release Windows writes ../build/ClockworkOrchard.exe
 ```

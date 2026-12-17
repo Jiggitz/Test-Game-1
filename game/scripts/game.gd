@@ -33,7 +33,7 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	add_child(sfx)
 	no_save = args.has("shot") or args.has("test")
-	start({} if no_save else _load())
+	start(_read(args.old) if no_save and args.has("old") else ({} if no_save else _load()))
 	apply_settings()
 
 
@@ -41,12 +41,15 @@ func start(saved: Dictionary) -> void:
 	sim = Sim.new(balance, saved)
 	report = {}
 	var gone := Time.get_unix_time_from_system() - float(sim.s.saved_at)
-	if float(sim.s.saved_at) > 0.0 and gone > 60.0:
-		report = sim.long_tick(gone)
+	if sim.begun() and float(sim.s.saved_at) > 0.0 and gone > 60.0:
+		report = sim.long_tick(gone, float(sim.tp.offline))
 		report.gone = gone
 
 
 func _process(dt: float) -> void:
+	# The tree waits until the Ledger is signed and Pim has had an answer.
+	if not sim.begun():
+		return
 	# A hitch or a sleeping laptop becomes a short catch-up, never a lost minute.
 	if dt > 1.0:
 		sim.long_tick(dt)

@@ -50,6 +50,7 @@ var bark_t := 0.0
 var toasts: VBoxContainer
 var veil: ColorRect
 var modal: PanelContainer
+var modal_mid: CenterContainer
 
 var _queue: Array = []          ## conversations waiting to be had
 var _seen: Dictionary = {}      ## ids already queued this session
@@ -57,6 +58,10 @@ var _talk: Dictionary = {}      ## the conversation in the box now
 var _lines: Array = []
 var _replies: Array = []
 var _fade: Tween
+var _then := Callable()         ## what follows the conversation in the box
+var _replay := false            ## an old lesson heard again: nothing is kept
+var _arriving := false          ## the Ledger is still to be signed
+var _draft: Dictionary = {}     ## the Ledger page being filled in
 var _live: Array[Callable] = [] ## refreshers for whatever panel is open
 var _live_card: Array[Callable] = []
 var _slow := 0.0
@@ -92,7 +97,9 @@ func setup(w: World) -> void:
 	for id: String in sim.s.pages:
 		if not sim.s.read.has(id):
 			_queue_page(id)
+	_arriving = not (sim.s.ledger.signed and sim.begun())
 	refresh()
+	_arrive()
 
 
 # --- Look -----------------------------------------------------------------------
@@ -298,7 +305,7 @@ func _build_ribbon() -> void:
 func _build_medals() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "Settings"]]:
+	for m: Array in [["shears", "Prune the tree"], ["workbench", "The Workbench"], ["movement", "The Movement"], ["satchel", "Pim's Satchel"], ["archive", "Wren's Archive"], ["settings", "The Apprentice's Ledger"]]:
 		var id: String = m[0]
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
@@ -417,7 +424,7 @@ func _rebuild_card() -> void:
 		grow.text = "Grow" if r == 0 else ("Grow" if n == 1 else "Graft on %d" % n)
 		var c := sim.ring_cost(id, n)
 		grow.disabled = not sim.can_pay(c)
-		cost.text = cost_text(c)
+		cost.text = "The first Ring is a gift from Pim" if sim.ring_is_free(id) and n == 1 else cost_text(c)
 		amt.text = {1: "x1", 10: "x10", -1: "All"}[amount]
 		var f := sim.next_fitting(id)
 		fit.visible = not f.is_empty()
@@ -545,9 +552,9 @@ func _panel_workbench() -> void:
 		if id in sim.s.schematics:
 			_row(f.name, f.text).modulate = Color(0.8, 1.0, 0.92)
 			continue
-		var b := button(cost_text(f.cost), func() -> void: sim.draw_schematic(id))
+		var b := button(cost_text(sim.schematic_cost(f)), func() -> void: sim.draw_schematic(id))
 		_row(f.name, f.text, b)
-		_live.append(func() -> void: b.disabled = not sim.can_pay(f.cost))
+		_live.append(func() -> void: b.disabled = not sim.can_pay(sim.schematic_cost(f)))
 
 
 func _panel_movement() -> void:
@@ -602,6 +609,22 @@ func _panel_satchel() -> void:
 			_row("%s x%d" % [d.name, n], d.text, button("Use", func() -> void: sim.use_item(id)))
 	if not any:
 		panel_body.add_child(para("Empty for now. Chimes, Favors and golden Fruit bring Music Boxes.", 420))
+	panel_body.add_child(label("Pim's Lessons, %d of %d learned" % [sim.s.learned.size(), sim.bal.lesson_rewards.size()], 18, TEAL, true))
+	for l: Dictionary in sim.bal.lesson_rewards:
+		var done: bool = l.id in sim.s.learned
+		var p := _row(l.name, ("Learned: " if done else "Brings: ") + l.text)
+		p.modulate = Color(0.8, 1.0, 0.92) if done else Color.WHITE
+	panel_body.add_child(para("Hear a lesson again:", 420, 16, CREAM))
+	var flow := HFlowContainer.new()
+	for l: Dictionary in txt.lessons:
+		if l.has("title") and l.id != "star" and l.id in sim.s.lessons:
+			flow.add_child(ghost(button(l.title, func() -> void: hear_again(l))))
+	panel_body.add_child(flow)
+
+
+func hear_again(l: Dictionary) -> void:
+	if not lesson.visible:
+		start_talk(l, Callable(), true)
 
 
 func _panel_archive() -> void:
@@ -640,6 +663,11 @@ func _panel_archive() -> void:
 			panel_body.add_child(_page(id, 420))
 		else:
 			_row("A missing page", "Keep tending. Pages turn up in odd places.").modulate.a = 0.55
+	if not sim.s.trinkets.is_empty():
+		panel_body.add_child(label("Trinkets", 18, TEAL, true))
+		for d: Dictionary in sim.bal.trinkets:
+			if d.id in sim.s.trinkets:
+				_row(d.name, d.text)
 	if not sim.s.traits.is_empty():
 		panel_body.add_child(label("Graft traits this tree remembers", 18, TEAL, true))
 		for id: String in sim.s.traits:
@@ -663,7 +691,7 @@ func _page(id: String, w: float) -> PanelContainer:
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	v.add_child(label(pg.title, 18, Color(0.35, 0.20, 0.08), true))
-	v.add_child(para(pg.body, w - 50, 17, Color(0.24, 0.16, 0.09)))
+	v.add_child(para(tx(pg.body), w - 50, 17, Color(0.24, 0.16, 0.09)))
 	return p
 
 
@@ -679,6 +707,9 @@ func _panel_prune() -> void:
 			var b := button("%d Grafts" % int(t.cost), func() -> void: sim.take_trait(id))
 			_row("%s (%s)" % [t.name, t.style], t.text, b)
 			_live.append(func() -> void: b.disabled = int(sim.s.grafts) < int(t.cost))
+	if sim.s.fresh_cut:
+		panel_body.add_child(para("This is the time to change the Tempo. Until you grow the next Ring, the Ledger lets you raise it.", 420))
+		panel_body.add_child(ghost(button("Open the Ledger", func() -> void: toggle_panel.call_deferred("settings"))))
 	var head := label("Cut the tree back", 18, TEAL, true)
 	panel_body.add_child(head)
 	panel_body.add_child(para("You lose your Yield, Rings and Fittings. You keep Grafts, Graft traits, Schematics, the Movement, the Satchel and the Thaw.", 420))
@@ -706,7 +737,24 @@ func _confirm_prune() -> void:
 
 
 func _panel_settings() -> void:
-	panel_title.text = "Settings"
+	panel_title.text = "The Apprentice's Ledger"
+	var led: Dictionary = sim.s.ledger
+	_row(Ledger.called(led), "I identify as: %s%s" % [led.identity, ", " + led.pronoun if led.identity == "Other" else ""], button("Change", func() -> void: _ledger_name()))
+	panel_body.add_child(label("Tempo", 18, TEAL, true))
+	for d: Dictionary in sim.bal.tempos:
+		var id: String = d.id
+		var now: bool = id == sim.s.tempo
+		var lower := sim.tempo_index(id) < sim.tempo_index(sim.s.tempo)
+		var b: Button = null
+		if not now:
+			b = button("Lower" if lower else ("Raise" if sim.can_set_tempo(id) else "At a Prune"), func() -> void: _confirm_tempo(d))
+			b.disabled = not sim.can_set_tempo(id)
+		var p := _row("%s (%s)" % [d.name, d.plain], txt.tempos[id], b)
+		if now:
+			p.modulate = Color(0.8, 1.0, 0.92)
+			p.tooltip_text = tempo_levers(d)
+	panel_body.add_child(para("You can lower the Tempo at any time. It can be raised just after a Prune, before the first new Ring.", 420, 15))
+	panel_body.add_child(label("Settings", 18, TEAL, true))
 	var st := Game.settings
 	var choice := func(name: String, key: String, opts: Array) -> void:
 		var h := HBoxContainer.new()
@@ -744,7 +792,233 @@ func _confirm_over() -> void:
 	v.add_child(h)
 
 
+# --- Arriving, and the Apprentice's Ledger -------------------------------------------------
+
+## The note, Pim, the Ledger and Pim's question, picking up wherever it was left.
+func _arrive() -> void:
+	if not _arriving:
+		return
+	_draft = {"name": "", "identity": "", "pronoun": "they", "tempo": "true_seasons"}
+	if sim.s.ledger.signed:
+		_ask_lessons()
+	elif not sim.begun():
+		show_page("note", func() -> void: start_talk(txt.arrival.greet, _open_ledger))
+	else:
+		while veil.visible:
+			await get_tree().create_timer(0.3).timeout
+		start_talk(txt.arrival.again, _open_ledger)
+
+
+func _open_ledger() -> void:
+	world.at_desk = true
+	await get_tree().create_timer(1.1).timeout
+	_ledger_name()
+
+
+func _ask_lessons() -> void:
+	start_talk(txt.arrival.ask, func() -> void:
+		_arriving = false
+		if sim.s.lessons_mode == "skip":
+			_show_presents())
+
+
+func _show_presents() -> void:
+	var v := _open_modal("Every lesson, wrapped up", 460)
+	for l: Dictionary in sim.bal.lesson_rewards:
+		v.add_child(para(l.text, 460, 18, CREAM))
+	for d: Dictionary in sim.bal.trinkets:
+		v.add_child(label(d.name, 20, TEAL, true))
+		v.add_child(para(d.text, 460, 15))
+	v.add_child(button("Thank you, Pim", close_modal))
+
+
+func _parchment(v: VBoxContainer) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(Color(0.95, 0.90, 0.77), Color(0.62, 0.48, 0.25), 4, 1, 24))
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 10)
+	p.add_child(inner)
+	v.add_child(p)
+	return inner
+
+
+## A row of choices on parchment. The picked one is inked in.
+func _choices(opts: Array, key: String, after: Callable) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	var all: Array[Button] = []
+	var paint := func() -> void:
+		for i in opts.size():
+			_ink(all[i], _draft[key] == opts[i][1])
+	for o: Array in opts:
+		var b := button(o[0], func() -> void:
+			_draft[key] = o[1]
+			Game.sfx.note(12, 0.12)
+			paint.call()
+			after.call())
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		all.append(b)
+		h.add_child(b)
+	paint.call()
+	return h
+
+
+func _ink(b: Button, on: bool) -> void:
+	for st: String in ["normal", "hover", "pressed"]:
+		var bg := Color(0.42, 0.24, 0.10) if on else (Color(0.88, 0.79, 0.58) if st == "hover" else Color(0.97, 0.93, 0.82))
+		b.add_theme_stylebox_override(st, box(bg, Color(0.55, 0.38, 0.18), 8, 1, 12))
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, CREAM if on else INK)
+
+
+## Page 1: a name and how you identify. Also used later to change either.
+func _ledger_name() -> void:
+	var first: bool = not sim.s.ledger.signed
+	if not first:
+		_draft = sim.s.ledger.duplicate()
+	var v := _open_modal("The Apprentice's Ledger", 600)
+	var page := _parchment(v)
+	var dark := Color(0.24, 0.16, 0.09)
+	page.add_child(label(txt.ledger.name, 19, dark, true))
+	var h := HBoxContainer.new()
+	page.add_child(h)
+	var field := LineEdit.new()
+	field.name = "NameField"
+	field.text = _draft.name
+	field.placeholder_text = "Your name"
+	field.max_length = Ledger.LONGEST
+	field.context_menu_enabled = false
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.add_theme_font_size_override("font_size", 22)
+	field.add_theme_color_override("font_color", dark)
+	field.add_theme_color_override("caret_color", dark)
+	field.add_theme_color_override("font_placeholder_color", Color(0.24, 0.16, 0.09, 0.45))
+	for st: String in ["normal", "focus"]:
+		field.add_theme_stylebox_override(st, box(Color(1.0, 0.97, 0.89), Color(0.55, 0.38, 0.18), 6, 2 if st == "focus" else 1, 12))
+	h.add_child(field)
+	h.add_child(button("Pick one for me", func() -> void:
+		field.text = Ledger.pick(field.text)
+		field.text_changed.emit(field.text)))
+	var trouble := para("", 540, 16, Color(0.62, 0.20, 0.10))
+	trouble.custom_minimum_size.y = 22
+	page.add_child(trouble)
+	page.add_child(label("I identify as", 19, dark, true))
+	var other := VBoxContainer.new()
+	var go := button("Turn the page" if first else "Keep it", func() -> void: _ledger_keep(first))
+	var look := func() -> void:
+		_draft.name = field.text
+		var wrong := Ledger.problem(field.text)
+		# Say nothing until there is something to mend.
+		trouble.text = wrong if Ledger.tidy(field.text).length() >= Ledger.SHORTEST else ""
+		other.visible = _draft.identity == "Other"
+		go.disabled = wrong != "" or _draft.identity == ""
+	page.add_child(_choices(Ledger.IDENTITIES.map(func(i: String) -> Array: return [i, i]), "identity", look))
+	other.add_child(para("When people talk about you, they should say", 540, 17, dark))
+	other.add_child(_choices([["he / him", "he"], ["she / her", "she"], ["they / them", "they"]], "pronoun", look))
+	page.add_child(other)
+	page.add_child(para("You can change this whenever you like.", 540, 15, Color(0.45, 0.33, 0.2)))
+	field.text_changed.connect(func(_s: String) -> void: look.call())
+	field.text_submitted.connect(func(_s: String) -> void:
+		if not go.disabled:
+			_ledger_keep(first))
+	look.call()
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	if not first:
+		row.add_child(ghost(button("Leave it as it was", close_modal)))
+	row.add_child(go)
+	v.add_child(row)
+
+
+func _ledger_keep(first: bool) -> void:
+	Game.sfx.play("brush", 0.4, 1.3)
+	if first:
+		_ledger_tempo.call_deferred()
+	elif sim.sign_ledger(_draft.name, _draft.identity, _draft.pronoun):
+		close_modal()
+
+
+## Page 2: the Tempo.
+func _ledger_tempo() -> void:
+	var v := _open_modal("The Apprentice's Ledger", 600)
+	var page := _parchment(v)
+	var dark := Color(0.24, 0.16, 0.09)
+	page.add_child(label(txt.ledger.tempo, 19, dark, true))
+	var rows: Array[Button] = []
+	var levers := para("", 540, 15, Color(0.45, 0.33, 0.2))
+	levers.custom_minimum_size.y = 44
+	var paint := func() -> void:
+		for i in rows.size():
+			var on: bool = sim.bal.tempos[i].id == _draft.tempo
+			_ink(rows[i], on)
+			for l: Label in rows[i].find_children("*", "Label", true, false):
+				l.add_theme_color_override("font_color", CREAM if on else dark)
+			if on:
+				levers.text = tempo_levers(sim.bal.tempos[i])
+	for d: Dictionary in sim.bal.tempos:
+		var b := button("", func() -> void:
+			_draft.tempo = d.id
+			Game.sfx.note(12, 0.12)
+			paint.call())
+		b.name = d.id
+		b.custom_minimum_size = Vector2(540, 64)
+		var t := VBoxContainer.new()
+		t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.alignment = BoxContainer.ALIGNMENT_CENTER
+		t.add_theme_constant_override("separation", 0)
+		t.add_child(label("%s  (%s)" % [d.name, d.plain], 18, dark, true))
+		t.add_child(label(txt.tempos[d.id], 15, dark))
+		b.add_child(t)
+		rows.append(b)
+		page.add_child(b)
+	page.add_child(levers)
+	paint.call()
+	page.add_child(para("The story and its endings are the same on every Tempo. You can lower it any time, and raise it when you prune.", 540, 15, Color(0.45, 0.33, 0.2)))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_child(ghost(button("Turn back", func() -> void: _ledger_name.call_deferred())))
+	row.add_child(button("Sign the Ledger", _ledger_sign))
+	v.add_child(row)
+
+
+func tempo_levers(d: Dictionary) -> String:
+	return "Yield x%s · Costs x%s · Frost x%s · Craft x%s · Roots x%s · Keeps %d%% of the tick rate while you're away" % [d.out, d.cost, d.frost, d.craft, d.roots, roundi(float(d.offline) * 100.0)]
+
+
+func _ledger_sign() -> void:
+	if not sim.sign_ledger(_draft.name, _draft.identity, _draft.pronoun, _draft.tempo):
+		return
+	Game.sfx.tune([7, 12, 16, 19], 0.1, 0.35)
+	close_modal()
+	world.at_desk = false
+	Game.save()
+	if sim.begun():
+		_arriving = false
+	else:
+		_ask_lessons()
+
+
+func _confirm_tempo(d: Dictionary) -> void:
+	var v := _open_modal("Change the Tempo?", 460)
+	v.add_child(para("%s (%s). %s" % [d.name, d.plain, txt.tempos[d.id]], 460, 17, CREAM))
+	v.add_child(para(tempo_levers(d), 460, 15))
+	if sim.tempo_index(d.id) < sim.tempo_index(sim.s.tempo):
+		v.add_child(para("To raise it again you'll need to prune the tree first." if not sim.s.fresh_cut else "You can still raise it until you grow the next Ring.", 460, 15))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_END
+	h.add_child(ghost(button("Leave it", close_modal)))
+	h.add_child(button("Change it", func() -> void:
+		close_modal()
+		sim.set_tempo(d.id)))
+	v.add_child(h)
+
+
 # --- Pim's Lessons -------------------------------------------------------------------------
+
+## Fills in the words people use for the player.
+func tx(s: String) -> String:
+	return Ledger.fill(s, sim.s.ledger)
+
 
 ## A character's portrait in one mood. Falls back to neutral if that mood isn't drawn.
 func face(who: String, mood := "neutral") -> Texture2D:
@@ -808,20 +1082,27 @@ func _build_lesson() -> void:
 
 
 func _check_lessons() -> void:
+	if _arriving:
+		return
 	for l: Dictionary in txt.lessons:
 		if l.id in sim.s.lessons or _seen.has(l.id):
 			continue
 		if sim.stat_of(l.stat) >= float(l.target):
 			_seen[l.id] = true
-			_queue.append(l)
+			if sim.fits(l):
+				_queue.append(l)
+			else:
+				sim.s.lessons.append(l.id)
 	if not lesson.visible and not veil.visible and not _queue.is_empty():
 		start_talk(_queue.pop_front())
 
 
-func start_talk(l: Dictionary) -> void:
+func start_talk(l: Dictionary, then := Callable(), replay := false) -> void:
 	_talk = l
-	_lines = l.lines.filter(sim.fits)
-	_replies = l.get("replies", []).filter(sim.fits)
+	_then = then
+	_replay = replay
+	_lines = l.lines.duplicate() if replay else l.lines.filter(sim.fits)
+	_replies = [] if replay else l.get("replies", []).filter(sim.fits)
 	reply_box.visible = false
 	lesson_text.text = ""
 	lesson.visible = true
@@ -845,7 +1126,7 @@ func _next_line() -> void:
 	var mood: String = line.get("mood", "neutral")
 	lesson_name.text = txt.people[who]
 	_set_face(face(who, mood))
-	lesson_text.text = line.text
+	lesson_text.text = tx(line.text)
 	lesson_text.visible_ratio = 0.0
 	_type = 0.0
 	lesson_more.visible = true
@@ -884,7 +1165,7 @@ func _offer_replies() -> void:
 		reply_box.remove_child(c)
 		c.queue_free()
 	for r: Dictionary in _replies:
-		var b := ghost(button(r.text, func() -> void: _reply(r)))
+		var b := ghost(button(tx(r.text), func() -> void: _reply(r)))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		reply_box.add_child(b)
 	lesson_more.visible = false
@@ -900,6 +1181,8 @@ func _reply(r: Dictionary) -> void:
 	# Kept at once, so leaving mid-conversation never loses or repeats an answer.
 	sim.s.lessons.append(_talk.id)
 	sim.answer(_talk.id, r)
+	if r.has("lessons"):
+		sim.begin_lessons(r.lessons)
 	_lines = r.get("answer", []).filter(sim.fits) + _talk.get("after", []).filter(sim.fits)
 	if _lines.is_empty():
 		_end_talk()
@@ -908,10 +1191,12 @@ func _reply(r: Dictionary) -> void:
 
 
 func _end_talk() -> void:
-	if not _talk.id in sim.s.lessons:
+	if not _replay and not _talk.id in sim.s.lessons:
 		sim.s.lessons.append(_talk.id)
 	lesson.visible = false
 	lesson_text.text = ""
+	if _then.is_valid():
+		_then.call()
 
 func _build_bark() -> void:
 	bark = PanelContainer.new()
@@ -977,12 +1262,12 @@ func _build_modal() -> void:
 	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	veil.visible = false
 	root.add_child(veil)
-	var mid := CenterContainer.new()
-	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.add_child(mid)
+	modal_mid = CenterContainer.new()
+	modal_mid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.add_child(modal_mid)
 	modal = PanelContainer.new()
 	modal.add_theme_stylebox_override("panel", plate(28, 18))
-	mid.add_child(modal)
+	modal_mid.add_child(modal)
 
 
 func _open_modal(head: String, w: float) -> VBoxContainer:
@@ -994,6 +1279,9 @@ func _open_modal(head: String, w: float) -> VBoxContainer:
 	v.add_theme_constant_override("separation", 14)
 	modal.add_child(v)
 	v.add_child(title(head, 26))
+	# At the workbench the page sits to one side, so the Ledger itself shows.
+	modal_mid.offset_left = 440.0 if world.at_desk else 0.0
+	veil.color.a = 0.3 if world.at_desk else 0.6
 	veil.visible = true
 	return v
 
@@ -1050,10 +1338,11 @@ func show_report(r: Dictionary) -> void:
 		t.add_child(para("%d season%s went by." % [r.seasons, "" if r.seasons == 1 else "s"], 320, 15))
 	if r.frost:
 		t.add_child(para("There's a little frost on the branches. I did what I could.", 320, 15))
+	t.add_child(para("Tempo: %s. Away from home it keeps %d%% of its tick rate." % [sim.tp.name, roundi(float(sim.tp.offline) * 100.0)], 320, 15))
 	v.add_child(button("Back to it", close_modal))
 
 
-func show_page(id: String) -> void:
+func show_page(id: String, then := Callable()) -> void:
 	var v := _open_modal("A journal page", 480)
 	var h := HBoxContainer.new()
 	h.add_child(_portrait("ottilie", 130, txt.pages[id].mood))
@@ -1061,7 +1350,9 @@ func show_page(id: String) -> void:
 	v.add_child(h)
 	v.add_child(button("Keep it in the Archive", func() -> void:
 		sim.s.read[id] = 1
-		close_modal()))
+		close_modal()
+		if then.is_valid():
+			then.call()))
 
 
 # --- Events -----------------------------------------------------------------------------------------
@@ -1092,10 +1383,21 @@ func _on_event(kind: String, d: Dictionary) -> void:
 				_fill_panel.call_deferred()
 			if d.has("name"):
 				toast({"schematic": "Schematic drawn up: ", "jewel": "Jewel set: ", "trait": "Graft trait taken: ", "used": "Used: ", "favor": "Favor done: "}[kind] + d.name, TEAL)
+		"learned":
+			toast("Lesson learned: " + d.text, TEAL)
+			if panel_open == "satchel":
+				_fill_panel.call_deferred()
+		"trinket":
+			toast("%s: %s" % [d.name, d.text], TEAL)
+		"tempo", "ledger":
+			if kind == "tempo":
+				toast("The Tempo is now " + d.name, TEAL)
+			if panel_open != "":
+				_fill_panel.call_deferred()
 		"roots":
 			if d.new_tier:
 				toast("%s's Roots: %s" % [txt.people[d.who], sim.bal.roots.tiers[d.tier - 1].name], TEAL)
-				toast(txt.roots[d.who][d.tier - 1], SOFT)
+				toast(tx(txt.roots[d.who][d.tier - 1]), SOFT)
 			else:
 				toast("%s's Roots grow a little deeper" % txt.people[d.who], SOFT)
 			if panel_open != "":
@@ -1110,7 +1412,7 @@ func _on_event(kind: String, d: Dictionary) -> void:
 
 
 func _queue_page(id: String) -> void:
-	while veil.visible or lesson.visible:
+	while veil.visible or lesson.visible or _arriving:
 		await get_tree().create_timer(0.5).timeout
 	show_page(id)
 
@@ -1187,15 +1489,16 @@ func refresh() -> void:
 	_medal("shears", sim.can_prune() or int(sim.s.prunes) > 0 or not sim.s.offer.is_empty(), 1 if sim.can_prune() else 0, true)
 	var ready_n := 0
 	for f: Dictionary in sim.bal.schematics:
-		if not f.id in sim.s.schematics and sim.schematic_known(f) and sim.can_pay(f.cost):
+		if not f.id in sim.s.schematics and sim.schematic_known(f) and sim.can_pay(sim.schematic_cost(f)):
 			ready_n += 1
 	_medal("workbench", sim.s.total.blossoms > 0.0, ready_n)
 	_medal("movement", int(sim.s.level) > 1, int(sim.s.jewels))
 	var boxes := 0
 	for t: String in sim.s.boxes:
 		boxes += int(sim.s.boxes[t])
-	_medal("satchel", int(sim.s.boxes_got) > 0 or not sim.s.items.is_empty(), boxes)
-	_medal("archive", not sim.s.pages.is_empty(), 0)
+	_medal("satchel", int(sim.s.boxes_got) > 0 or not sim.s.items.is_empty() or sim.begun(), boxes)
+	_medal("archive", sim.begun(), 0)
+	_medal("settings", not _arriving, 0)
 	if card.visible:
 		_refresh_card()
 	if panel_open != "":
