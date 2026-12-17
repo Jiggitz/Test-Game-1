@@ -72,7 +72,11 @@ func do_step() -> void:
 	if str(hud._step.at) == "dial" and hud.panel_open == "movement":
 		var dial: MovementDial = hud.targets.dial
 		at = dial.get_global_transform() * dial.node_pos("torque")
-	await click(at)
+	if str(hud._step.get("stat", "")) == "hands:strikes":
+		# A Clean Strike is a hold, let go in the gold.
+		await hold(at, float(main.sim.hands.cfg.wind_seconds) * 0.9)
+	else:
+		await click(at)
 	await wait(0.05)
 
 

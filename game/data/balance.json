@@ -177,7 +177,7 @@
   "hands": {
     "_note": "Active play, docs/active-play.md. Seconds unless named. Nothing here runs during the Long Tick.",
     "wind_seconds": 1.2, "click_seconds": 0.25, "zone": 0.2, "jam_seconds": 3,
-    "strike_base": 1.5, "strike_step": 0.25, "strike_run_cap": 4, "beat_bonus": 0.15,
+    "strike_base": 1.5, "strike_step": 0.25, "strike_run_cap": 3, "beat_bonus": 0.15,
     "drop_seconds": 5, "drop_ticks": 1.25, "bloom_every": 6, "bloom_max": 3, "pick_ticks": 1.5,
     "valve_seconds": 20, "valve_mul": 1.25,
     "squeak_every": 90, "joint_cost_share": 0.3, "joint_mul": 1.2, "joint_seconds": 60,
