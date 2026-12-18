@@ -11,17 +11,19 @@ static func fill(hud: Hud) -> void:
 	var orc := sim.orchard
 	var pennies := int(sim.town.t.pennies)
 	hud.panel_title.text = "The Hillside"
-	hud.panel_body.add_child(hud.para("Three terraces of plots below the glasshouse, waiting for the trees to come. Dress the walks: each kind works once, however many you set down, and taking a thing up gives every Penny back.", 420))
+	hud.panel_body.add_child(hud.para("Three terraces of plots below the glasshouse, waiting for the trees to come. Dress the walks: each kind works once, however many you set down, and picking a thing up gives every Penny back.", 420))
 	hud.panel_body.add_child(hud.label("Purse: %d Pennies" % pennies, 18, TownPanel.COPPER, true))
-	if pennies <= 0 and not sim.town.market_open():
+	if not sim.town.market_open():
 		hud.panel_body.add_child(hud.para("Pennies come from Hollowmere's market, once the first Thaw ring wakes the valley.", 420, 15))
+	elif pennies < 20:
+		hud.panel_body.add_child(hud.para(TownPanel.EARN, 420, 15, Hud.SOFT))
 
 	# The chosen spot.
 	if spot >= 0:
 		var key := str(spot)
 		if orc.o.dressing.has(key):
 			var d := orc.dressing_def(orc.o.dressing[key])
-			hud._row("Spot %d: %s" % [spot + 1, d.name], d.text, hud.ghost(hud.button("Take it up", func() -> void:
+			hud._row("Spot %d: %s" % [spot + 1, d.name], d.text, hud.ghost(hud.button("Pick it up", func() -> void:
 				orc.take_up(spot)
 				hud._fill_panel())))
 		else:

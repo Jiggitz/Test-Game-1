@@ -36,6 +36,7 @@ func tick(dt: float) -> void:
 	_tick_windfall(dt)
 	if not o.planted:
 		return
+	_check_stage()
 	# Cuttings from Pim's Errands arrive as plain Graft Cuttings: each takes a kind.
 	var n := int(sim.s.items.get("graft_cutting", 0))
 	if n > 0:
@@ -57,6 +58,43 @@ func planted() -> bool:
 	return bool(o.planted)
 
 
+## The Sapling grows with the hybrids found at the Bench: in its pot, then planted out on the
+## hillside as a Young Tree (4 hybrids), a Fruiting Tree (8) and a Great Tree (all 12).
+func stage() -> int:
+	if not o.planted:
+		return -1
+	var n: int = o.hybrids.size()
+	var at := 0
+	for i in cfg.stages.size():
+		if n >= int(cfg.stages[i].hybrids):
+			at = i
+	return at
+
+
+func stage_def() -> Dictionary:
+	return cfg.stages[maxi(0, stage())]
+
+
+func stage_fx() -> Dictionary:
+	var d := {}
+	for i in range(1, stage() + 1):
+		for k in cfg.stages[i].get("fx", {}):
+			d[k] = float(d.get(k, 1.0)) * float(cfg.stages[i].fx[k])
+	return d
+
+
+func planted_out() -> bool:
+	return stage() >= 1
+
+
+func _check_stage() -> void:
+	var st := stage()
+	if st > int(o.get("stage_seen", 0)):
+		o.stage_seen = st
+		sim.recalc()
+		sim.event.emit("tree_grew", {"name": cfg.stages[st].name, "text": cfg.stages[st].text})
+
+
 func _plant() -> void:
 	o.planted = true
 	o.bud_t = 0.0
@@ -72,7 +110,15 @@ func pick_bud() -> int:
 	o.bud_ready = false
 	o.buds = int(o.buds) + 1
 	var g := int(cfg.bud_grafts)
+	g += int(stage_def().get("bud_grafts", 0))
 	sim.s.grafts = int(sim.s.grafts) + g
+	# Planted out, the tree's bud comes with a crop: a share of every branch's work.
+	var crop := float(stage_def().get("crop_ticks", 0.0))
+	if crop > 0.0:
+		for b: String in sim.bal.branch_order:
+			var n := sim.potential(b) * crop
+			if n > 0.0:
+				sim.gain(sim.bal.branches[b].makes, n)
 	# Now and then a bud carries a cutting with it.
 	if int(o.buds) % int(cfg.bud_cutting_every) == 0:
 		add_cutting(_random_kind())
@@ -84,7 +130,7 @@ func pick_bud() -> int:
 func slots() -> Array:
 	var a: Array = [{"id": "brass_apple", "name": "The Brass Apple"}]
 	if o.planted:
-		a.append({"id": "sapling", "name": "The Graft Sapling"})
+		a.append({"id": "sapling", "name": "The " + String(stage_def().name)})
 	return a
 
 
@@ -178,6 +224,9 @@ func fx() -> Dictionary:
 			d[k] = float(d.get(k, 1.0)) * float(h.fx[k])
 	for k in o.plain:
 		d[k] = float(d.get(k, 1.0)) * float(o.plain[k])
+	# The Sapling's growth: each stage adds its gift.
+	for k in stage_fx():
+		d[k] = float(d.get(k, 1.0)) * float(stage_fx()[k])
 	# Hillside dressing: each kind placed works once, however many stand.
 	for kind_id: String in dressed_kinds():
 		var dd := dressing_def(kind_id)
@@ -237,6 +286,10 @@ func wellspring() -> float:
 
 # --- Prunes -----------------------------------------------------------------------------
 
+func tries_most() -> int:
+	return int(cfg.tries_most) + (1 if sim.has_fx("join_store") else 0) + int(stage_def().get("tries", 0))
+
+
 func on_prune() -> void:
 	o.forks = {}
 	var first: bool = not o.planted
@@ -250,7 +303,7 @@ func on_prune() -> void:
 	else:
 		for i in int(cfg.cuttings_per_prune):
 			add_cutting(_random_kind())
-	o.tries = mini(int(o.tries) + 1, int(cfg.tries_most))
+	o.tries = mini(int(o.tries) + 1, tries_most())
 
 
 # --- The hillside: dressing, decorating, the windfall ---------------------------------------
@@ -349,7 +402,7 @@ func windfall_gift() -> Dictionary:
 	var g := {}
 	for b: String in sim.bal.branch_order:
 		var y: String = sim.bal.branches[b].makes
-		var n := sim.potential(b) * float(cfg.windfall_ticks)
+		var n := sim.potential(b) * float(cfg.windfall_ticks) * sim.stat("windfall")
 		if n > 0.0:
 			g[y] = float(g.get(y, 0.0)) + n
 	return g

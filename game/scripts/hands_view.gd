@@ -20,10 +20,12 @@ var night: Control
 var _gears: Control
 
 var winding := false
+var wind_on := "trunk"          ## the gear being wound: the trunk or a branch
 var wind_t := 0.0
 var _jam_flash := 0.0
 
 var _drop: MeshInstance3D
+var _drop_light: OmniLight3D
 var _blooms: Array[MeshInstance3D] = []
 var _bloom_at: Array[Vector3] = []
 var _joint: MeshInstance3D
@@ -98,7 +100,12 @@ func _sphere(r: float) -> SphereMesh:
 
 
 func _build_props() -> void:
-	_drop = _prop(_sphere(0.09), _glow(AMBER, 1.5, 0.85))
+	_drop = _prop(_sphere(0.17), _glow(AMBER, 1.5, 0.85))
+	_drop_light = OmniLight3D.new()
+	_drop_light.light_color = AMBER
+	_drop_light.omni_range = 1.6
+	_drop_light.light_energy = 0.0
+	_drop.add_child(_drop_light)
 	for i in 3:
 		_blooms.append(_prop(_sphere(0.075), _glow(PINK, 1.8)))
 		_bloom_at.append(Vector3.ZERO)
@@ -122,7 +129,9 @@ func _build_props() -> void:
 
 
 func _drop_pos() -> Vector3:
-	return world.tree.gear_pos("sap_tap") + Vector3(0.0, -0.32, 0.0)
+	# Below the gear's rim and a little in front of it, so the gear never hides it.
+	var r := world.tree.gear_radius("sap_tap")
+	return world.tree.gear_pos("sap_tap") + Vector3(0.0, -r - 0.34, 0.0) + ClockTree.FRONT * 0.3
 
 
 func _joint_pos() -> Vector3:
@@ -154,7 +163,11 @@ func advance(dt: float) -> void:
 		_drop.global_position = _drop_pos() + Vector3(0, -0.08 * hd.drop, 0)
 		var k := 0.4 + 0.6 * hd.drop
 		_drop.scale = Vector3(k, k * (1.0 + 0.3 * hd.drop), k)
-		(_drop.material_override as StandardMaterial3D).emission_energy_multiplier = 3.0 if hd.drop >= 1.0 else 0.8
+		var ready := hd.drop >= 1.0
+		(_drop.material_override as StandardMaterial3D).emission_energy_multiplier = (3.0 + 1.2 * sin(_t * 5.0)) if ready else 0.8
+		_drop_light.light_energy = (1.4 + 0.5 * sin(_t * 5.0)) if ready else 0.2
+		if ready:
+			_drop.scale *= 1.0 + 0.06 * sin(_t * 5.0)
 	for i in _blooms.size():
 		_blooms[i].visible = i < hd.blooms_open
 		if _blooms[i].visible:
@@ -185,10 +198,11 @@ func advance(dt: float) -> void:
 
 # --- The winding dial ----------------------------------------------------------------------
 
-func begin_wind() -> void:
+func begin_wind(on := "trunk") -> void:
 	if sim.hands.jam > 0.0:
 		Game.sfx.play("thud", 0.4, 1.6)
 		return
+	wind_on = on
 	winding = true
 	wind_t = 0.0
 
@@ -206,11 +220,13 @@ func end_wind() -> Dictionary:
 	var frac := wind_t / float(hd.cfg.wind_seconds)
 	var quick := wind_t < float(hd.cfg.click_seconds)
 	var beat := 1 if Game.sfx.on_beat() else (0 if Game.sfx.beat_phase() >= 0.0 else -1)
+	if wind_on != "trunk":
+		return _end_branch_wind(frac, beat, quick)
 	var r := hd.strike(frac, beat, quick)
 	var at := world.tree.gear_pos("trunk")
 	match r.kind:
 		"clean":
-			hud.float_text(at, "+%s  Clean Strike%s" % [Sim.fmt(r.n), "  x%d" % r.run if r.run > 1 else ""], GOLD)
+			hud.float_text(at, "+%s  Clean Strike  %.2fx" % [Sim.fmt(r.n), float(r.mul)], GOLD)
 			world.tree.pulse("trunk")
 			world.sparks(at, GOLD)
 			Game.sfx.note(mini(12 + 2 * int(r.get("run", 0)), 26), 0.35)
@@ -230,11 +246,43 @@ func end_wind() -> Dictionary:
 	return r
 
 
+func _end_branch_wind(frac: float, beat: int, quick: bool) -> Dictionary:
+	var b := wind_on
+	if quick:
+		return {"kind": "quick", "branch": b}
+	var hd := sim.hands
+	var r := hd.strike_branch(b, frac, beat)
+	var at := world.tree.gear_pos(b)
+	var yn: String = hud.txt.yield[r.get("yield", "gears")] if r.has("yield") else ""
+	match r.kind:
+		"clean":
+			hud.float_text(at, "+%s %s  Clean Strike  %.2fx" % [Sim.fmt(r.n), yn, float(r.mul)], GOLD)
+			world.tree.pulse(b)
+			world.sparks(at, GOLD)
+			Game.sfx.note(mini(14 + 2 * int(r.get("run", 0)), 27), 0.35)
+		"plain":
+			hud.float_text(at, "+%s %s" % [Sim.fmt(r.n), yn])
+			world.tree.pulse(b)
+			Game.sfx.play("wind", 0.4, 1.2)
+		"jam":
+			_jam_flash = float(hd.cfg.jam_seconds)
+			hud.float_text(at, "Jammed!", UiKit.WARN)
+			Game.sfx.play("thud", 0.7, 0.6)
+	r["branch"] = b
+	return r
+
+
 func _draw_dial(c: Control) -> void:
 	var hd := sim.hands
 	if not winding and _jam_flash <= 0.0:
+		# Between winds, the streak waits beside the trunk's gear.
+		var run0 := int(hd.h.run)
+		var at0 := world.tree.gear_pos("trunk")
+		if run0 > 0 and not world.cam.is_position_behind(at0) and not hd.easy():
+			var q := world.cam.unproject_position(at0) + Vector2(hud._pixel_radius(at0, world.tree.gear_radius("trunk")) + 14.0, 0)
+			c.draw_string(hud.bold_font, q, "Streak %d  %.2fx" % [run0, hd.next_mul()], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
 		return
-	var at := world.tree.gear_pos("trunk")
+	var at := world.tree.gear_pos(wind_on)
 	if world.cam.is_position_behind(at):
 		return
 	var p := world.cam.unproject_position(at)
@@ -254,8 +302,19 @@ func _draw_dial(c: Control) -> void:
 	if Game.sfx.beat_phase() >= 0.0 and sim.s.get("beat_on", true):
 		var ph := Game.sfx.beat_phase()
 		c.draw_arc(p, r + 13.0, 0.0, TAU, 48, Color(GOLD, 0.35 * pow(1.0 - ph, 3.0)), 3.0, true)
-	if int(hd.h.run) > 1:
-		c.draw_string(hud.bold_font, p + Vector2(-30, r + 30), "Run x%d" % int(hd.h.run), HORIZONTAL_ALIGNMENT_CENTER, 60, 16, GOLD)
+	# The wind streak: the multiplier the next Clean Strike pays, and progress to the next step.
+	var m := hd.next_mul()
+	var capped := m >= float(hd.cfg.streak_cap) - 0.001
+	var txt := "%.2fx" % m
+	c.draw_string(hud.bold_font, p + Vector2(r + 18, 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.6) if capped else GOLD)
+	var run := int(hd.h.run)
+	if run > 0:
+		c.draw_string(hud.bold_font, p + Vector2(r + 18, 26), "Streak %d" % run, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiKit.CREAM)
+	if not capped and not hd.easy():
+		var every := int(hd.cfg.streak_every) - (1 if sim.has_fx("streak_fast") else 0)
+		for k in every:
+			var on := k < run % every
+			c.draw_circle(p + Vector2(r + 24 + k * 11, -14), 4.0, GOLD if on else Color(0.35, 0.25, 0.12))
 
 
 ## The Refinery's pressure gauge, beside its gear.
@@ -266,17 +325,31 @@ func _draw_gauge(c: Control) -> void:
 	if world.cam.is_position_behind(at):
 		return
 	var p := gauge_point()
-	var r := 18.0
-	c.draw_circle(p, r + 3.0, Color(0.1, 0.06, 0.03, 0.85))
-	c.draw_arc(p, r, PI * 1.15, PI * 1.85, 16, Color(0.45, 0.85, 0.5, 0.9), 5.0, true)
-	var left := sim.hands.valve_left() / float(sim.hands.cfg.valve_seconds)
-	# The needle sits in the green while the valve holds, and drifts out as it wears off.
-	var drift := 1.0 - left if left > 0.0 else 1.0
-	var ang := PI * 1.5 + (0.75 * PI * 0.5 + 0.25) * drift * (1.0 if int(_t / 7.0) % 2 == 0 else -1.0)
+	var r := 24.0
+	var hd := sim.hands
+	var a0 := PI * 1.1
+	var span := PI * 0.8
+	c.draw_circle(p, r + 4.0, Color(0.1, 0.06, 0.03, 0.88))
+	c.draw_arc(p, r + 4.0, 0.0, TAU, 32, UiKit.BRASS, 1.5, true)
+	c.draw_arc(p, r - 2.0, a0, a0 + span, 24, Color(0.55, 0.22, 0.12, 0.9), 5.0, true)
+	var g := float(hd.cfg.valve_green)
+	var g0 := clampf(hd.valve_at - g * 0.5, 0.0, 1.0)
+	var g1 := clampf(hd.valve_at + g * 0.5, 0.0, 1.0)
+	c.draw_arc(p, r - 2.0, a0 + span * g0, a0 + span * g1, 12, Color(0.45, 0.88, 0.5, 0.95), 6.0, true)
+	var left := hd.valve_left()
+	var nd: float
+	if left > 0.0:
+		# Held: the needle rests in the green and drifts out as the valve wears off.
+		var wear := 1.0 - left / maxf(hd.valve_full, 0.1)
+		nd = clampf(hd.valve_at + (g * 0.5 + 0.12) * wear * (1.0 if int(_t / 7.0) % 2 == 0 else -1.0), 0.0, 1.0)
+	else:
+		nd = hd.needle()
+	var ang := a0 + span * nd
 	c.draw_line(p, p + Vector2.from_angle(ang) * (r - 3.0), UiKit.CREAM, 2.5, true)
-	c.draw_circle(p, 3.0, UiKit.BRASS)
+	c.draw_circle(p, 3.5, UiKit.BRASS)
 	if left <= 0.0:
-		c.draw_arc(p, r + 6.0, 0.0, TAU, 32, Color(GOLD, 0.4 + 0.3 * sin(_t * 5.0)), 2.0, true)
+		var good := hd.in_green()
+		c.draw_arc(p, r + 8.0, 0.0, TAU, 32, Color(Color(0.5, 1.0, 0.6) if good else GOLD, (0.75 if good else 0.4) + 0.2 * sin(_t * 5.0)), 2.5 if good else 2.0, true)
 
 
 func gauge_point() -> Vector2:
@@ -353,14 +426,14 @@ func pick(mouse: Vector2) -> String:
 			return "mite:%d" % i
 	if not hd.surge.is_empty() and _near(world.tree.gear_pos(hd.surge.branch), 0.6, mouse):
 		return "surge"
-	if hd.drop >= 1.0 and _drop.visible and _near(_drop.global_position, 0.1, mouse, 14.0):
+	if hd.drop >= 1.0 and _drop.visible and _near(_drop.global_position, 0.2, mouse, 16.0):
 		return "drop"
 	for i in hd.blooms_open:
 		if _near(_bloom_at[i], 0.08, mouse, 14.0):
 			return "bloom"
 	if hd.squeak != "" and _near(_joint_pos(), 0.13, mouse, 12.0):
 		return "joint"
-	if int(sim.s.rings.refinery) > 0 and gauge_point().distance_to(mouse) < 24.0:
+	if int(sim.s.rings.refinery) > 0 and gauge_point().distance_to(mouse) < 32.0:
 		return "valve"
 	return ""
 
@@ -412,10 +485,11 @@ func click(id: String) -> void:
 		else:
 			hud.float_text(at, "Needs %s Oil" % Sim.fmt(hd.joint_cost()), UiKit.WARN)
 	elif id == "valve":
+		var green := hd.in_green()
 		if hd.nudge_valve():
-			Game.sfx.play("click", 0.5, 1.3)
+			Game.sfx.play("click", 0.5, 1.3 if green else 0.9)
 			world.tree.pulse("refinery")
-			hud.float_text(world.tree.gear_pos("refinery"), "Valve in the green", Color(0.6, 0.95, 0.6))
+			hud.float_text(world.tree.gear_pos("refinery"), ("Valve in the green: %d s" if green else "Off the green: %d s") % roundi(hd.valve_full), Color(0.6, 0.95, 0.6) if green else Color(1.0, 0.8, 0.5))
 
 
 func _boon_text(got: Dictionary) -> String:

@@ -25,6 +25,9 @@ var jam := 0.0                  ## seconds the mainspring stays jammed
 var visitor := {}               ## {left, ticking, big} while the Night Visitor is on the roof
 var _winter_tends := 0
 var _winter_seen := false
+var valve_t := 0.0              ## drives the gauge needle's swing
+var valve_at := 0.5             ## the middle of the green, 0 (left) to 1 (right); moves after every nudge
+var valve_full := 20.0          ## how long the current valve was set to hold
 
 
 func _init(owner: Sim) -> void:
@@ -59,6 +62,10 @@ func year() -> int:
 # --- Ticking -----------------------------------------------------------------
 
 func tick(dt: float) -> void:
+	valve_t += dt
+	# The Valve Regulator: nudges the valve back into the green whenever it drops out.
+	if sim.has_fx("auto_valve") and int(sim.s.rings.refinery) > 0 and valve_left() <= 0.0:
+		nudge_valve(valve_at + float(cfg.valve_green) * 0.25)
 	jam = maxf(0.0, jam - dt)
 	_tick_drop(dt)
 	_tick_bloom(dt)
@@ -251,7 +258,7 @@ func strike(frac: float, beat := 0, quick := false) -> Dictionary:
 		h.run = 0
 		return {"kind": "plain", "n": sim.tend()}
 	var run := 0 if easy() else int(h.run)
-	var mul := float(cfg.strike_base) + float(cfg.strike_step) * mini(run, int(cfg.strike_run_cap))
+	var mul := streak_mul(run)
 	# Ticking to the music. With the beat switched off, or no beat to follow, every
 	# Clean Strike gets half the bonus instead.
 	if not sim.s.get("beat_on", true) or beat < 0 or easy():
@@ -262,6 +269,15 @@ func strike(frac: float, beat := 0, quick := false) -> Dictionary:
 	mul = 1.0 + (mul - 1.0) * sim.stat("strike")
 	var n: float = sim.tend() * mul
 	sim.gain("gears", n - n / mul)
+	# Every grown branch gets a share of the wind too: 10% at first, 25% by Keeper Level 30.
+	var spread := {}
+	var share := wind_share()
+	for b: String in Sim.LIMBS:
+		var y: String = sim.bal.branches[b].makes
+		var extra := sim.potential(b) * float(cfg.share_ticks) * (mul - 1.0) * share
+		if extra > 0.0:
+			sim.gain(y, extra)
+			spread[y] = float(spread.get(y, 0.0)) + extra
 	if not easy():
 		h.run = int(h.run) + 1
 		h.best_run = maxi(int(h.best_run), int(h.run))
@@ -269,7 +285,56 @@ func strike(frac: float, beat := 0, quick := false) -> Dictionary:
 			hallmark("strike_50")
 	h.strikes = int(h.strikes) + 1
 	sim.event.emit("strike", {"run": int(h.run), "mul": mul})
-	return {"kind": "clean", "n": n, "run": int(h.run), "mul": mul}
+	return {"kind": "clean", "n": n, "run": int(h.run), "mul": mul, "spread": spread}
+
+
+## Winding a branch's own gear: the same dial and the same streak, paid in that branch's
+## Yield. A quick click just opens its card.
+func strike_branch(b: String, frac: float, beat := 0) -> Dictionary:
+	if jam > 0.0:
+		return {"kind": "jammed", "n": 0.0}
+	var y: String = sim.bal.branches[b].makes
+	if frac > 1.0 and not easy():
+		jam = float(cfg.jam_seconds)
+		h.run = 0
+		sim.event.emit("jam", {})
+		return {"kind": "jam", "n": 0.0}
+	var clean := easy() or frac >= 1.0 - zone()
+	if not clean:
+		h.run = 0
+		var p := sim.potential(b) * float(cfg.branch_plain_ticks)
+		sim.gain(y, p)
+		return {"kind": "plain", "n": p, "yield": y}
+	var mul := streak_mul(0 if easy() else int(h.run))
+	if sim.s.get("beat_on", true) and beat > 0 and not easy():
+		mul *= 1.0 + float(cfg.beat_bonus) * sim.stat("beat")
+	var n := sim.potential(b) * float(cfg.branch_wind_ticks) * mul
+	sim.gain(y, n)
+	if not easy():
+		h.run = int(h.run) + 1
+		h.best_run = maxi(int(h.best_run), int(h.run))
+	h.strikes = int(h.strikes) + 1
+	h.branch_winds = int(h.get("branch_winds", 0)) + 1
+	sim.event.emit("strike", {"run": int(h.run), "mul": mul, "branch": b})
+	return {"kind": "clean", "n": n, "run": int(h.run), "mul": mul, "yield": y}
+
+
+## The wind streak: the first Clean Strike is 1.5x, and every 5 in a row multiplies it
+## by another 1.05, up to 3x. A miss or a jam starts it again.
+func streak_mul(run: int) -> float:
+	var every := int(cfg.streak_every) - (1 if sim.has_fx("streak_fast") else 0)
+	var steps := run / every
+	return minf(float(cfg.strike_base) * pow(float(cfg.streak_step), steps), float(cfg.streak_cap))
+
+
+## What the streak would pay on the next Clean Strike.
+func next_mul() -> float:
+	return streak_mul(0 if easy() else int(h.run))
+
+
+func wind_share() -> float:
+	var k := clampf(float(int(sim.s.level) - 1) / float(int(cfg.share_full_level) - 1), 0.0, 1.0)
+	return lerpf(float(cfg.share_min), float(cfg.share_max), k)
 
 
 # --- Branch actions ------------------------------------------------------------
@@ -278,7 +343,7 @@ func pump_tap() -> float:
 	if drop < 1.0:
 		return 0.0
 	drop = 0.0
-	var n := sim.potential("sap_tap") * float(cfg.drop_ticks)
+	var n := sim.potential("sap_tap") * float(cfg.drop_ticks) * sim.stat("drop")
 	sim.gain("sap", n)
 	h.drops = int(h.drops) + 1
 	return n
@@ -291,17 +356,36 @@ func valve_left() -> float:
 	return 0.0
 
 
-## Nudging the valve puts the Refinery's needle back in the green for a while.
-func nudge_valve() -> bool:
-	if int(sim.s.rings.refinery) <= 0 or valve_left() > float(cfg.valve_seconds) * 0.75:
+## Where the free needle swings now, 0 (left) to 1 (right).
+func needle() -> float:
+	return 0.5 + 0.5 * sin(valve_t * float(cfg.valve_swing))
+
+
+func in_green(at := -1.0) -> bool:
+	var n := needle() if at < 0.0 else at
+	return absf(n - valve_at) <= float(cfg.valve_green) * 0.5
+
+
+## Nudging the valve while the needle swings through the green holds it there for a
+## while, between 22 and 40 seconds, the nearer the middle the longer. Outside the
+## green it still holds a little. The green then moves somewhere new.
+func nudge_valve(at := -1.0) -> bool:
+	if int(sim.s.rings.refinery) <= 0 or valve_left() > valve_full * 0.75:
 		return false
+	var n := needle() if at < 0.0 else at
+	var secs := float(cfg.valve_miss)
+	if in_green(n):
+		var close := 1.0 - absf(n - valve_at) / (float(cfg.valve_green) * 0.5)
+		secs = lerpf(float(cfg.valve_best[0]), float(cfg.valve_best[1]), close) * sim.rng.randf_range(0.9, 1.1)
+	valve_full = secs
+	var g := float(cfg.valve_green) * 0.5
+	valve_at = sim.rng.randf_range(g, 1.0 - g)
+	h.valves = int(h.valves) + 1
 	for b: Dictionary in sim.s.boosts:
 		if b.name == "Valve in the green":
-			b.left = float(cfg.valve_seconds)
-			h.valves = int(h.valves) + 1
+			b.left = secs
 			return true
-	sim.s.boosts.append({"name": "Valve in the green", "stat": "oil", "mul": float(cfg.valve_mul), "left": float(cfg.valve_seconds)})
-	h.valves = int(h.valves) + 1
+	sim.s.boosts.append({"name": "Valve in the green", "stat": "oil", "mul": float(cfg.valve_mul), "left": secs})
 	return true
 
 
@@ -309,7 +393,7 @@ func pick_blossom() -> float:
 	if blooms_open <= 0:
 		return 0.0
 	blooms_open -= 1
-	var n := sim.potential("bloom") * float(cfg.pick_ticks)
+	var n := sim.potential("bloom") * float(cfg.pick_ticks) * sim.stat("pick")
 	sim.gain("blossoms", n)
 	h.picks = int(h.picks) + 1
 	return n

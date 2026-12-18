@@ -9,6 +9,9 @@ static func pennies(n: int) -> String:
 	return "%d Penn%s" % [n, "y" if n == 1 else "ies"]
 
 
+const EARN := "How to earn Pennies: sell Fruit and crates of Yield at the market below, fill orders on the Commission Board, and help the visitors who come up the hill. Gather the windfall basket too: Fruit sells."
+
+
 static func fill(hud: Hud) -> void:
 	var sim := hud.sim
 	var tw := sim.town
@@ -19,6 +22,7 @@ static func fill(hud: Hud) -> void:
 	if not tw.market_open():
 		hud.panel_body.add_child(hud.para("The road down to the town is still white with frost. It opens with the first Thaw ring.", 420, 15))
 		return
+	hud.panel_body.add_child(hud.para(EARN, 420, 15, Hud.SOFT))
 	# The market.
 	hud.panel_body.add_child(hud.label("The market", 19, Hud.TEAL, true))
 	var chart := Control.new()

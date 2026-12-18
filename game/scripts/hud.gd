@@ -21,6 +21,8 @@ var season_l: Label
 var season_note: Label
 var season_key: Button
 var boosts_box: VBoxContainer
+var purse: HBoxContainer
+var purse_n: Label
 var res: Dictionary = {}
 var medals: Dictionary = {}
 var medal_strip: HBoxContainer
@@ -224,7 +226,7 @@ func _build_ribbon() -> void:
 	p.add_child(h)
 	for y: String in Sim.YIELDS:
 		var cell := HBoxContainer.new()
-		cell.custom_minimum_size.x = 122
+		cell.custom_minimum_size.x = 138
 		cell.add_theme_constant_override("separation", 8)
 		var ic := Icon.make(y, 30)
 		cell.add_child(ic)
@@ -237,6 +239,19 @@ func _build_ribbon() -> void:
 		v.add_child(r)
 		h.add_child(cell)
 		res[y] = {"cell": cell, "n": n, "r": r}
+	# The purse, once Hollowmere's market is open: Pennies buy dressing, cart wares and more.
+	purse = HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 8)
+	purse.add_child(Icon.make("pennies", 28))
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", -3)
+	purse.add_child(pv)
+	purse_n = label("0", 21, CREAM, true)
+	pv.add_child(purse_n)
+	pv.add_child(label("Pennies", 14, SOFT))
+	purse.tooltip_text = "Pennies: sell Fruit and crates at Hollowmere's market, fill Commission orders, and help visitors. Spend them on the hillside, the Honey Cart and the Tinker Stall."
+	purse.mouse_filter = Control.MOUSE_FILTER_STOP
+	h.add_child(purse)
 	ribbon = p
 	_dock(p, BoxContainer.ALIGNMENT_CENTER)
 
@@ -359,13 +374,19 @@ func _rebuild_card() -> void:
 	_live_card.append(func() -> void:
 		var f := orc.fork_of(id)
 		var r := int(sim.s.rings[id])
-		fork_row.visible = f == "" and r >= orc.fork_ring()
-		# Quiet until the branch can fork, so the card stays short early on.
-		var shown := f != "" or r >= orc.fork_ring()
+		var ready := r >= orc.fork_ring()
+		var preview := not ready and r >= 10
+		# Quiet early on so the card stays short; from Ring 10 both forms show, greyed.
+		fork_row.visible = f == "" and (ready or preview)
+		for side: String in ["a", "b"]:
+			(card_w["fork_" + side] as Button).disabled = not ready
+		var shown := f != "" or ready or preview
 		fork_line.visible = shown
 		fork_name.visible = shown
-		fork_text.visible = shown
-		if f != "":
+		fork_text.visible = f != "" or ready
+		if preview:
+			fork_name.text = "Forks at Ring %d (hover to read)" % orc.fork_ring()
+		elif f != "":
 			var info := orc.fork_info(id, f)
 			fork_name.text = "Fork: the " + String(info.name)
 			fork_text.text = String(info.text) + " Until the next Prune."
@@ -543,19 +564,50 @@ func _row(heading: String, text: String, b: Button = null) -> PanelContainer:
 
 func _panel_workbench() -> void:
 	panel_title.text = "The Workbench"
-	panel_body.add_child(para("Schematics for contraptions and comforts, paid for with Blossoms. They stay when you prune.", 420))
+	panel_body.add_child(para("Schematics for contraptions and comforts, paid for with what the tree makes. They stay when you prune.", 420))
+	var drawn: Array = []
+	var later: Array = []
 	for f: Dictionary in sim.bal.schematics:
-		if not sim.schematic_known(f):
-			continue
 		var id: String = f.id
 		if id in sim.s.schematics:
-			_row(f.name, f.text).modulate = Color(0.8, 1.0, 0.92)
+			drawn.append(f)
+			continue
+		if not sim.schematic_known(f):
+			later.append(f)
 			continue
 		var b := button(cost_text(sim.schematic_cost(f)), func() -> void: sim.draw_schematic(id))
 		_row(f.name, f.text, b)
 		if not targets.has("schematic") and sim.can_pay(sim.schematic_cost(f)):
 			targets["schematic"] = b
 		_live.append(func() -> void: b.disabled = not sim.can_pay(sim.schematic_cost(f)))
+	# A glimpse of what's coming, so there is always something to work toward.
+	var shown := 0
+	for f: Dictionary in later:
+		var need := schematic_need(f)
+		if need == "" or shown >= 3:
+			continue
+		shown += 1
+		_row(f.name, "%s\n%s" % [f.text, need]).modulate = Color(1, 1, 1, 0.55)
+	if not drawn.is_empty():
+		panel_body.add_child(label("Drawn up  %d of %d" % [drawn.size(), sim.bal.schematics.size()], 19, TEAL, true))
+		for f: Dictionary in drawn:
+			_row(f.name, f.text).modulate = Color(0.8, 1.0, 0.92)
+
+
+## Why a schematic isn't ready yet, in a few words ("" if it's hidden for the story).
+func schematic_need(f: Dictionary) -> String:
+	if not f.get("need_roots", {}).is_empty():
+		return ""
+	if f.has("need_schematic") and not f.need_schematic in sim.s.schematics:
+		return "After the %s." % sim.bal.schematics.filter(func(x: Dictionary) -> bool: return x.id == f.need_schematic)[0].name
+	if int(sim.s.thaw) < int(f.get("need_thaw", 0)):
+		return "When the Thaw reaches Ring %d." % int(f.need_thaw)
+	if int(sim.s.prunes) < int(f.get("need_prunes", 0)):
+		return "After %d Prune%s." % [int(f.need_prunes), "" if int(f.need_prunes) == 1 else "s"]
+	for b: String in f.get("need_ring", {}):
+		if int(sim.s.rings.get(b, 0)) < int(f.need_ring[b]):
+			return "When the %s reaches Ring %d." % [sim.bal.branches[b].name, int(f.need_ring[b])]
+	return ""
 
 
 func _panel_movement() -> void:
@@ -1326,8 +1378,9 @@ func open_box(tier: String) -> void:
 		return
 	line.text = "The lid springs open. Inside:"
 	for f: Dictionary in found:
-		if f.has("gears"):
-			v.add_child(label("%s Gears" % Sim.fmt(f.gears), 20, Color(1.0, 0.86, 0.5), true))
+		if not f.has("item"):
+			var y: String = f.keys()[0]
+			v.add_child(label("%s %s" % [Sim.fmt(f[y]), txt.yield[y]], 20, Color(1.0, 0.86, 0.5), true))
 		else:
 			var d: Dictionary = sim.bal.items[f.item]
 			v.add_child(label(d.name, 20, TEAL, true))
@@ -1435,7 +1488,10 @@ func _on_event(kind: String, d: Dictionary) -> void:
 		"sapling":
 			toast("Pim's cutting takes root: the Graft Sapling", OrchardView.GREEN)
 		"graft_bud":
-			toast("A Graft Bud is ready on the Sapling", OrchardView.GREEN)
+			toast("A Graft Bud is ready on the %s" % String(sim.orchard.stage_def().name), OrchardView.GREEN)
+		"tree_grew":
+			toast("The Sapling has grown: the %s" % d.name, OrchardView.GREEN)
+			say("Look out past the glass! %s" % d.text, 7.0)
 		"grafted":
 			if d.kind == "hybrid":
 				toast("A hybrid takes: %s! %s" % [d.name, d.text], OrchardView.BUD)
@@ -1528,7 +1584,9 @@ func refresh() -> void:
 	for y: String in res:
 		res[y].cell.visible = y == "gears" or sim.s.total[y] > 0.0
 		var n: float = sim.net[y]
-		res[y].r.text = "%s %s%s" % [txt.yield[y], "+" if n >= 0.0 else "-", Sim.fmt(absf(n))] if absf(n) >= 0.05 else txt.yield[y]
+		res[y].r.text = "%s %s%s/s" % [txt.yield[y], "+" if n >= 0.0 else "-", Sim.fmt(absf(n))] if absf(n) >= 0.05 else txt.yield[y]
+	purse.visible = sim.town.market_open() or int(sim.town.t.pennies) > 0
+	purse_n.text = str(int(sim.town.t.pennies))
 	for c in boosts_box.get_children():
 		boosts_box.remove_child(c)
 		c.queue_free()

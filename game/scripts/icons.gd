@@ -46,6 +46,11 @@ func _draw() -> void:
 			draw_circle(c + Vector2(0, s * 0.06), s * 0.36, Color(0.86, 0.38, 0.16))
 			draw_circle(c + Vector2(-s * 0.12, -s * 0.06), s * 0.09, Color(1.0, 0.78, 0.55))
 			draw_line(c + Vector2(0, -s * 0.26), c + Vector2(s * 0.08, -s * 0.46), Color(0.55, 0.38, 0.18), w, true)
+		"pennies":
+			draw_circle(c + Vector2(s * 0.08, s * 0.08), s * 0.34, Color(0.55, 0.30, 0.14))
+			draw_circle(c, s * 0.34, Color(0.80, 0.48, 0.24))
+			draw_arc(c, s * 0.26, 0, TAU, 20, Color(0.95, 0.66, 0.40), w * 0.6, true)
+			draw_circle(c - Vector2(s, s) * 0.08, s * 0.07, Color(1.0, 0.82, 0.6))
 		"workbench":
 			draw_line(Vector2(s * 0.1, s * 0.55), Vector2(s * 0.9, s * 0.55), tint, w, true)
 			draw_line(Vector2(s * 0.22, s * 0.55), Vector2(s * 0.22, s * 0.9), tint, w, true)

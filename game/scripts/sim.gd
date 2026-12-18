@@ -166,6 +166,11 @@ func frozen(b: String) -> bool:
 
 
 ## What a branch would make per tick if it never ran short.
+## The last part of every season, when the evening draws in (the Lantern Wick works then).
+func evening() -> bool:
+	return float(s.season_t) >= season_len() * 0.8 or float(s.get("lantern", 0.0)) > 0.0
+
+
 func potential(b: String) -> float:
 	var d: Dictionary = bal.branches[b]
 	var r := int(s.rings[b])
@@ -173,6 +178,8 @@ func potential(b: String) -> float:
 		return 0.0
 	var v := float(d.base) * r * pow(float(bal.ring_bonus_mul), r / int(bal.ring_bonus_every))
 	v *= stat(d.makes) * stat("torque") * stat("oiled")
+	if evening():
+		v *= stat("evening")
 	v *= _season_fx(d.makes)
 	if b != "trunk":
 		v *= _season_fx("branch_out")
@@ -206,6 +213,8 @@ func use_mul(b: String) -> float:
 
 func tick(dt: float) -> void:
 	s.time += dt
+	if float(s.get("lantern", 0.0)) > 0.0:
+		s.lantern = maxf(0.0, float(s.lantern) - dt)
 	_tick_season(dt)
 	_tick_boosts(dt)
 	var before := {}
@@ -464,6 +473,13 @@ func draw_schematic(id: String) -> bool:
 
 ## Some Schematics are only shared by people who know you well.
 func schematic_known(f: Dictionary) -> bool:
+	if int(s.thaw) < int(f.get("need_thaw", 0)) or int(s.prunes) < int(f.get("need_prunes", 0)):
+		return false
+	if f.has("need_schematic") and not f.need_schematic in s.schematics:
+		return false
+	for b: String in f.get("need_ring", {}):
+		if int(s.rings.get(b, 0)) < int(f.need_ring[b]):
+			return false
 	for who: String in f.get("need_roots", {}):
 		if roots_tier(who) < int(f.need_roots[who]):
 			return false
@@ -501,8 +517,14 @@ func brush(b: String) -> bool:
 	return true
 
 
+## A caught Fruit pays what autumn would ripen from your Blossoms, in every season.
+func fruit_worth() -> float:
+	var rate := float(s["yield"].blossoms) * float(bal.ripen_per_tick) * stat("fruit")
+	return maxf(1.0, rate * float(bal.falling_fruit.ticks_worth))
+
+
 func catch_fruit(golden: bool) -> float:
-	var n := maxf(1.0, ripen_rate() * float(bal.falling_fruit.ticks_worth))
+	var n := fruit_worth()
 	gain("fruit", n)
 	if golden:
 		give_box("tin")
@@ -707,15 +729,30 @@ func give_item(id: String) -> void:
 	s.items[id] = int(s.items.get(id, 0)) + 1
 
 
+## What a Music Box holds: minutes of every grown branch's income, more at higher Keeper Levels.
+func box_yields(tier: String) -> Dictionary:
+	var d: Dictionary = bal.boxes[tier]
+	var k := float(d.gear_ticks) * (1.0 + float(bal.box_level_bonus) * (int(s.level) - 1)) * stat("box_more")
+	var out := {"gears": ceilf(maxf(50.0, potential("trunk") * k))}
+	for b: String in LIMBS:
+		var n := potential(b) * k
+		if n > 0.0:
+			var y: String = bal.branches[b].makes
+			out[y] = ceilf(float(out.get(y, 0.0)) + n)
+	return out
+
+
 func wind_box(tier: String) -> Array:
 	if int(s.boxes.get(tier, 0)) <= 0:
 		return []
 	s.boxes[tier] = int(s.boxes[tier]) - 1
 	s.boxes_wound = int(s.get("boxes_wound", 0)) + 1
 	var d: Dictionary = bal.boxes[tier]
-	var gears := ceilf(maxf(50.0, potential("trunk") * float(d.gear_ticks)))
-	gain("gears", gears)
-	var found: Array = [{"gears": gears}]
+	var found: Array = []
+	for y: String in box_yields(tier).keys():
+		var n: float = box_yields(tier)[y]
+		gain(y, n)
+		found.append({y: n} if y != "gears" else {"gears": n})
 	var pool: Array = d.pool.duplicate()
 	for i in int(d.picks):
 		var id: String = pool.pop_at(rng.randi() % pool.size())
@@ -750,13 +787,50 @@ func use_item(id: String) -> bool:
 		_next_season()
 	elif d.has("hours"):
 		long_tick(float(d.hours) * 3600.0)
+	elif id == "polishing_cloth":
+		var worst := ""
+		for b in LIMBS:
+			if float(s.frost[b]) > 0.02 and (worst == "" or float(s.frost[b]) > float(s.frost[worst])):
+				worst = b
+		if worst == "":
+			return false
+		s.frost[worst] = 0.0
+	elif id == "honey_jar":
+		gain("blossoms", maxf(25.0, potential("bloom") * 900.0))
+	elif id == "spare_spring":
+		var mul := hands.next_mul()
+		var n := tend_worth() * mul * 20.0
+		gain("gears", n)
+		for b in LIMBS:
+			var extra := potential(b) * float(bal.hands.share_ticks) * (mul - 1.0) * hands.wind_share() * 20.0
+			if extra > 0.0:
+				gain(bal.branches[b].makes, extra)
+	elif id == "pocket_lantern":
+		s.lantern = maxf(float(s.get("lantern", 0.0)), 0.0) + 180.0
+	elif id == "seed_packet":
+		orchard.add_cutting(orchard._random_kind())
+	elif id == "oil_flask":
+		if oiled_left() > 0.0:
+			return false
+		s.boosts.append({"name": "Oiled gears", "stat": "oiled", "mul": float(bal.oiling.mul), "left": float(bal.oiling.seconds) * stat("oiling_len")})
+		event.emit("oiled", {})
 	s.items[id] = int(s.items[id]) - 1
 	event.emit("used", {"name": d.name})
 	return true
 
 
+func barrels() -> int:
+	var n := 0
+	for f: Dictionary in bal.schematics:
+		if f.id in s.schematics and f.fx.has("hold_add"):
+			n += 1
+	return n
+
+
+## How long the tree keeps ticking while you're away: 4 hours, 4 more for each Mainspring
+## Barrel, and longer still with the Longer Spring skill.
 func hold_seconds() -> float:
-	return float(bal.mainspring_hold_hours) * 3600.0 * stat("hold")
+	return (float(bal.mainspring_hold_hours) + float(bal.barrel_hours) * barrels()) * 3600.0 * stat("hold")
 
 
 ## Runs the tree without its keeper. Returns what it made.

@@ -82,7 +82,7 @@ func crate() -> float:
 
 
 func crate_pay() -> int:
-	return maxi(1, roundi(float(cfg.crate_pennies) * float(t.price) * float(t.demand)))
+	return maxi(1, roundi(float(cfg.crate_pennies) * float(t.price) * float(t.demand) * sim.stat("pennies")))
 
 
 func crates_held() -> int:
@@ -129,7 +129,7 @@ func _plainest() -> int:
 func fruit_pay(i: int) -> int:
 	if i < 0 or i >= t.fruit.size():
 		return 0
-	return maxi(1, roundi(float(cfg.marked_pennies) * sim.skies.value(t.fruit[i].marks) * float(t.price)))
+	return maxi(1, roundi(float(cfg.marked_pennies) * sim.skies.value(t.fruit[i].marks) * float(t.price) * sim.stat("pennies")))
 
 
 func _sell_fruit_at(i: int) -> int:

@@ -103,7 +103,7 @@ func _hands(sim) -> void:
 	var hd = sim.hands
 	hd.pump_tap()
 	hd.pick_blossom()
-	hd.nudge_valve()
+	hd.nudge_valve(clampf(hd.valve_at + randf_range(-0.12, 0.12), 0.0, 1.0))
 	if hd.squeak != "" and sim.rng.randf() < 0.7:
 		hd.oil_joint()
 	if hd.gilded >= 0.0 and sim.rng.randf() < 0.6:

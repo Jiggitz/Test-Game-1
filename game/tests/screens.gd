@@ -40,6 +40,24 @@ func _ready() -> void:
 		await _hill(dir, sim, hud)
 		get_tree().quit()
 		return
+	if Game.args.get("only", "") == "gears":
+		hud.root.visible = false
+		for b: String in ["sap_tap", "refinery", "bloom"]:
+			sim.s.rings[b] = 30
+		main.world.tree.set_rings(sim.s.rings)
+		await get_tree().create_timer(4.0).timeout
+		for b: String in ["bloom", "sap_tap", "refinery"]:
+			var g: Vector3 = main.world.tree.gear_pos(b)
+			main.world.close_up = Vector3.ZERO
+			main.world.photo = true
+			main.world.photo_target = g
+			main.world.photo_dist = 3.2
+			main.world.photo_yaw = 0.57
+			main.world.photo_pitch = 0.15
+			await get_tree().create_timer(0.6).timeout
+			await _shot(dir, "gear-" + b)
+		get_tree().quit()
+		return
 	if Game.args.get("only", "") == "orchard":
 		await _orchard(dir, sim, hud)
 		get_tree().quit()

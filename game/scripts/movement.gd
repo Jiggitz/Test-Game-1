@@ -334,13 +334,18 @@ func _tip(id: String) -> void:
 	var font := get_theme_default_font()
 	var k := sim.skill(id)
 	var lines := tip_lines(id)
-	var w := 250.0
+	var w := 300.0
 	var head := 17
 	var body := 14
-	var h := 14.0 + head + 6.0 + lines.size() * (body + 5.0) + 6.0
-	for i in lines.size():
-		if font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, body).x > w - 20.0:
-			h += body + 5.0
+	var gap := 5.0
+	# Measure every line as it will wrap, so nothing is ever cut off at the end.
+	var rows: Array[int] = []
+	var h := 14.0 + head + 8.0
+	for line in lines:
+		var n := _wrapped_rows(font, line, w - 24.0, body)
+		rows.append(n)
+		h += n * (body + 4.0) + gap
+	h += 6.0
 	var p: Vector2 = _nodes[id].pos
 	var at := Vector2(p.x + 26.0 if p.x < size.x * 0.5 else p.x - 26.0 - w, p.y - h * 0.5)
 	at.x = clampf(at.x, 2.0, size.x - w - 2.0)
@@ -357,8 +362,20 @@ func _tip(id: String) -> void:
 		var c := CREAM if i > 0 else Color(col, 0.95)
 		if lines[i].begins_with("Costs") and int(sim.s.jewels) < sim.skill_cost(id):
 			c = Color(1.0, 0.6, 0.5)
-		y += body + 5.0
-		var lw := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, body).x
-		draw_multiline_string(font, Vector2(at.x + 12, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, w - 20, body, 2, c)
-		if lw > w - 20.0:
-			y += body + 5.0
+		y += body + 4.0
+		draw_multiline_string(font, Vector2(at.x + 12, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, body, rows[i], c, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		y += (rows[i] - 1) * (body + 4.0) + gap
+
+
+## How many rows a line takes when wrapped at the given width, word by word.
+func _wrapped_rows(font: Font, text: String, width: float, px: int) -> int:
+	var rows := 1
+	var line := ""
+	for word in text.split(" "):
+		var t := word if line == "" else line + " " + word
+		if line != "" and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+			rows += 1
+			line = word
+		else:
+			line = t
+	return rows

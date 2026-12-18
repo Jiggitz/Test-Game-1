@@ -521,6 +521,10 @@ func _layout_limb(l: Limb, full: bool) -> void:
 		g.node.visible = sg.s > 0.04
 		g.face = _facing(g.side)
 		g.node.position = sg.end + g.side * (sg.rad * rs * 0.82 + 0.07)
+		if g.seg == 0:
+			# The branch's own big gear sits out along the limb, clear of the trunk and its
+			# neighbours' gears.
+			g.node.position += sg.dir * g.size_now * 1.25
 	l.bud.basis = _along(l.segs[0].dir)
 	if l.shown >= 0.05:
 		l.bud.visible = false

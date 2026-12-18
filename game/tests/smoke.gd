@@ -155,8 +155,8 @@ func check_hillside(sim: Sim, hud: Hud) -> void:
 	await press(find("%d Pennies" % int(bench.cost), hud.panel_body))
 	check("the Keeper's Bench is set down for its Pennies", orc.o.dressing.get("1", "") == "bench" and int(sim.town.t.pennies) == pennies - int(bench.cost))
 	check("the Bench quickens the Graft Bud", sim.stat("bud_speed") > speed)
-	await press(find("Take it up", hud.panel_body))
-	check("taking it up gives every Penny back", orc.o.dressing.is_empty() and int(sim.town.t.pennies) == pennies)
+	await press(find("Pick it up", hud.panel_body))
+	check("picking it up gives every Penny back", orc.o.dressing.is_empty() and int(sim.town.t.pennies) == pennies)
 	orc.place(1, "bench")
 	await wait(0.4)
 	# A tree lantern and a glass tint.
@@ -1297,6 +1297,11 @@ func _run() -> void:
 				await step()
 			if hud.panel_open != "satchel":
 				hud.toggle_panel("satchel")
+				await wait(0.3)
+			if find("Wind", hud.panel) == null:
+				print("      (no box in the Satchel: boxes %s)" % str(sim.s.boxes))
+				sim.give_box("tin", false)
+				hud._fill_panel()
 				await wait(0.3)
 			await press(find("Wind", hud.panel))
 			await wait(1.4)

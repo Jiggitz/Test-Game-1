@@ -6,6 +6,7 @@ var hud: Hud                    ## null behind the main menu
 var hands_view: HandsView       ## active play's props and dials; null with hud
 var skies_view: SkiesView       ## the sky, petals, Golden Hour, Pocket Tools bar
 var photo: PhotoMode            ## the Camera Obscura, while it is open
+var curios: Curios              ## the clockwork curios around the glasshouse
 var orchard_view: OrchardView   ## the Graft Sapling in its pot
 var menu: Menu
 var sim: Sim
@@ -64,6 +65,9 @@ func _to_menu() -> void:
 	if orchard_view:
 		orchard_view.queue_free()
 		orchard_view = null
+	if curios:
+		curios.queue_free()
+		curios = null
 	Game.showcase()
 	sim = Game.sim
 	world.drifting = true
@@ -82,6 +86,8 @@ func _enter() -> void:
 		skies_view.queue_free()
 	if orchard_view:
 		orchard_view.queue_free()
+	if curios:
+		curios.queue_free()
 	sim = Game.sim
 	world.drifting = false
 	_set_the_stage()
@@ -98,6 +104,9 @@ func _enter() -> void:
 	orchard_view = OrchardView.new()
 	add_child(orchard_view)
 	orchard_view.setup(sim, world, hud)
+	curios = Curios.new()
+	add_child(curios)
+	curios.setup(sim, world, hud)
 	_hands_options()
 	if Game.slot == Game.STORY_SLOT:
 		var sc := StoryCheck.new()
@@ -210,10 +219,12 @@ func _process(dt: float) -> void:
 	hud.advance(dt)
 	# Evening draws in over the last part of every season, and the lanterns come up.
 	var through := float(sim.s.season_t) / maxf(1.0, sim.season_len())
-	world.dusk_season = smoothstep(0.80, 0.95, through) * 0.62 if Game.opts.read("gameplay", "evenings") else 0.0
+	var lantern := 0.62 if float(sim.s.get("lantern", 0.0)) > 0.0 else 0.0
+	world.dusk_season = maxf(smoothstep(0.80, 0.95, through) * 0.62 if Game.opts.read("gameplay", "evenings") else 0.0, lantern)
 	hands_view.advance(dt)
 	skies_view.advance(dt)
 	orchard_view.advance(dt)
+	curios.advance(dt)
 	if not _busy():
 		_steer(dt)
 	elif hands_view.winding:
@@ -272,8 +283,9 @@ func _unhandled_input(e: InputEvent) -> void:
 					_pressed = true
 					_dragging = false
 					_down = e.position
-					if _pick(e.position) == "trunk":
-						hands_view.begin_wind()
+					var on := _pick(e.position)
+					if on == "trunk" or (on in Sim.LIMBS and int(sim.s.rings[on]) > 0 and float(sim.s.frost[on]) < 0.1):
+						hands_view.begin_wind(on)
 				else:
 					if hands_view.winding:
 						if _dragging:
@@ -313,6 +325,9 @@ func _pick(mouse: Vector2) -> String:
 	for i in world.falling.size():
 		if _hits(world.falling[i].node.global_position, 0.2, mouse, 18.0) < INF:
 			return "fruit:%d" % i
+	var c := curios.pick(mouse) if curios and not world.hill_view else ""
+	if c != "":
+		return "c:" + c
 	var best := INF
 	var found := ""
 	for id: String in sim.bal.branch_order:
@@ -337,7 +352,9 @@ func _click(mouse: Vector2) -> void:
 		sim.hands.poke_pim()
 	elif hit != "":
 		sim.hands.not_pim()
-	if hit.begins_with("h:"):
+	if hit.begins_with("c:"):
+		curios.click(hit.trim_prefix("c:"))
+	elif hit.begins_with("h:"):
 		hands_view.click(hit.trim_prefix("h:"))
 	elif hit.begins_with("s:"):
 		skies_view.click(hit.trim_prefix("s:"))
@@ -367,9 +384,14 @@ func _click(mouse: Vector2) -> void:
 
 ## The trunk was let go: a Clean Strike, a plain tend or a jam.
 func _release_wind() -> void:
-	hands_view.end_wind()
-	if hud.selected != "trunk":
-		hud.select("trunk")
+	var on := hands_view.wind_on
+	var r := hands_view.end_wind()
+	if String(r.get("kind", "")) == "quick":
+		# A quick click on a branch is just a click: its card, a frost brush, and so on.
+		_click(_down)
+		return
+	if hud.selected != on:
+		hud.select(on)
 
 
 func _wind() -> void:

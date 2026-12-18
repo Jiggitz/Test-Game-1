@@ -86,7 +86,7 @@ The grammar comes from three places: **clockmaking** (springs, jewels, movements
 | Weather | **Skies** | A **sky spell** of rain, wind, storm, fog or aurora. |
 | Short challenge | **Seasonal Trial** | Bronze, Silver and Gold. |
 | Contest | **The Harvest Fair** | Each autumn; ribbons. |
-| Base-building decoration | **Hillside dressing** | Lanterns, windbreaks, Bee Boxes, chimes, benches. Set down on **spots** along the **walks**; **take it up** for every Penny back. |
+| Base-building decoration | **Hillside dressing** | Lanterns, windbreaks, Bee Boxes, chimes, benches. Set down on **spots** along the **walks**; **pick it up** for every Penny back. |
 | Timed collectible | **Harvest clocks** | Little brass clocks under the Pocket Watch: the **windfall** basket and the **Graft Bud**. |
 | Photo mode | **The Camera Obscura** | From the Esc menu. A picture is a **daguerreotype**, kept in the saves folder's Photos. |
 | Day/night | **Evenings** | Dusk draws in at the end of each season and the lanterns come up. |

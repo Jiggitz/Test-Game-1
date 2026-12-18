@@ -27,6 +27,9 @@ var _basket: Node3D
 var _forks: Dictionary = {}       ## branch -> {"side", "node", "spin"}: the fork's look on the tree
 var _t := 0.0
 var walker: HillWalker
+var _hill_tree: Node3D            ## the Sapling planted out on the hillside, once it is a Young Tree
+var _hill_bud: Node3D
+var _stage := -2
 
 
 func setup(s: Sim, w: World, h: Hud) -> void:
@@ -138,7 +141,8 @@ func advance(dt: float) -> void:
 	_advance_forks(dt)
 	_advance_hillside(dt)
 	walker.advance(dt)
-	_root.visible = orc.planted()
+	_advance_hill_tree()
+	_root.visible = orc.planted() and not orc.planted_out()
 	if not _root.visible:
 		return
 	# The Sapling fills out a little with every join at the Bench.
@@ -154,6 +158,40 @@ func advance(dt: float) -> void:
 	if _bud.visible:
 		var p := 1.0 + 0.15 * sin(_t * 3.0)
 		_bud.scale = Vector3(p, p, p)
+
+
+## Planted out: a copy of the Sapling, grown tall on the middle terrace's centre plot.
+func _advance_hill_tree() -> void:
+	var orc := sim.orchard
+	var st := orc.stage()
+	if st != _stage:
+		_stage = st
+		if _hill_tree == null and st >= 1:
+			_hill_tree = Node3D.new()
+			world.add_child(_hill_tree)
+			var copy := _tree.duplicate() as Node3D
+			copy.position = Vector3.ZERO
+			copy.scale = Vector3.ONE
+			copy.visible = true
+			_hill_tree.add_child(copy)
+			for n in copy.get_children():
+				if n is MeshInstance3D and (n as MeshInstance3D).mesh is SphereMesh:
+					_hill_bud = n
+			for c in copy.get_children():
+				(c as Node3D).visible = true
+			_hill_tree.position = world.hillside.plots[4] + Vector3(0, 0.02, 0)
+		if _hill_tree:
+			_hill_tree.visible = st >= 1
+			var k := [1.0, 2.6, 3.4, 4.3][clampi(st, 0, 3)]
+			_hill_tree.scale = Vector3(k, k, k)
+	if _hill_tree and _hill_tree.visible:
+		_hill_tree.rotation.z = sin(_t * 0.6) * 0.015
+		if _hill_bud:
+			_hill_bud.visible = bool(orc.o.bud_ready)
+
+
+func hill_tree_pos() -> Vector3:
+	return _hill_tree.global_position + Vector3(0, 1.0 * _hill_tree.scale.y, 0) if _hill_tree else Vector3.ZERO
 
 
 # --- The hillside, decorating and the windfall ------------------------------------------
@@ -272,6 +310,8 @@ func basket_pos() -> Vector3:
 
 
 func bud_pos() -> Vector3:
+	if sim.orchard.planted_out() and _hill_bud:
+		return _hill_bud.global_position
 	return _bud.global_position
 
 
@@ -290,6 +330,8 @@ func pick(mouse: Vector2) -> String:
 	if walker and walker.visible and walker.walking and _near(walker.head_pos() - Vector3(0, 0.6, 0), mouse, hud._pixel_radius(walker.head_pos(), 0.9) + 8.0):
 		return "walker"
 	if world.hill_view:
+		if _hill_bud and _hill_bud.is_visible_in_tree() and _near(_hill_bud.global_position, mouse, 34.0):
+			return "bud"
 		var i := world.hillside.spot_at(mouse, world.cam)
 		return "spot:%d" % i if i >= 0 else ""
 	if _basket and _basket.visible and _near(basket_pos(), mouse, 40.0):
@@ -335,6 +377,8 @@ func click(id: String) -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_hill_tree):
+		_hill_tree.queue_free()
 	if is_instance_valid(walker):
 		walker.queue_free()
 	if is_instance_valid(_root):
