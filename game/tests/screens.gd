@@ -36,6 +36,10 @@ func _ready() -> void:
 		await _dev(dir, sim, hud)
 		get_tree().quit()
 		return
+	if Game.args.get("only", "") == "hilltree":
+		await _hilltree(dir, sim, hud)
+		get_tree().quit()
+		return
 	if Game.args.get("only", "") == "hill":
 		await _hill(dir, sim, hud)
 		get_tree().quit()
@@ -281,3 +285,49 @@ func _new08(dir: String, sim: Sim, hud: Hud) -> void:
 	hud.root.visible = false
 	await _shot(dir, "n4-great-tree-hillside")
 	hud.root.visible = true
+
+
+## 0.0.1.09: the hillside tree at each stage, close up and from the Orchard view.
+func _hilltree(dir: String, sim: Sim, hud: Hud) -> void:
+	var w: World = main.world
+	var orc: Orchard = sim.orchard
+	if not orc.planted():
+		orc._plant()
+	sim.s.season = 1
+	w.set_season("summer", true)
+	hud.root.visible = false
+	var ids: Array = []
+	for hy: Dictionary in orc.cfg.hybrids:
+		ids.append(hy.id)
+	for n: int in [4, 8, 12]:
+		orc.o.hybrids = ids.slice(0, n)
+		orc.o.bud_ready = n == 12
+		orc.tick(0.1)
+		w.photo = false
+		w.hill_view = true
+		await get_tree().create_timer(5.0).timeout
+		await _shot(dir, "t%d-hill-view" % n)
+		var ht: HillTree = main.orchard_view._hill_tree
+		var f: Vector3 = ht.face
+		w.photo = true
+		w.photo_target = ht.global_position + Vector3(0, [2.3, 3.1, 3.9][n / 4 - 1], 0)
+		w.photo_dist = [8.0, 10.5, 13.0][n / 4 - 1]
+		w.photo_yaw = atan2(f.x, f.z) + 0.25
+		w.photo_pitch = 0.18
+		await get_tree().create_timer(1.0).timeout
+		await _shot(dir, "t%d-close" % n)
+	# The Great Tree at dusk, lanterns lit.
+	w.dusk_goal = 1.0
+	w.dusk = 0.99
+	await get_tree().create_timer(1.5).timeout
+	await _shot(dir, "t12-dusk-close")
+	w.photo = false
+	await get_tree().create_timer(3.0).timeout
+	await _shot(dir, "t12-dusk-hill-view")
+	w.dusk_goal = 0.0
+	w.dusk = 0.0
+	w.photo = true
+	w.photo_yaw += PI * 0.8
+	w.set_season("autumn", true)
+	await get_tree().create_timer(2.5).timeout
+	await _shot(dir, "t12-autumn-back")

@@ -9,6 +9,7 @@ const WARM := Color(1.0, 0.68, 0.34)
 
 var world: World
 var plots: Array[Vector3] = []        ## nine plot centres
+var stakes: Array[Node3D] = []        ## each plot's label stake, taken up once a tree is planted there
 var spots: Array[Vector3] = []        ## twelve dressing spots along the walks
 var spot_marks: Array[MeshInstance3D] = []
 var _lamps: Array[Dictionary] = []    ## {"light", "glass", "phase", "base"}
@@ -160,6 +161,7 @@ func _build_plots() -> void:
 			stake.position = p + at(0.95, World.HILL_A + c * 0.27)
 			stake.rotation.y = -(World.HILL_A + c * 0.27) - PI / 2
 			add_child(stake)
+			stakes.append(stake)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

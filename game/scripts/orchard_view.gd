@@ -27,7 +27,7 @@ var _basket: Node3D
 var _forks: Dictionary = {}       ## branch -> {"side", "node", "spin"}: the fork's look on the tree
 var _t := 0.0
 var walker: HillWalker
-var _hill_tree: Node3D            ## the Sapling planted out on the hillside, once it is a Young Tree
+var _hill_tree: HillTree          ## the Sapling planted out on the hillside, once it is a Young Tree
 var _hill_bud: Node3D
 var _stage := -2
 
@@ -141,7 +141,7 @@ func advance(dt: float) -> void:
 	_advance_forks(dt)
 	_advance_hillside(dt)
 	walker.advance(dt)
-	_advance_hill_tree()
+	_advance_hill_tree(dt)
 	_root.visible = orc.planted() and not orc.planted_out()
 	if not _root.visible:
 		return
@@ -160,38 +160,34 @@ func advance(dt: float) -> void:
 		_bud.scale = Vector3(p, p, p)
 
 
-## Planted out: a copy of the Sapling, grown tall on the middle terrace's centre plot.
-func _advance_hill_tree() -> void:
+## Planted out: the Sapling as a hillside tree of its own (HillTree), on the middle
+## terrace's centre plot. It grows with every hybrid found.
+func _advance_hill_tree(dt: float) -> void:
 	var orc := sim.orchard
 	var st := orc.stage()
 	if st != _stage:
 		_stage = st
 		if _hill_tree == null and st >= 1:
-			_hill_tree = Node3D.new()
+			_hill_tree = HillTree.new()
+			var hd := World.hill_dir()
+			_hill_tree.face = (hd * 14.0 + Vector3(-hd.z, 0.0, hd.x) * 8.0).normalized()   # toward the Orchard view's camera
+			for hy: Dictionary in orc.cfg.hybrids:
+				_hill_tree.hybrid_pairs[hy.id] = hy.pair
 			world.add_child(_hill_tree)
-			var copy := _tree.duplicate() as Node3D
-			copy.position = Vector3.ZERO
-			copy.scale = Vector3.ONE
-			copy.visible = true
-			_hill_tree.add_child(copy)
-			for n in copy.get_children():
-				if n is MeshInstance3D and (n as MeshInstance3D).mesh is SphereMesh:
-					_hill_bud = n
-			for c in copy.get_children():
-				(c as Node3D).visible = true
 			_hill_tree.position = world.hillside.plots[4] + Vector3(0, 0.02, 0)
+			_hill_bud = _hill_tree.bud
 		if _hill_tree:
 			_hill_tree.visible = st >= 1
-			var k: float = [1.0, 2.6, 3.4, 4.3][clampi(st, 0, 3)]
-			_hill_tree.scale = Vector3(k, k, k)
+		if world.hillside.stakes.size() > 4:
+			world.hillside.stakes[4].visible = st < 1
 	if _hill_tree and _hill_tree.visible:
-		_hill_tree.rotation.z = sin(_t * 0.6) * 0.015
-		if _hill_bud:
-			_hill_bud.visible = bool(orc.o.bud_ready)
+		_hill_tree.set_state(st, orc.o.hybrids)
+		_hill_tree.advance(dt, world)
+		_hill_bud.visible = bool(orc.o.bud_ready)
 
 
 func hill_tree_pos() -> Vector3:
-	return _hill_tree.global_position + Vector3(0, 1.0 * _hill_tree.scale.y, 0) if _hill_tree else Vector3.ZERO
+	return _hill_tree.global_position + Vector3(0, 2.0, 0) if _hill_tree else Vector3.ZERO
 
 
 # --- The hillside, decorating and the windfall ------------------------------------------
