@@ -17,6 +17,11 @@ func _init() -> void:
 				_run(seed_n + 1, "true_seasons", hands_on)
 		quit()
 		return
+	if "--quick" in OS.get_cmdline_user_args():
+		_run(1)
+		_run(1, "true_seasons", true)
+		quit()
+		return
 	for seed_n in 2:
 		_run(seed_n + 1)
 	_run(1, "true_seasons", true)

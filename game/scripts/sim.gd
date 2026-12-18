@@ -735,7 +735,7 @@ func box_yields(tier: String) -> Dictionary:
 	var k := float(d.gear_ticks) * (1.0 + float(bal.box_level_bonus) * (int(s.level) - 1)) * stat("box_more")
 	var out := {"gears": ceilf(maxf(50.0, potential("trunk") * k))}
 	for b: String in LIMBS:
-		var n := potential(b) * k
+		var n := potential(b) * k * float(bal.get("box_other_share", 1.0))
 		if n > 0.0:
 			var y: String = bal.branches[b].makes
 			out[y] = ceilf(float(out.get(y, 0.0)) + n)

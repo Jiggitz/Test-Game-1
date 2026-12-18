@@ -90,6 +90,11 @@ The grammar comes from three places: **clockmaking** (springs, jewels, movements
 | Timed collectible | **Harvest clocks** | Little brass clocks under the Pocket Watch: the **windfall** basket and the **Graft Bud**. |
 | Photo mode | **The Camera Obscura** | From the Esc menu. A picture is a **daguerreotype**, kept in the saves folder's Photos. |
 | Day/night | **Evenings** | Dusk draws in at the end of each season and the lanterns come up. |
+| Combo multiplier | **Wind streak** | Clean Strikes in a row: 1.5x, then x1.05 every 5, up to 3x. Shown beside the wind counter. |
+| Clickable world objects | **Curios** | The grandfather clock, sap barrels, bench vise and spyglass. They **glint** when ready and say something. |
+| Currency display | **The purse** | Pennies on the ribbon. |
+| Offline cap upgrade | **Mainspring Barrel** | A schematic: +4 hours the mainspring holds while you're away (4 h to 24 h). |
+| Expansion tree | **Young Tree, Fruiting Tree, Great Tree** | What the Graft Sapling grows into on the hillside, at 4, 8 and 12 hybrids. |
 
 ## Time and offline play
 

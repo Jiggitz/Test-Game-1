@@ -156,6 +156,12 @@ func advance(dt: float) -> void:
 	if hud.year_panel:
 		_label.offset_top = hud.year_panel.position.y + hud.year_panel.size.y + 6.0
 		_label.offset_bottom = _label.offset_top + 54.0
+	# An open side panel would sit over the label: it steps to the panel's left.
+	var shift := 0.0
+	if hud.panel_open != "" and hud.panel and hud.panel.visible:
+		shift = hud.get_viewport().get_visible_rect().size.x - hud.panel.get_global_rect().position.x - 12.0
+	_label.offset_right = -24.0 - shift
+	_label.offset_left = _label.offset_right - 536.0
 	var parts: Array = sk.golden_parts()
 	if sk.golden():
 		_label.text = "Golden Hour: all Yield +%d%%\n%s" % [roundi((float(sk.cfg.golden_mul) - 1.0) * 100.0), ", ".join(parts)]

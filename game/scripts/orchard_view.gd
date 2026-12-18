@@ -182,7 +182,7 @@ func _advance_hill_tree() -> void:
 			_hill_tree.position = world.hillside.plots[4] + Vector3(0, 0.02, 0)
 		if _hill_tree:
 			_hill_tree.visible = st >= 1
-			var k := [1.0, 2.6, 3.4, 4.3][clampi(st, 0, 3)]
+			var k: float = [1.0, 2.6, 3.4, 4.3][clampi(st, 0, 3)]
 			_hill_tree.scale = Vector3(k, k, k)
 	if _hill_tree and _hill_tree.visible:
 		_hill_tree.rotation.z = sin(_t * 0.6) * 0.015

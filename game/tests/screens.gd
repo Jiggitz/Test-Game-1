@@ -58,6 +58,10 @@ func _ready() -> void:
 			await _shot(dir, "gear-" + b)
 		get_tree().quit()
 		return
+	if Game.args.get("only", "") == "new08":
+		await _new08(dir, sim, hud)
+		get_tree().quit()
+		return
 	if Game.args.get("only", "") == "orchard":
 		await _orchard(dir, sim, hud)
 		get_tree().quit()
@@ -243,3 +247,37 @@ func _hill(dir: String, sim: Sim, hud: Hud) -> void:
 	ph.close()
 	await get_tree().create_timer(0.5).timeout
 	print("photo closed, menu page: ", main.menu.page, " world.photo: ", main.world.photo)
+
+
+## 0.0.1.08: the streak beside the trunk gear, the Sap drop, the valve gauge, the
+## purse, the Workbench, a curio's glint and the Sapling grown on the hillside.
+func _new08(dir: String, sim: Sim, hud: Hud) -> void:
+	var w: World = main.world
+	var hd: Hands = sim.hands
+	for b: String in ["sap_tap", "refinery", "bloom"]:
+		sim.s.rings[b] = maxi(int(sim.s.rings.get(b, 0)), 30)
+	w.tree.set_rings(sim.s.rings)
+	sim.recalc()
+	hd.h.run = 17
+	hd.drop = 1.0
+	await get_tree().create_timer(3.0).timeout
+	await _shot(dir, "n1-streak-drop-gauge")
+	hud.toggle_panel("workbench")
+	await get_tree().create_timer(1.0).timeout
+	await _shot(dir, "n2-workbench")
+	hud.toggle_panel("")
+	# The Sapling grown into a Great Tree on the hillside.
+	var orc: Orchard = sim.orchard
+	if not orc.planted():
+		orc._plant()
+	for hy: Dictionary in orc.cfg.hybrids:
+		if not hy.id in orc.o.hybrids:
+			orc.o.hybrids.append(hy.id)
+	orc.tick(0.1)
+	sim.s.season = 1
+	w.set_season("summer", true)
+	hud.toggle_panel("hillside")
+	await get_tree().create_timer(4.0).timeout
+	hud.root.visible = false
+	await _shot(dir, "n4-great-tree-hillside")
+	hud.root.visible = true

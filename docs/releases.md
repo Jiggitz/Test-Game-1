@@ -2,6 +2,26 @@
 
 The build name has one source: `application/config/version` in game/project.godot, shown as "Pre Release Beta <version>" (Game.CHANNEL). The window title, the main menu, the pause menu, saves and the Ledger all read it. The Windows file version in export_presets.cfg must match it with plain numbers (0.0.1.02 becomes 0.0.1.2); the smoke test checks that.
 
+## Pre Release Beta 0.0.1.08: Wound Tight
+
+Windows file version 0.0.1.8. Built from Rob's playtest of 0.0.1.07 and the 15-point plan he approved, with his changes.
+
+- **The wind streak (Rob):** the first Clean Strike winds at 1.5x, then every 5 Clean Strikes in a row multiply it by 1.05, up to 3x. The multiplier shows beside the trunk gear's wind counter ("Streak 12  x1.58") and on the winding dial, with pips toward the next step. Letting go early or jamming ends the run.
+- **Winding helps every branch (Rob):** a Clean Strike still pays the Trunk first, but a share of the bonus reaches every living branch: 10% at the start, rising with Keeper Level to 25% at level 30.
+- **Wind any branch:** press and hold a grown branch's gear to wind it too (a quick click still opens its card; frozen branches still brush clear).
+- **Fixes from the playtest:** the Bloom's gear no longer sinks into the trunk; caught Fruit is now worth a real share of your Fruit (about five times more, scaled to your Blossoms); the Sap drop is bigger, sits in front of the gear and glows when ready; the Refinery's gauge needle swings and its green band moves somewhere new after each nudge (22 to 40 s in the green, 8 s outside it); income on the ribbon reads "/s"; the sky's label (rain, wind...) steps aside when a side panel is open instead of covering its title and Close button.
+- **Branch Forks are shown early:** from Ring 10 each card shows its two forks, greyed, with "Forks at Ring 25", so the Refinery's fork is no surprise.
+- **Music Boxes give more:** each box now pays every Yield you make, not only Gears, scaled up 5% per Keeper Level (Tin 3 minutes of Gears, Copper 7.5, Brass 22.5, plus a tenth of that in every other Yield). The box's card lists everything it gave.
+- **Away time is no longer endless (Rob):** the mainspring holds 4 hours of work while you're away. Five new **Mainspring Barrel** schematics add 4 hours each, up to 24 hours.
+- **30 schematics (Rob):** 23 new ones, among them the Sap Siphon, Pollen Comb, Fruit Press (Pennies), Valve Regulator (nudges the valve for you), Lantern Wick (evenings), Waxed Grafting Twine, Spring Steel (streak steps every 4), Fork Rack, Windfall Net, Box Comb, Frost Lamp, Pocket Orrery, Grafting Lamp and Aldous's Pendulum. The Workbench shows the next three locked ones and what opens them, and "Drawn up N of 30".
+- **Six new usable items:** Polishing Cloth, Honey Jar, Spare Spring (twenty Clean Strikes at once), Pocket Lantern (brings the evening in), Seed Packet (a Bench cutting) and Oil Flask, found in Music Boxes, at the Honey Cart and in curios.
+- **Curios:** the grandfather clock, the sap barrels, the bench vise and a new brass spyglass on a tripod glint when they have something. Click one for a burst of Yield (sometimes an item) and a line from Pim or a villager. The lines are tied to the story and run in order: hints, warnings, and things that don't add up (a draught behind the clock case, hands that move backwards, three-toed prints). Each rests four minutes.
+- **Pennies made clear:** a purse on the ribbon shows your Pennies, with a tooltip on how to earn them; the market and the Hillside say it too.
+- **The Sapling grows up (Rob):** once 4 hybrids are found, the Graft Sapling is planted out on the Hillside as a Young Tree (Graft Buds 25% faster, and each bud brings a crop of every branch's work). At 8 it is a Fruiting Tree (an extra Graft per bud), at 12 a Great Tree (another Graft, one more join, a little more Torque). It grows on the hillside in the 3D scene.
+- **Words:** "Take it up" is now "Pick it up", and a full grammar and wording pass over lessons, tooltips and descriptions. The skill "Mainspring Barrel" is now "Barrel Arbor" so it doesn't clash with the new schematic. **The Movement's descriptions no longer get cut off**: tooltips measure every line before drawing.
+- **Pacing (tests/bot.gd, True Seasons, 6 seeds):** a plain keeper reaches the first Thaw ring at about 31 min and the second at about 59 min (0.0.1.07: 38 and 74); a keeper who uses everything gets there at 15 and 29 min. The first version of the bigger Music Boxes (a full 15 minutes of every Yield) brought the first Thaw ring to 3 minutes, so they were tuned to the numbers above.
+- **Tests:** the smoke test checks the streak values, the winding shares, branch winding, the valve in and out of the green, caught Fruit's worth, Music Box yields, a Barrel's extra 4 hours, the 30 schematics, three new items, a curio click and its rest, and the Sapling becoming a Young Tree on the hillside.
+
 ## Pre Release Beta 0.0.1.07: The Hillside
 
 Windows file version 0.0.1.7. The parts of The Orchard that were held back from 0.0.1.06, with Rob's additions (harvest clocks, hillside decor, beautiful lantern light, a richer Season Wheel). Branch Forks stay at half strength.

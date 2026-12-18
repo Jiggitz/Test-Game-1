@@ -150,12 +150,12 @@
     "seed_packet": {"name": "Seed Packet", "text": "A cutting for the Grafting Bench, of a kind you can't choose."},
     "oil_flask": {"name": "Oil Flask", "text": "Oils the gears for free."}
   },
-  "box_level_bonus": 0.05,
+  "box_level_bonus": 0.05, "box_other_share": 0.1,
   "curios": {"cooldown": 240, "item_chance": 0.12, "items": ["polishing_cloth", "seed_packet", "oil_flask", "honey_jar"], "rewards": {"clock": {"branch": "trunk", "ticks": 120, "least": 40}, "barrels": {"branch": "sap_tap", "ticks": 120, "least": 10}, "vise": {"branch": "refinery", "ticks": 120, "least": 5}, "spyglass": {"branch": "bloom", "ticks": 120, "least": 5}}},
   "boxes": {
-    "tin":    { "name": "Tin Music Box",    "gear_ticks": 900, "picks": 1, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "season_key", "polishing_cloth", "seed_packet", "oil_flask"] },
-    "copper": { "name": "Copper Music Box", "gear_ticks": 2400, "picks": 2, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour", "honey_jar", "spare_spring", "pocket_lantern", "seed_packet", "oil_flask"] },
-    "brass":  { "name": "Brass Music Box",  "gear_ticks": 7200, "picks": 3, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour", "honey_jar", "spare_spring", "pocket_lantern"] }
+    "tin":    { "name": "Tin Music Box",    "gear_ticks": 180, "picks": 1, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "season_key", "polishing_cloth", "seed_packet", "oil_flask"] },
+    "copper": { "name": "Copper Music Box", "gear_ticks": 450, "picks": 2, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour", "honey_jar", "spare_spring", "pocket_lantern", "seed_packet", "oil_flask"] },
+    "brass":  { "name": "Brass Music Box",  "gear_ticks": 1350, "picks": 3, "pool": ["minor_dilation", "sap_tonic", "oil_tonic", "blossom_tonic", "frost_ward", "season_key", "borrowed_hour", "honey_jar", "spare_spring", "pocket_lantern"] }
   },
   "tempos": [
     { "id": "sunday_garden", "name": "Sunday Garden", "plain": "Casual", "out": 2.0, "cost": 0.6,  "frost": 0.4, "frost_most": 0.9, "offline": 1.0,  "craft": 1.3,  "roots": 2.0, "box_luck": 0, "zone_wide": 0.75 },

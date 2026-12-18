@@ -19,7 +19,7 @@ All numbers here are first values for True Seasons (Normal). They live in `game/
 The mainspring is no longer a button to hammer.
 
 - **Press and hold** on the mainspring to wind it. A brass dial around the key fills over about 1.2 seconds. The last **20%** of the dial before the top is the **gold zone** (35% on Sunday Garden).
-- **Release in the gold zone:** a **Clean Strike**. It pays `1.5 + 0.25 x Strike Run` plain tends, with the run counting up to 3, so a steady run pays 2.25x. (Tuned in 0.0.1.04 so hands-on play stays within 1.5x of idle; tests/bot.gd checks it.) A chime rises a note with each strike in the run.
+- **Release in the gold zone:** a **Clean Strike**. The **wind streak** (0.0.1.08, Rob): the first Clean Strike pays 1.5x, then every 5 in a row multiply that by 1.05, up to 3x; the multiplier shows beside the wind counter. A share of the bonus (10%, rising with Keeper Level to 25%) reaches every living branch, and any grown branch can be held and wound too. A chime rises a note with each strike in the run.
 - **Release early:** a plain tend (1x), and the Strike Run resets.
 - **Hold past the top (overwind):** the spring **jams** for 3 seconds with a twang and a puff of steam. Nothing is lost, the run resets.
 - **A quick click** still works and gives a plain tend, so nobody is forced to time anything.

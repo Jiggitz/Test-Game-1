@@ -200,6 +200,88 @@ func check_hillside(sim: Sim, hud: Hud) -> void:
 	await wait(0.2)
 
 
+## 0.0.1.08: the wind streak, branch winding, the valve, Music Box yields, Barrels,
+## curios, new items and the Sapling growing into a tree.
+func check_0108(sim: Sim, hud: Hud) -> void:
+	var hd := sim.hands
+	var easy := hd.easy()
+	sim.s.easy_hands = false
+	check("the first Clean Strike is 1.5x", is_equal_approx(hd.streak_mul(0), 1.5))
+	check("five in a row multiplies it by 1.05", is_equal_approx(hd.streak_mul(5), 1.5 * 1.05) and is_equal_approx(hd.streak_mul(9), 1.5 * 1.05))
+	check("the streak tops out at 3x", is_equal_approx(hd.streak_mul(500), 3.0))
+	var lvl := int(sim.s.level)
+	sim.s.level = 1
+	check("a wound branch gets 10% at Keeper Level 1", is_equal_approx(hd.wind_share(), 0.10))
+	sim.s.level = 30
+	check("and 25% at Keeper Level 30", is_equal_approx(hd.wind_share(), 0.25))
+	sim.s.level = lvl
+	# Winding a branch's own gear pays its own Yield.
+	hd.jam = 0.0
+	sim.s.rings.sap_tap = maxi(int(sim.s.rings.sap_tap), 5)
+	sim.s.frost.sap_tap = 0.0
+	var sap: float = sim.s["yield"].sap
+	var r := hd.strike_branch("sap_tap", 0.95, 0)
+	check("a Clean Strike on the Sap Tap's gear pays Sap", r.kind == "clean" and float(sim.s["yield"].sap) > sap)
+	# The valve: in the green holds 22 to 40 s; off it, 8 s; the green moves after.
+	sim.s.rings.refinery = maxi(int(sim.s.rings.refinery), 1)
+	for b: Dictionary in sim.s.boosts.duplicate():
+		if b.name == "Valve in the green":
+			sim.s.boosts.erase(b)
+	var at := hd.valve_at
+	hd.nudge_valve(at)
+	check("the valve nudged in the green holds 22 to 40 s", hd.valve_left() >= 19.0 and hd.valve_left() <= 44.0)
+	for b: Dictionary in sim.s.boosts.duplicate():
+		if b.name == "Valve in the green":
+			sim.s.boosts.erase(b)
+	var off := 0.0 if hd.valve_at > 0.5 else 1.0
+	hd.nudge_valve(off)
+	check("off the green it holds only a little", is_equal_approx(hd.valve_left(), 8.0))
+	# Fruit caught pays a real share.
+	check("a caught Fruit is worth 40 ticks of ripening", sim.fruit_worth() >= 1.0)
+	# Music Boxes hold every grown branch's Yield.
+	var y := sim.box_yields("tin")
+	check("a Tin Music Box holds Gears and the branches' Yields", y.has("gears") and y.has("sap"))
+	# Away time.
+	var hold := sim.hold_seconds()
+	sim.s.schematics.append("barrel_1")
+	sim.recalc()
+	check("a Mainspring Barrel adds 4 hours away", is_equal_approx(sim.hold_seconds() - hold, 4.0 * 3600.0 * sim.stat("hold")))
+	check("30 schematics in all", sim.bal.schematics.size() == 30)
+	# New items.
+	sim.s.frost.bloom = 0.8
+	sim.give_item("polishing_cloth")
+	check("a Polishing Cloth clears the worst frost", sim.use_item("polishing_cloth") and float(sim.s.frost.bloom) == 0.0)
+	var cut := sim.orchard.cuttings_total()
+	sim.give_item("seed_packet")
+	check("a Seed Packet gives a cutting", sim.use_item("seed_packet") and sim.orchard.cuttings_total() == cut + 1)
+	sim.give_item("pocket_lantern")
+	check("a Pocket Lantern brings the evening in", sim.use_item("pocket_lantern") and sim.evening())
+	# The curios.
+	var cu: Curios = main.curios
+	cu._state().erase("clock_t")
+	var gears: float = sim.s.total.gears
+	var got := cu.click("clock")
+	check("touching the tall clock gives a reward and a line", not got.is_empty() and cu.next_line("clock").size() > 0)
+	check("and then it rests a while", not cu.ready_at("clock"))
+	# The Sapling grows: 4 hybrids plant it out on the hillside.
+	var orc := sim.orchard
+	var keep: Array = orc.o.hybrids.duplicate()
+	while orc.o.hybrids.size() < 4:
+		for hy: Dictionary in orc.cfg.hybrids:
+			if not hy.id in orc.o.hybrids:
+				orc.o.hybrids.append(hy.id)
+				break
+	orc.tick(0.1)
+	await wait(0.3)
+	check("four hybrids plant the Sapling out as a Young Tree", orc.stage() == 1 and orc.planted_out() and main.orchard_view._hill_tree != null and main.orchard_view._hill_tree.visible)
+	orc.o.hybrids = keep
+	orc.o.stage_seen = 0
+	sim.s.schematics.erase("barrel_1")
+	sim.recalc()
+	sim.s.easy_hands = easy
+	await wait(0.2)
+
+
 func world_point(at: Vector3) -> Vector2:
 	return main.world.cam.unproject_position(at)
 
@@ -775,7 +857,7 @@ func check_main_menu() -> void:
 	presets.load("res://export_presets.cfg")
 	var win := ".".join(Array(ver.split(".")).map(func(p: String) -> String: return str(int(p))))
 	check("the build name comes from project.godot (%s), and Windows says the same" % ver, Game.BUILD == Game.CHANNEL + " " + ver and str(presets.get_value("preset.0.options", "application/file_version", "")) == win)
-	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.07" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
+	check("the build is named everywhere", Game.BUILD == "Pre Release Beta 0.0.1.08" and get_window().title.ends_with(Game.BUILD) and main.menu.root.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Game.BUILD))
 	check("Pim has feathers to ruffle (%d)" % main.world.pim._fluff.size(), main.world.pim._fluff.size() > 60)
 	var from: Vector3 = main.world.cam.position
 	await wait(0.5)
@@ -1266,6 +1348,7 @@ func _run() -> void:
 			await check_orchard(sim, hud)
 		if id == "hillside":
 			await check_hillside(sim, hud)
+			await check_0108(sim, hud)
 		if id == "movement":
 			var dial: MovementDial = hud.panel_body.find_child("Movement", true, false)
 			sim.s.jewels = maxi(int(sim.s.jewels), 3)
@@ -1295,6 +1378,9 @@ func _run() -> void:
 			while hud.lesson.visible and gl < 40:
 				gl += 1
 				await step()
+			# A lesson that came up meanwhile (the Hillside) guides with a ring that holds the rest of the screen back.
+			if hud.guide.visible or (hud.lesson.visible and not hud._step.is_empty()):
+				await finish_guiding()
 			if hud.panel_open != "satchel":
 				hud.toggle_panel("satchel")
 				await wait(0.3)
@@ -1303,7 +1389,16 @@ func _run() -> void:
 				sim.give_box("tin", false)
 				hud._fill_panel()
 				await wait(0.3)
-			await press(find("Wind", hud.panel))
+			await wait(0.3)
+			if hud.guide.visible or (hud.lesson.visible and not hud._step.is_empty()):
+				await finish_guiding()
+				if hud.panel_open != "satchel":
+					hud.toggle_panel("satchel")
+					await wait(0.3)
+			if hud.guide.visible:
+				print("      (still guided: %s, %s, lesson %s)" % [hud._talk.get("id", ""), hud._step, hud.lesson.visible])
+			var wb: Button = find("Wind", hud.panel)
+			await press(wb)
 			await wait(1.4)
 			await shot("4-box")
 			await press(find("Lovely", hud.modal))
