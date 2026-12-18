@@ -2,6 +2,24 @@
 
 The build name has one source: `application/config/version` in game/project.godot, shown as "Pre Release Beta <version>" (Game.CHANNEL). The window title, the main menu, the pause menu, saves and the Ledger all read it. The Windows file version in export_presets.cfg must match it with plain numbers (0.0.1.02 becomes 0.0.1.2); the smoke test checks that.
 
+## Pre Release Beta 0.0.1.07: The Hillside
+
+Windows file version 0.0.1.7. The parts of The Orchard that were held back from 0.0.1.06, with Rob's additions (harvest clocks, hillside decor, beautiful lantern light, a richer Season Wheel). Branch Forks stay at half strength.
+
+- **The Hillside:** a new medallion. The camera swings out past the glass over three dry-stone terraces of nine plots, with gravel walks, iron lantern posts, a stone stair and a brass **sap line** with amber beads running down it.
+- **Hillside dressing:** click a glowing ring on a walk (twelve spots), then set something down for Pennies: Hillside Lantern (frost 5% slower), Windbreak (wind petals last 30% longer), Bee Box (Blossoms 1.06x, with bees), Wind Chime (on-beat Clean Strikes earn a quarter more), Keeper's Bench (Graft Bud 10% faster, windfall doubled). Each kind works once; taking a thing up gives every Penny back.
+- **Decorating:** hang lanterns from the Brass Apple's branches (15 Pennies, refunded) and tint the glasshouse glass (clear, amber, rose, sea, violet).
+- **Harvest clocks:** two brass clocks under the Pocket Watch. The Windfall clock fills a basket under the tree every ten minutes (a share of every branch's work); the Graft Bud clock shows the Sapling's next bud. A ready clock glows; click it to gather or pick. Nothing spoils.
+- **Lantern light and Evenings:** lanterns have warm flickering light, glowing glass and soft halos. Evening draws in over the last part of every season, the sun turns to moonlight and the lanterns come up (Settings, Gameplay, Evenings to turn it off).
+- **The Season Wheel:** the four-season clock is redrawn: a knurled brass bezel with a winding crown, enamel quarters with painted emblems (blossom, sun, apple, snowflake), a 48-tick chapter ring, a skeleton window onto turning gears, a filigree hand and a glass glint. It glows when the season turns.
+- **Villager walks:** once Marrow has come, they stroll a hillside walk every few minutes (sooner while you watch), stop by what you've set down and say what they think. Click them for a hello: 1 Roots, once a stroll.
+- **The Camera Obscura (photo mode):** from the Esc menu. The HUD hides and the orchard rests; drag to turn, right-drag to slide, wheel to come closer; sliders for season and hour. "Take a Daguerreotype" saves a PNG to the saves folder's Photos. Done returns everything as it was.
+- **The 3D fork look:** each Branch Fork shows on the tree as a coloured collar and emblem on that branch's gear.
+- **Lesson:** Pim's Hillside lesson (open the Hillside, set something down, the harvest clocks, evenings) gives 20 Pennies back and a full basket.
+- **Fixes:** a lantern hung from a branch that hadn't grown yet broke the scene; lanterns taken down no longer leave a dead light behind; the sky label now sits under the taller Season Wheel; the season clock and the sky no longer fight over the sun at dusk.
+- **Pacing (tests/bot.gd):** unchanged from 0.0.1.06 (the bot doesn't dress the hillside): first Thaw ring about 38 min, second 71 to 74 min; hands-on 17 and 49 min. Dressing is a small extra.
+- **Tests:** the smoke test clicks a spot on the hillside, sets down and takes up the Bench (Pennies back), hangs a tree lantern, gathers the windfall from its harvest clock, says hello to Marrow (Roots once a stroll), and opens and closes the Camera Obscura from the Esc menu.
+
 ## Pre Release Beta 0.0.1.06: The Orchard
 
 Windows file version 0.0.1.6. The third active-play beta (docs/active-play.md), with Rob's three additions. It carries 0.0.1.05 Skies and Stalls (below), which was never built on its own.
