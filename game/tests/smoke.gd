@@ -1395,8 +1395,6 @@ func _run() -> void:
 				if hud.panel_open != "satchel":
 					hud.toggle_panel("satchel")
 					await wait(0.3)
-			if hud.guide.visible:
-				print("      (still guided: %s, %s, lesson %s)" % [hud._talk.get("id", ""), hud._step, hud.lesson.visible])
 			var wb: Button = find("Wind", hud.panel)
 			await press(wb)
 			await wait(1.4)
