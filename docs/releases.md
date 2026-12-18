@@ -2,6 +2,13 @@
 
 The build name has one source: `application/config/version` in game/project.godot, shown as "Pre Release Beta <version>" (Game.CHANNEL). The window title, the main menu, the pause menu, saves and the Ledger all read it. The Windows file version in export_presets.cfg must match it with plain numbers (0.0.1.02 becomes 0.0.1.2); the smoke test checks that.
 
+## Pre Release Beta 0.0.1.09: Great Tree
+
+Windows file version 0.0.1.9. 0.0.1.08 with a proper hillside tree, which Rob approved from screenshots.
+
+- **The hillside tree (Rob):** no longer the pot Sapling scaled up. It is a tree of its own (scripts/hill_tree.gd): flared roots that spread with age, a bronze trunk wound with two copper strands and riveted brass bands, four scaffold limbs and a leader carrying the Graft Bud. It has twelve brass graft unions, one per hybrid: each hybrid found grows its own grafted branch with leaves and fruit in its two parents' colours, and unions still waiting stay capped in brass. The Fruiting Tree hangs hybrid fruit and drops windfall on the grass; the Great Tree is taller and thicker, patinated and engraved, with a heart gear glowing in its trunk. New growth swells in when a hybrid is found or a stage is reached, and the leaves sway and follow the Brass Apple's seasons. The plot's label stake is taken up once the tree is planted.
+- **Screens:** `--screens=dir --only=hilltree` shoots every stage close up, from the Orchard view, at dusk and in autumn.
+
 ## Pre Release Beta 0.0.1.08: Wound Tight
 
 Windows file version 0.0.1.8. Built from Rob's playtest of 0.0.1.07 and the 15-point plan he approved, with his changes.
