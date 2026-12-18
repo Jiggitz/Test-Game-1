@@ -162,6 +162,13 @@ func check_hillside(sim: Sim, hud: Hud) -> void:
 	# A tree lantern and a glass tint.
 	var hang := find("Hang a lantern", hud.panel_body)
 	if hang:
+		# On a real screen the button can sit below the fold: scroll to it as a player would.
+		var sc: Node = hang.get_parent()
+		while sc and not sc is ScrollContainer:
+			sc = sc.get_parent()
+		if sc:
+			(sc as ScrollContainer).ensure_control_visible(hang)
+			await wait(0.2)
 		await press(hang)
 	check("a lantern hangs from the Brass Apple", orc.lamp_on("trunk") or not orc.o.tree_lamps.is_empty())
 	# The harvest clock: gather the windfall basket.
