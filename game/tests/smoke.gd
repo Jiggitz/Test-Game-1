@@ -34,6 +34,13 @@ func press(b: Control) -> void:
 	# A page that was only just built needs a moment to lay itself out.
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# A button scrolled out of its panel: scroll to it, as a player would.
+	var sc: Node = b.get_parent()
+	while sc and not sc is ScrollContainer:
+		sc = sc.get_parent()
+	if sc and not (sc as ScrollContainer).get_global_rect().encloses(b.get_global_rect()):
+		(sc as ScrollContainer).ensure_control_visible(b)
+		await wait(0.1)
 	await click(b.get_global_rect().get_center())
 
 
@@ -95,6 +102,8 @@ func check_orchard(sim: Sim, hud: Hud) -> void:
 	check("tending slots read 2 of 2", find_text(hud.panel_body, "Tending slots  2 of 2"))
 	orc.o.bud_ready = true
 	hud.toggle_panel("")
+	# A branch's card left open by a lesson can cover the bud.
+	hud.select("")
 	await wait(0.5)
 	var g := int(sim.s.grafts)
 	await click(world_point(ov.bud_pos()))
