@@ -1666,6 +1666,15 @@ func _next_step() -> void:
 	if not _step.is_empty():
 		lesson_more.visible = false
 		Game.sfx.note(16, 0.12)
+		# A step that rings something out in the world (a blossom, the Sapling, a Graft
+		# Bud) clears any card or panel first: while the ring is up, clicks outside it are
+		# blocked, so a card left open over the target (and its Close button) would trap
+		# the player.
+		if str(_step.get("at", "")).get_slice(":", 0) in ["hand", "sapling", "bud"]:
+			if selected != "":
+				select("")
+			if panel_open != "":
+				toggle_panel(panel_open)
 
 
 func _stat_now(st: Dictionary) -> float:
